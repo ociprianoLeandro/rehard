@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+  push:
+    branches: [main, develop]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Check Django
+        run: python backend/manage.py check
+        env:
+          DJANGO_SECRET_KEY: ci-test-key
+          DJANGO_DEBUG: "0"
+          POSTGRES_DB: rehard
+          POSTGRES_USER: rehard
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: "5432"
+
+  frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint
+        working-directory: frontend
+        run: npx eslint .
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
