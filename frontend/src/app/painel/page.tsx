@@ -7,13 +7,13 @@ import { ApiError, apiFetch } from "@/lib/api";
 type CurrentUser = {
   name: string;
   email: string;
-  role: "user" | "technician" | "admin";
+  role: "USER" | "TECHNICIAN" | "ADMIN";
 };
 
 const ROLE_LABELS: Record<CurrentUser["role"], string> = {
-  user: "Usuário",
-  technician: "Técnico",
-  admin: "Administrador",
+  USER: "Usuário",
+  TECHNICIAN: "Técnico",
+  ADMIN: "Administrador",
 };
 
 export default function PainelPage() {
