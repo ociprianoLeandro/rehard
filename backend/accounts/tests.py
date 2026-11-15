@@ -141,3 +141,47 @@ class UserAdminTests(TestCase):
         tech = User.objects.get(email="tec@exemplo.com")
         self.assertEqual(tech.role, Role.TECHNICIAN)
         self.assertTrue(tech.check_password(PASSWORD))
+
+    def test_email_duplicado_no_admin_gera_erro_no_campo(self):
+        User.objects.create_user("dup@exemplo.com", PASSWORD, name="Dup")
+
+        response = self.client.post(
+            reverse("admin:accounts_user_add"),
+            {
+                "email": "DUP@Exemplo.com",
+                "name": "Outro",
+                "role": Role.USER,
+                "usable_password": "true",
+                "password1": PASSWORD,
+                "password2": PASSWORD,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)  # formulário reexibido, sem erro 500
+        form = response.context["adminform"].form
+        self.assertIn("email", form.errors)
+        self.assertNotIn("__all__", form.errors)
+        self.assertEqual(form.errors["email"], ["Já existe um usuário com este e-mail."])
+        self.assertEqual(User.objects.filter(email="dup@exemplo.com").count(), 1)
+
+    def test_editar_usuario_mantendo_o_proprio_email(self):
+        tech = User.objects.create_user(
+            "tec@exemplo.com", PASSWORD, name="Técnica", role=Role.TECHNICIAN
+        )
+
+        response = self.client.post(
+            reverse("admin:accounts_user_change", args=[tech.pk]),
+            {
+                "email": "TEC@Exemplo.com",
+                "name": "Técnica Renomeada",
+                "role": Role.TECHNICIAN,
+                "is_active": "on",
+                "date_joined_0": "2026-11-15",
+                "date_joined_1": "10:00:00",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        tech.refresh_from_db()
+        self.assertEqual(tech.email, "tec@exemplo.com")
+        self.assertEqual(tech.name, "Técnica Renomeada")
