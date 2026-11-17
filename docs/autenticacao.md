@@ -1,39 +1,65 @@
-# Autenticação e permissões
+# Autenticação e sessão do reHard
 
-Como o frontend autentica na API e como proteger novas views (RH-03).
+Decisões de autenticação entre o frontend (Next.js) e o backend (Django) (RH-03). Este documento deve ser atualizado no mesmo PR que alterar qualquer decisão registrada aqui.
 
-## 1. Estratégia
+## 1. Visão geral
 
-**Sessão do Django com cookie + CSRF.** Sem JWT e sem tokens.
+| Aspecto              | Decisão                                                           |
+| -------------------- | ----------------------------------------------------------------- |
+| Estratégia           | Sessão com cookie, gerenciada pelo Django (sem JWT)               |
+| Quem autentica       | O Django. O Next.js não guarda senha nem cria sessão              |
+| Proteção contra CSRF | Token `csrftoken` enviado no cabeçalho `X-CSRFToken`              |
+| Senha                | Hash padrão do Django (RNF05)                                     |
+| Autorização          | Sempre no backend; o frontend apenas esconde opções (RNF06, RN15) |
 
-O Next.js encaminha `/api/*` para o Django (rewrite em `frontend/next.config.ts`), então frontend e API ficam na mesma origem e o cookie de sessão funciona sem CORS.
+## 2. Fluxo de cadastro e login
 
-| Cookie | Para que serve | JavaScript lê? |
-| --- | --- | --- |
-| `sessionid` | Identifica o usuário logado | Não (`HttpOnly`) |
-| `csrftoken` | Token anti-CSRF que o frontend reenvia no cabeçalho | Sim |
+1. A pessoa preenche o formulário em `/cadastro/` e aceita o termo de consentimento (RF01, RNF09).
+2. O frontend envia os dados para a API. Se houver erro de validação, a API responde 400 e a tela mostra a mensagem em cada campo.
+3. No login (`/login/`), o frontend envia e-mail e senha. Se estiverem corretos, o Django cria a sessão e devolve o cookie `sessionid`.
+4. A partir daí o navegador envia o cookie automaticamente em todos os pedidos.
+5. A tela `/painel/` consulta `/api/auth/me/` para saber quem está logado e qual é a função (`role`).
+6. No logout, a sessão é encerrada no Django e a pessoa volta para `/login/`.
 
-## 2. Endpoints
+O e-mail não diferencia maiúsculas de minúsculas: o backend o grava em minúsculas (ver `docs/modelo-dados.md`).
 
-| Método | Rota | Login? | Resposta |
-| --- | --- | --- | --- |
-| GET | `/api/auth/csrf/` | Não | 204 e define o cookie `csrftoken` |
-| POST | `/api/auth/register/` | Não | 201 com o usuário; já deixa logado |
-| POST | `/api/auth/login/` | Não | 200 com o usuário |
-| POST | `/api/auth/logout/` | Sim | 204 |
-| GET | `/api/auth/me/` | Sim | 200 com `{id, email, name, role}` |
+## 3. Cookies e CSRF
 
-Corpo do cadastro:
+| Cookie      | Quem cria                    | Para que serve                              | O JavaScript lê? |
+| ----------- | ---------------------------- | ------------------------------------------- | ---------------- |
+| `sessionid` | Django, no login             | Identifica a sessão da pessoa               | Não (`HttpOnly`) |
+| `csrftoken` | Django, em `/api/auth/csrf/` | Segunda prova nos pedidos que alteram dados | Sim              |
 
-```json
-{"email": "ana@exemplo.com", "name": "Ana", "password": "...", "accept_privacy_terms": true}
-```
+Regras do cliente (`frontend/src/lib/api.ts`):
 
-Corpo do login:
+- Todo pedido envia os cookies (`credentials: "same-origin"`).
+- Pedidos diferentes de GET, HEAD e OPTIONS enviam o cabeçalho `X-CSRFToken` com o valor do cookie `csrftoken`.
+- Se o cookie `csrftoken` ainda não existe, o cliente chama `/api/auth/csrf/` antes de enviar o pedido.
+- O Django troca o `csrftoken` no login e no cadastro; como o cliente lê o cookie a cada pedido, sempre envia o valor atual.
+- Respostas de erro viram `ApiError`, com o status e o corpo da resposta.
 
-```json
-{"email": "ana@exemplo.com", "password": "..."}
-```
+Pedido sem token CSRF recebe **403** com uma página HTML do Django (não JSON). Isso indica bug no frontend, não erro do usuário.
+
+No backend, a `SessionAuthentication` do DRF só confere CSRF de quem já está logado. Por isso as views de cadastro e login usam `csrf_protect`, o que evita *login CSRF*.
+
+## 4. Proxy para a API
+
+O navegador só conversa com `localhost:3000`. O `next.config.ts` repassa tudo que começa com `/api/` para o Django (`http://api:8000/api/...`). Por isso:
+
+- Não é necessário configurar CORS.
+- Os cookies de sessão e de CSRF funcionam como se frontend e API fossem o mesmo site.
+- Com `trailingSlash: true`, toda URL de API termina com `/`.
+- O Django precisa aceitar a origem do frontend no CSRF: variável `DJANGO_CSRF_TRUSTED_ORIGINS` (padrão `http://localhost:3000`; em produção, a URL HTTPS do frontend).
+
+## 5. Endpoints
+
+| Método e rota              | Login? | Entrada                                             | Saída                                         |
+| -------------------------- | ------ | --------------------------------------------------- | --------------------------------------------- |
+| `GET /api/auth/csrf/`      | Não    | nada                                                | 204 e define o cookie `csrftoken`             |
+| `POST /api/auth/register/` | Não    | `name`, `email`, `password`, `accept_privacy_terms` | 201 com o usuário (já logado), ou 400         |
+| `POST /api/auth/login/`    | Não    | `email`, `password`                                 | 200 com o usuário, ou 400                     |
+| `POST /api/auth/logout/`   | Sim    | nada                                                | 204                                           |
+| `GET /api/auth/me/`        | Sim    | nada                                                | 200 com `id`, `name`, `email`, `role`, ou 403 |
 
 Erros de validação voltam com **400** e as mensagens por campo. Erros que não pertencem a um campo (como login inválido) vêm em `non_field_errors`:
 
@@ -42,30 +68,26 @@ Erros de validação voltam com **400** e as mensagens por campo. Erros que não
 {"non_field_errors": ["E-mail ou senha inválidos."]}
 ```
 
-## 3. Como o frontend deve chamar a API
+> **Pendente (alinhar frontend e backend):**
+>
+> - O frontend envia `privacy_consent` e `privacy_consent_version`; o backend espera `accept_privacy_terms` e define a versão sozinho. Enquanto não for alinhado, o cadastro pela tela falha com 400.
+> - O backend já deixa a pessoa logada após o cadastro, mas a tela redireciona para `/login/`.
 
-1. Antes do primeiro `POST`, chamar `GET /api/auth/csrf/`.
-2. Em todo `POST`, `PUT`, `PATCH` ou `DELETE`, enviar o cabeçalho `X-CSRFToken` com o valor do cookie `csrftoken`.
-3. Usar `credentials: "include"` no `fetch` para mandar os cookies.
-4. Depois do login ou do cadastro, ler o `csrftoken` de novo: o Django troca o token ao autenticar.
+## 6. Proteção de rotas
 
-Requisição sem token CSRF recebe **403** com uma página HTML do Django (não JSON). Isso indica bug no frontend, não erro do usuário.
+| Camada            | O que faz                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `proxy.ts` (Next) | Checagem otimista: se não há cookie `sessionid`, redireciona para `/login/`. Rotas cobertas: `/painel/` e subrotas |
+| Páginas (cliente) | Se `/api/auth/me/` responder 401 ou 403, redirecionam para `/login/`                                               |
+| Django (API)      | Decide o acesso de verdade, com 403 (sem login ou perfil errado)                                                   |
 
-## 4. Decisões
+O `proxy.ts` não é uma barreira de segurança: só evita mostrar uma tela privada vazia. Se o nome do cookie de sessão mudar (`SESSION_COOKIE_NAME`), o `proxy.ts` precisa ser atualizado.
 
-- **Sem login a resposta é 403, não 401.** Com autenticação por sessão, o DRF não tem cabeçalho `WWW-Authenticate` para enviar, então responde 403 tanto para "não logado" quanto para "sem permissão". O frontend descobre se há alguém logado pelo `GET /api/auth/me/`.
-- **Somente sessão.** `BasicAuthentication` está desligada (`DEFAULT_AUTHENTICATION_CLASSES` no `settings.py`).
-- **CSRF também no cadastro e no login.** A `SessionAuthentication` do DRF só confere CSRF de usuários já logados; as views de cadastro e login usam `csrf_protect` para evitar *login CSRF*.
-- **Cadastro sempre cria `role=USER`.** O campo `role` enviado pelo cliente é ignorado. Técnicos e administradores são criados pelo `/admin`.
-- **Cadastro já deixa o usuário logado**, sem pedir a senha de novo.
-- **Login com mensagem genérica** ("E-mail ou senha inválidos.") para não revelar quais e-mails estão cadastrados. Usuário desativado (`is_active=False`) não consegue entrar.
-- **Consentimento LGPD** (RF01, RNF09): o cadastro exige `accept_privacy_terms: true` e grava a data (do servidor) e a versão do termo (`PRIVACY_TERMS_VERSION` no `settings.py`). Ao mudar o texto do termo, aumente a versão.
-- **`IsOwner` não abre exceção para administrador.** Suporte a dados de usuários é feito pelo `/admin`.
-- Recuperação de senha (RF03) está fora do MVP.
+**Por que 403 e não 401 sem login:** com autenticação por sessão, o DRF não tem cabeçalho `WWW-Authenticate` para enviar, então responde 403 tanto para "não logado" quanto para "sem permissão". O frontend descobre se há alguém logado pelo `GET /api/auth/me/`.
 
-## 5. Como proteger uma view nova
+## 7. Permissões por perfil
 
-Toda view exige login por padrão (`IsAuthenticated`). Para liberar ou restringir:
+Toda view da API exige login por padrão (`IsAuthenticated` no `settings.py`) e só aceita autenticação por sessão (`BasicAuthentication` desligada). Para liberar ou restringir:
 
 ```python
 from accounts.permissions import IsOwner, IsPlatformAdmin, IsTechnician
@@ -90,13 +112,15 @@ class DonationDetailView(RetrieveAPIView):
 
 `IsOwner` só roda em views que chamam `get_object()` (as genéricas do DRF fazem isso) ou `self.check_object_permissions(request, obj)`. Numa `APIView` simples, chame `check_object_permissions` manualmente.
 
-## 6. Configuração
+## 8. Decisões do backend
 
-| Variável | Padrão | Uso |
-| --- | --- | --- |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | `http://localhost:3000` | Origens aceitas no CSRF, separadas por vírgula. Em produção, a URL HTTPS do frontend. |
+- **Cadastro sempre cria `role=USER`.** O campo `role` enviado pelo cliente é ignorado. Técnicos e administradores são criados pelo `/admin`.
+- **Login com mensagem genérica** ("E-mail ou senha inválidos.") para não revelar quais e-mails estão cadastrados. Usuário desativado (`is_active=False`) não consegue entrar.
+- **Consentimento LGPD** (RF01, RNF09): o cadastro exige o aceite do termo e grava a data (do servidor) e a versão do termo (`PRIVACY_TERMS_VERSION` no `settings.py`). Ao mudar o texto do termo, aumente a versão.
+- **`IsOwner` não abre exceção para administrador.** Suporte a dados de usuários é feito pelo `/admin`.
+- Recuperação de senha (RF03) está fora do MVP.
 
-## 7. Testes
+## 9. Testes
 
 `backend/accounts/tests.py` cobre:
 
