@@ -63,6 +63,8 @@ Regras:
 - `is_staff` libera somente o painel `/admin` do Django, que é uma ferramenta interna. Ele não representa a função de administrador do reHard.
 - `createsuperuser` cria um usuário `ADMIN`; nenhum ajuste manual no painel é necessário.
 
+Endpoints de autenticação, uso de CSRF pelo frontend e como proteger novas views: ver [`autenticacao.md`](autenticacao.md).
+
 ## 4. Convenções de modelagem
 
 - **Valores monetários** usam `DecimalField` (`numeric` no PostgreSQL), nunca `FloatField`. O teste `core.tests.SchemaPolicyTests` falha se algum `FloatField` for criado.
