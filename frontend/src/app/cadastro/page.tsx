@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
 
-const CONSENT_VERSION = "v1";
+const CONSENT_VERSION = "1.0";
 
 type FieldErrors = Record<string, string>;
 
@@ -52,7 +52,7 @@ export default function CadastroPage() {
           privacy_consent_version: CONSENT_VERSION,
         },
       });
-      router.push("/login/");
+      router.push("/painel/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 400) {
         setFieldErrors(extractFieldErrors(err.body));

@@ -53,13 +53,20 @@ O navegador só conversa com `localhost:3000`. O `next.config.ts` repassa tudo q
 
 ## 5. Endpoints
 
-| Método e rota              | Login? | Entrada                                             | Saída                                         |
-| -------------------------- | ------ | --------------------------------------------------- | --------------------------------------------- |
-| `GET /api/auth/csrf/`      | Não    | nada                                                | 204 e define o cookie `csrftoken`             |
-| `POST /api/auth/register/` | Não    | `name`, `email`, `password`, `accept_privacy_terms` | 201 com o usuário (já logado), ou 400         |
-| `POST /api/auth/login/`    | Não    | `email`, `password`                                 | 200 com o usuário, ou 400                     |
-| `POST /api/auth/logout/`   | Sim    | nada                                                | 204                                           |
-| `GET /api/auth/me/`        | Sim    | nada                                                | 200 com `id`, `name`, `email`, `role`, ou 403 |
+| Método e rota              | Login? | Entrada                                                                   | Saída                                         |
+| -------------------------- | ------ | ------------------------------------------------------------------------- | --------------------------------------------- |
+| `GET /api/auth/csrf/`      | Não    | nada                                                                      | 204 e define o cookie `csrftoken`             |
+| `POST /api/auth/register/` | Não    | `name`, `email`, `password`, `privacy_consent`, `privacy_consent_version` | 201 com o usuário (já logado), ou 400         |
+| `POST /api/auth/login/`    | Não    | `email`, `password`                                                       | 200 com o usuário, ou 400                     |
+| `POST /api/auth/logout/`   | Sim    | nada                                                                      | 204                                           |
+| `GET /api/auth/me/`        | Sim    | nada                                                                      | 200 com `id`, `name`, `email`, `role`, ou 403 |
+
+Sobre o consentimento no cadastro:
+
+- `privacy_consent` precisa ser `true`.
+- `privacy_consent_version` (opcional) é a versão do termo que a tela mostrou. Se vier, precisa ser igual a `PRIVACY_TERMS_VERSION` do backend; se for diferente, a API responde 400 com o erro em `privacy_consent` ("O termo foi atualizado..."). A versão gravada é sempre a do servidor.
+- A constante `CONSENT_VERSION` em `frontend/src/app/cadastro/page.tsx` deve acompanhar `PRIVACY_TERMS_VERSION`.
+- Após o cadastro a pessoa já está logada, e a tela redireciona para `/painel/`.
 
 Erros de validação voltam com **400** e as mensagens por campo. Erros que não pertencem a um campo (como login inválido) vêm em `non_field_errors`:
 
@@ -67,11 +74,6 @@ Erros de validação voltam com **400** e as mensagens por campo. Erros que não
 {"email": ["Já existe um usuário com este e-mail."]}
 {"non_field_errors": ["E-mail ou senha inválidos."]}
 ```
-
-> **Pendente (alinhar frontend e backend):**
->
-> - O frontend envia `privacy_consent` e `privacy_consent_version`; o backend espera `accept_privacy_terms` e define a versão sozinho. Enquanto não for alinhado, o cadastro pela tela falha com 400.
-> - O backend já deixa a pessoa logada após o cadastro, mas a tela redireciona para `/login/`.
 
 ## 6. Proteção de rotas
 

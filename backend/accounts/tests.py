@@ -211,7 +211,7 @@ class AuthApiTests(TestCase):
             "email": "nova@exemplo.com",
             "name": "Nova Pessoa",
             "password": PASSWORD,
-            "accept_privacy_terms": True,
+            "privacy_consent": True,
             **overrides,  # cada teste troca só o que interessa
         }
         return self.client.post(
@@ -243,10 +243,10 @@ class AuthApiTests(TestCase):
         self.assertEqual(self.me_status(), 200)  # já sai do cadastro logado
 
     def test_cadastro_sem_aceitar_termo_e_recusado(self):
-        response = self.register(accept_privacy_terms=False)
+        response = self.register(privacy_consent=False)
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("accept_privacy_terms", response.data)
+        self.assertIn("privacy_consent", response.data)
         self.assertFalse(User.objects.exists())
 
     def test_cadastro_nao_permite_escolher_funcao(self):
@@ -273,7 +273,7 @@ class AuthApiTests(TestCase):
         response = self.client.post(
             reverse("accounts:register"),
             {"email": "x@x.com", "name": "X", "password": PASSWORD,
-             "accept_privacy_terms": True},
+             "privacy_consent": True},
             format="json",
         )
 
@@ -316,6 +316,24 @@ class AuthApiTests(TestCase):
         response = self.client.post(reverse("accounts:logout"), **self.csrf())
 
         self.assertEqual(response.status_code, 403)
+
+    # --- versão do termo de consentimento ---
+
+    def test_cadastro_com_versao_do_termo_desatualizada_e_recusado(self):
+        response = self.register(privacy_consent_version="0.1")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("privacy_consent", response.data)
+        self.assertFalse(User.objects.exists())
+
+    def test_cadastro_com_versao_vigente_grava_versao_do_servidor(self):
+        response = self.register(privacy_consent_version=settings.PRIVACY_TERMS_VERSION)
+
+        self.assertEqual(response.status_code, 201)
+        user = User.objects.get(email="nova@exemplo.com")
+        self.assertEqual(user.privacy_consent_version, settings.PRIVACY_TERMS_VERSION)
+
+
 class TechnicianOnlyView(APIView):
     permission_classes = [IsTechnician]
 

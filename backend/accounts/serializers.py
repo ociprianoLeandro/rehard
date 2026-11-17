@@ -24,12 +24,14 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     # trim_whitespace=False: espaços fazem parte da senha e não podem ser cortados
     password = serializers.CharField(write_only=True, trim_whitespace=False)
-    accept_privacy_terms = serializers.BooleanField(write_only=True)
+    privacy_consent = serializers.BooleanField(write_only=True)
+    # Versão do termo que a tela mostrou. Opcional; se vier, precisa ser a vigente.
+    privacy_consent_version = serializers.CharField(write_only=True, required=False)
 
     class Meta:
         model = User
         # Sem "role": ninguém escolhe a própria função no cadastro
-        fields = ("email", "name", "password", "accept_privacy_terms")
+        fields = ("email", "name", "password", "privacy_consent", "privacy_consent_version")
 
     def validate_email(self, value):
         email = UserManager.normalize(value)
@@ -37,7 +39,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(DUPLICATE_EMAIL)
         return email
 
-    def validate_accept_privacy_terms(self, value):
+    def validate_privacy_consent(self, value):
         if value is not True:
             raise serializers.ValidationError(
                 "É preciso aceitar o termo de privacidade."
@@ -48,6 +50,13 @@ class RegisterSerializer(serializers.ModelSerializer):
         # Validadores de senha do settings: tamanho mínimo, senha comum,
         # só números e parecida com o e-mail ou o nome
         user = User(email=attrs["email"], name=attrs["name"])
+        version = attrs.get("privacy_consent_version")
+        if version is not None and version != settings.PRIVACY_TERMS_VERSION:
+            # Erro no campo privacy_consent porque é ali que a tela mostra a mensagem
+            raise serializers.ValidationError({
+                "privacy_consent": ["O termo foi atualizado. Recarregue a página e leia a nova versão."]
+            })
+
         try:
             validate_password(attrs["password"], user=user)
         except DjangoValidationError as exc:
