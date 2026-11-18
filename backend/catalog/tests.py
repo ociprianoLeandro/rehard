@@ -53,8 +53,17 @@ class PricingTests(TestCase):
     def test_doacao_sem_itens_aproveitados_gera_pontos_base(self):  # RN07
         self.assertEqual(self.policy.donation_points([]), 50)
 
-    def test_soma_dos_precos_e_truncada(self):
-        self.assertEqual(self.policy.donation_points([Decimal("99.95"), Decimal("99.95")]), 249)
+    def test_soma_dos_precos_e_arredondada(self):
+        cases = {
+            ("99.95", "99.95"): 250,  # R$ 199,90 -> 200 pontos + 50 base
+            ("199.50",): 250,  # meio real arredonda para cima
+            ("199.49",): 249,
+        }
+        for prices, expected in cases.items():
+            with self.subTest(prices=prices):
+                self.assertEqual(
+                    self.policy.donation_points([Decimal(p) for p in prices]), expected
+                )
 
 
 class ReferenceValueTests(TestCase):

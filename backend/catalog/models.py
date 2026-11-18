@@ -1,4 +1,4 @@
-from decimal import ROUND_DOWN, Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.db import models
@@ -180,15 +180,16 @@ class PointsPolicy(models.Model):
     def donation_points(self, suggested_prices):
         """Pontos = base + 1 ponto por R$ 1,00 da soma dos preços sugeridos (RN07).
 
-        Decisão provisória: a soma é truncada (R$ 199,90 rende 199 pontos).
+        Decisão da equipe: a soma é arredondada para o real mais próximo, com
+        meio real para cima (R$ 199,90 e R$ 199,50 rendem 200; R$ 199,49 rende 199).
         """
         total = sum((Decimal(p) for p in suggested_prices), Decimal("0"))
-        return self.base_points + int(total.to_integral_value(rounding=ROUND_DOWN))
+        return self.base_points + int(total.to_integral_value(rounding=ROUND_HALF_UP))
 
     def estimate_donation_points(self, reference_value):
         """Estimativa exibida antes da entrega (RF06).
 
-        Decisão provisória para a versão 1.0: considera o equipamento inteiro
+        Decisão da equipe para a versão 1.0: considera o equipamento inteiro
         aproveitado no nível B.
         """
         return self.donation_points([self.suggested_price(reference_value, ConditionLevel.B)])
