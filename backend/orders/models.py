@@ -95,7 +95,7 @@ class Order(TimeStampedModel):
                 condition=Q(status=OrderStatus.PAID),
                 name="orders_order_one_paid_per_item",
             ),
-            # Decisão provisória: um pedido pendente por comprador, para que os
+            # Decisão da equipe: um pedido pendente por comprador, para que os
             # mesmos pontos não sejam prometidos a duas compras (RN11, RN18).
             models.UniqueConstraint(
                 fields=["buyer"],

@@ -165,7 +165,7 @@ Regras adicionais validadas em `change_status()`:
 | Nível D só pode estar Identificado ou Reciclado (RN14) | `laboratory_item_level_d_not_sellable` |
 | Uma reserva ativa por item (RN18) | `orders_order_one_pending_per_item` |
 | Um item vendido uma única vez | `orders_order_one_paid_per_item` |
-| Um pedido pendente por comprador (decisão provisória) | `orders_order_one_pending_per_buyer` |
+| Um pedido pendente por comprador (decisão 3 da seção 9) | `orders_order_one_pending_per_buyer` |
 | Total = preço − desconto; desconto ≤ preço; desconto só com pontos | `orders_order_total_consistent`, `orders_order_discount_within_price`, `orders_order_points_match_discount` |
 | Mesma cobrança Pix não registrada duas vezes | `orders_payment_unique_external_id` |
 | Saldo de pontos nunca negativo (RN11) | `wallet_wallet_balance_non_negative` |
@@ -175,20 +175,38 @@ Regras adicionais validadas em `change_status()`:
 
 O limite de 30% de desconto (RN10) depende de `PointsPolicy` e é validado pela aplicação, não por constraint.
 
-## 9. Decisões provisórias
+## 9. Decisões de modelagem
 
-Pontos que o documento de requisitos deixa em aberto. Foram implementados assim e podem ser revistos com a equipe e o laboratório:
+Pontos que o documento de requisitos deixa em aberto ou em que duas seções divergem. As decisões abaixo foram tomadas pela equipe na RH-02 e estão implementadas. Mudanças devem ser combinadas com a equipe e registradas aqui.
 
-| # | Questão | Decisão adotada |
+| # | Questão | Decisão |
 | --- | --- | --- |
-| 1 | Estimativa de pontos na versão 1.0 (RF06) | Pontos base + preço sugerido do equipamento inteiro no nível B (`PointsPolicy.estimate_donation_points`) |
-| 2 | Arredondamento dos pontos | A soma dos preços sugeridos é truncada: R$ 199,90 rende 199 pontos (`PointsPolicy.donation_points`) |
-| 3 | Mesmos pontos em duas compras abertas | No máximo um pedido aguardando pagamento por comprador |
+| 1 | Estimativa de pontos na versão 1.0 (RF06) | 50 pontos base + valor de referência da categoria × percentual do nível B (`PointsPolicy.estimate_donation_points`). Ex.: notebook (R$ 800) = 50 + 400 = 450 pontos |
+| 2 | Arredondamento dos pontos | A soma dos preços sugeridos é arredondada para o real mais próximo, com meio real para cima: R$ 199,90 rende 200 pontos (`PointsPolicy.donation_points`) |
+| 3 | Mesmos pontos em duas compras abertas | No máximo um pedido aguardando pagamento por comprador: é preciso pagar ou deixar expirar a primeira compra antes de iniciar outra (`orders_order_one_pending_per_buyer`) |
 | 4 | Item C cujo reparo falha | Vai para Reciclado; os pontos creditados na triagem não são estornados |
-| 5 | Doação só com itens de nível D | Termina como Reciclada (nenhum item aproveitado), com os pontos base |
-| 6 | Administrador pode agir como técnico? | Não: `IsTechnician` e `IsPlatformAdmin` são exclusivas (RN15) |
-| 7 | Status Identificado | Persistido como estado inicial do item e registrado no histórico, mesmo que a triagem o mova em seguida |
-| 8 | Categorias e valores de referência | Lista e valores em R$ provisórios na migration `catalog.0002_initial_data`, a validar com o laboratório |
+| 5 | Item de nível D conta como aproveitado? | Não. Doação só com itens D termina como Reciclada, com os pontos base (6.3.1, UC02) |
+| 6 | Administrador pode agir como técnico? | Não. Segue a RN15: o administrador não registra laudo nem itens e o técnico não define preço (`IsTechnician` e `IsPlatformAdmin` são exclusivas) |
+| 7 | Status Identificado (6.3.2 × UC02) | O item é criado como Identificado e, na mesma triagem, movido para o destino do seu nível. O histórico mostra as duas etapas (6.3.2); para o usuário, o efeito é o descrito no UC02 |
+| 8 | Categorias e valores de referência | Lista e valores em R$ confirmados pela equipe, carregados pela migration `catalog.0002_initial_data` (tabela abaixo) |
+
+Categorias iniciais:
+
+| Categoria | Referência (R$) | Exige apagamento de dados |
+| --- | ---: | :---: |
+| Notebook | 800,00 | Sim |
+| Computador desktop | 600,00 | Sim |
+| Monitor | 250,00 | Não |
+| Placa de vídeo | 500,00 | Não |
+| Placa-mãe | 200,00 | Não |
+| Processador | 250,00 | Não |
+| Memória RAM | 80,00 | Não |
+| HD | 60,00 | Sim |
+| SSD | 120,00 | Sim |
+| Fonte de alimentação | 100,00 | Não |
+| Periféricos | 40,00 | Não |
+
+Os parâmetros da política de pontos (pontos base, valor do ponto, limite de desconto e percentuais por nível) seguem a seção 6.1 e podem ser ajustados com o laboratório cadastrando uma nova `PointsPolicy`.
 
 ## 10. Política de migrations
 

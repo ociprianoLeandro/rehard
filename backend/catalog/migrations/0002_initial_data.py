@@ -1,9 +1,9 @@
 """Dados de referência necessários em qualquer ambiente.
 
 - Política de pontos com os valores iniciais da seção 6.1.
-- Categorias iniciais com valores de referência PROVISÓRIOS, a validar com o
-  laboratório. Para alterar um valor, cadastre um novo ReferenceValue (o
-  histórico é preservado); não edite esta migration.
+- Categorias iniciais com valores de referência confirmados pela equipe.
+  Para alterar um valor, cadastre um novo ReferenceValue (o histórico é
+  preservado); não edite esta migration.
 
 Idempotente: pode rodar em bancos que já tenham parte dos dados.
 """
@@ -13,7 +13,7 @@ from decimal import Decimal
 from django.db import migrations
 
 CATEGORIES = [
-    # (slug, nome, exige apagamento de dados, valor de referência provisório em R$)
+    # (slug, nome, exige apagamento de dados, valor de referência em R$)
     ("notebook", "Notebook", True, "800.00"),
     ("computador-desktop", "Computador desktop", True, "600.00"),
     ("monitor", "Monitor", False, "250.00"),
