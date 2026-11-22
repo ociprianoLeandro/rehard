@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -36,8 +37,19 @@ export default function PainelPage() {
   async function handleLogout() {
     try {
       await apiFetch("/api/auth/logout/", { method: "POST" });
-    } finally {
       router.replace("/login/");
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        const detail = err.body?.detail;
+        if (typeof detail === "string" && detail.startsWith("CSRF")) {
+          setError("Sua sessão de segurança expirou. Recarregue a página e tente de novo.");
+          return;
+        }
+        // Sem sessão ativa: o usuário já está deslogado.
+        router.replace("/login/");
+        return;
+      }
+      setError("Não foi possível sair agora. Tente novamente.");
     }
   }
 
@@ -63,6 +75,14 @@ export default function PainelPage() {
       <p className="mt-1 text-sm text-foreground/70">
         {user.email} · {ROLE_LABELS[user.role]}
       </p>
+
+      {user.role === "TECHNICIAN" && (
+        <p className="mt-6">
+          <Link href="/painel/laboratorio/" className="font-medium underline">
+            Ir para o laboratório
+          </Link>
+        </p>
+      )}
 
       <button
         type="button"

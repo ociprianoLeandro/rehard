@@ -1,19 +1,23 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from core.factories import (
     make_admin,
+    make_donation,
     make_donation_in_triage,
     make_item,
     make_technician,
     make_user,
 )
 
-from .models import Item, ItemStatus, TechnicalReport
+from .models import Item, ItemStatus, RecyclingRecord, TechnicalReport
 
 
 class DonationItemsTests(TestCase):
@@ -145,3 +149,239 @@ class ItemConstraintTests(TestCase):
         self.item_a.refresh_from_db()
 
         self.assertIsInstance(self.item_a.suggested_price, Decimal)
+
+
+class RepairAndRecyclingApiTests(TestCase):
+    """API de reparo, reciclagem e apagamento seguro (RF12, RF13, RN12–RN14)."""
+
+    def setUp(self):
+        self.technician = make_technician()
+        self.admin = make_admin()
+        self.donor = make_user("doador@example.com")
+        self.donation = make_donation_in_triage(self.donor, self.technician)
+        self.client = APIClient()
+        self.client.force_authenticate(self.technician)
+
+    def _url(self, name, pk):
+        return reverse(f"laboratory:{name}", args=[pk])
+
+    def _item_in_repair(self, category_slug="processador"):
+        item = make_item(self.donation, self.technician, "C", category_slug)
+        item.change_status(ItemStatus.IN_REPAIR, by=self.technician)
+        return item
+
+    def test_apenas_tecnico_acessa_reparo_e_reciclagem(self):  # critério de aceite
+        item = self._item_in_repair()
+        endpoints = [
+            ("get", "item-list", None),
+            ("get", "item-detail", item.pk),
+            ("post", "repair-update", item.pk),
+            ("post", "complete-repair", item.pk),
+            ("post", "unviable-repair", item.pk),
+            ("post", "recycle-item", item.pk),
+            ("post", "data-wipe", item.pk),
+            ("post", "donation-recycling", self.donation.pk),
+        ]
+        for user in (None, self.donor, self.admin):
+            client = APIClient()
+            if user:
+                client.force_authenticate(user)
+            for method, name, pk in endpoints:
+                with self.subTest(user=user, endpoint=name):
+                    url = reverse(f"laboratory:{name}", args=[pk] if pk else [])
+                    response = getattr(client, method)(url, {"note": "x"}, format="json")
+                    self.assertIn(response.status_code, (401, 403))
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.IN_REPAIR)
+
+    def test_andamento_do_reparo_aparece_no_detalhe(self):  # RF12
+        item = self._item_in_repair()
+
+        response = self.client.post(
+            self._url("repair-update", item.pk), {"note": "Trocando capacitores."}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 201)
+        detail = self.client.get(self._url("item-detail", item.pk)).json()
+        self.assertEqual([u["note"] for u in detail["repair_updates"]], ["Trocando capacitores."])
+
+    def test_andamento_exige_item_em_reparo(self):
+        item = make_item(self.donation, self.technician, "A")
+
+        response = self.client.post(
+            self._url("repair-update", item.pk), {"note": "x"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_reparo_concluido_envia_item_c_ao_estoque(self):  # RN12
+        item = self._item_in_repair()
+
+        response = self.client.post(
+            self._url("complete-repair", item.pk), {"note": "Funcionando."}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.IN_STOCK)
+        self.assertEqual(item.repair_updates.count(), 1)
+
+    def test_reparo_inviavel_recicla_com_registro_rastreavel(self):  # RN12, RF13
+        item = self._item_in_repair()
+
+        response = self.client.post(
+            self._url("unviable-repair", item.pk), {"note": "Núcleo danificado."}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.RECYCLED)
+        record = item.recycling_record
+        self.assertEqual(record.technician, self.technician)
+        self.assertEqual(record.donation, self.donation)
+        self.assertIn("Núcleo danificado.", record.description)
+
+    def test_item_c_inviavel_nao_volta_ao_catalogo(self):  # RN12
+        item = self._item_in_repair()
+        self.client.post(self._url("unviable-repair", item.pk), {"note": "Sem reparo."}, format="json")
+        item.refresh_from_db()
+
+        with self.assertRaises(ValidationError):
+            item.change_status(ItemStatus.IN_STOCK, by=self.technician)
+        with self.assertRaises(ValidationError):
+            item.change_status(ItemStatus.LISTED, by=self.admin, sale_price=Decimal("50.00"))
+
+    def test_item_d_vai_a_reciclagem_com_observacao_e_data(self):  # RN14, RF13
+        item = make_item(self.donation, self.technician, "D", "fonte")
+        sent_at = timezone.now() - timedelta(days=1)
+
+        response = self.client.post(
+            self._url("recycle-item", item.pk),
+            {"description": "Fonte queimada.", "recycled_at": sent_at.isoformat()},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.RECYCLED)
+        self.assertEqual(item.recycling_record.recycled_at, sent_at)
+
+    def test_item_d_nao_pode_ser_concluido_como_reparo(self):  # RN14
+        item = make_item(self.donation, self.technician, "D", "fonte")
+
+        response = self.client.post(
+            self._url("complete-repair", item.pk), {"note": "x"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.IDENTIFIED)
+
+    def test_item_a_nao_pode_ser_reciclado_na_triagem(self):  # RN14
+        item = make_item(self.donation, self.technician, "A")
+
+        response = self.client.post(
+            self._url("recycle-item", item.pk), {"description": "x"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(RecyclingRecord.objects.exists())
+
+    def test_data_de_reciclagem_no_futuro_e_rejeitada(self):
+        item = make_item(self.donation, self.technician, "D", "fonte")
+        future = timezone.now() + timedelta(days=2)
+
+        response = self.client.post(
+            self._url("recycle-item", item.pk),
+            {"description": "x", "recycled_at": future.isoformat()},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_armazenamento_exige_apagamento_antes_de_reciclar(self):  # RN13
+        item = make_item(self.donation, self.technician, "D", "hd")
+
+        blocked = self.client.post(
+            self._url("recycle-item", item.pk), {"description": "Disco com defeito."}, format="json"
+        )
+        wipe = self.client.post(
+            self._url("data-wipe", item.pk), {"notes": "Sobrescrita em 3 passagens."}, format="json"
+        )
+        allowed = self.client.post(
+            self._url("recycle-item", item.pk), {"description": "Disco com defeito."}, format="json"
+        )
+
+        self.assertEqual(blocked.status_code, 400)
+        self.assertEqual(RecyclingRecord.objects.filter(item=item).count(), 1)
+        self.assertEqual(wipe.status_code, 200)
+        self.assertEqual(allowed.status_code, 200)
+
+    def test_reparo_inviavel_de_armazenamento_exige_apagamento(self):  # RN13
+        item = self._item_in_repair("ssd")
+
+        response = self.client.post(
+            self._url("unviable-repair", item.pk), {"note": "Controladora morta."}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.IN_REPAIR)
+        self.assertEqual(item.repair_updates.count(), 0)
+
+    def test_apagamento_registra_evidencia_e_autor(self):  # RN13
+        item = make_item(self.donation, self.technician, "A", "ssd")
+
+        response = self.client.post(
+            self._url("data-wipe", item.pk), {"notes": "Secure erase."}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertIsNotNone(body["data_wiped_at"])
+        self.assertEqual(body["data_wipe_notes"], "Secure erase.")
+        last = item.status_history.last()
+        self.assertEqual(last.changed_by, self.technician)
+        self.assertIn("Secure erase.", last.note)
+
+    def test_apagamento_so_para_categoria_que_exige_e_uma_vez(self):
+        gpu = make_item(self.donation, self.technician, "A", "placa-de-video")
+        ssd = make_item(self.donation, self.technician, "A", "ssd")
+
+        not_required = self.client.post(self._url("data-wipe", gpu.pk), {"notes": "x"}, format="json")
+        first = self.client.post(self._url("data-wipe", ssd.pk), {"notes": "x"}, format="json")
+        again = self.client.post(self._url("data-wipe", ssd.pk), {"notes": "y"}, format="json")
+
+        self.assertEqual(not_required.status_code, 400)
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(again.status_code, 400)
+
+    def test_reciclagem_de_equipamento_sem_item(self):  # UC02, passo 6
+        response = self.client.post(
+            self._url("donation-recycling", self.donation.pk),
+            {"description": "Gabinete e cabos sem aproveitamento."},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        record = RecyclingRecord.objects.get()
+        self.assertIsNone(record.item)
+        self.assertEqual(record.donation, self.donation)
+
+    def test_reciclagem_de_doacao_fora_de_triagem_e_rejeitada(self):
+        other = make_donation(self.donor)
+
+        response = self.client.post(
+            self._url("donation-recycling", other.pk), {"description": "x"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_lista_filtra_por_status(self):
+        in_repair = self._item_in_repair()
+        make_item(self.donation, self.technician, "A")
+
+        response = self.client.get(reverse("laboratory:item-list"), {"status": "IN_REPAIR"})
+
+        self.assertEqual([i["id"] for i in response.json()], [in_repair.pk])
+        self.assertNotIn("sale_price", response.json()[0])

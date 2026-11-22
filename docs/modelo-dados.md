@@ -247,3 +247,24 @@ docker compose exec api python manage.py migrate
 ```
 
 O `down -v` apaga todos os dados locais.
+
+## 12. API de reparo e reciclagem (RF12, RF13)
+
+Rotas em `/api/laboratory/`, todas exclusivas do técnico (`IsTechnician`; administrador e usuário comum recebem 403). As regras ficam em `Item.change_status()`; as views só validam a entrada e devolvem 400 com `{"detail": ...}` quando o domínio recusa.
+
+| Método e rota | O que faz |
+| --- | --- |
+| `GET items/?status=IN_REPAIR` | Lista itens para o painel técnico (sem preço de venda) |
+| `GET items/<id>/` | Detalhe com andamento do reparo, histórico de status e registro de reciclagem |
+| `POST items/<id>/repair-updates/` `{note}` | Andamento de item em reparo |
+| `POST items/<id>/complete-repair/` `{note}` | Reparo concluído: Em reparo → Em estoque |
+| `POST items/<id>/unviable-repair/` `{note}` | Reparo inviável: Em reparo → Reciclado, com registro de reciclagem |
+| `POST items/<id>/recycle/` `{description, recycled_at?}` | Envia à reciclagem item D (ou C em reparo); data padrão é agora e não pode ser futura |
+| `POST items/<id>/data-wipe/` `{notes}` | Registra o apagamento seguro (RN13), uma única vez, só em categorias que exigem |
+| `POST donations/<id>/recycling-records/` `{description, recycled_at?}` | Reciclagem de equipamento ou partes sem item; doação precisa estar em triagem |
+
+Decisões a confirmar com a equipe:
+
+- O autor do apagamento seguro fica no histórico do item (entrada com status anterior igual ao novo), sem campo novo no banco.
+- Reparo inviável e reciclagem de item gravam `RecyclingRecord` e a mudança de status na mesma transação; se faltar o apagamento (RN13), nada é gravado.
+- Exibir o apagamento no laudo (RF10) depende da API do laudo (RH-06); o dado já está em `data_wiped_at` e `data_wipe_notes` do item.
