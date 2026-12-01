@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -65,17 +64,10 @@ export default function PainelPage() {
         {user.email} · {ROLE_LABELS[user.role]}
       </p>
 
-      <Link
-        href="/painel/carteira/"
-        className="mt-6 inline-block rounded-md border border-foreground/20 px-3 py-2"
-      >
-        Minha carteira de pontos
-      </Link>
-
       <button
         type="button"
         onClick={handleLogout}
-        className="mt-6 ml-3 rounded-md border border-foreground/20 px-3 py-2"
+        className="mt-6 rounded-md border border-foreground/20 px-3 py-2"
       >
         Sair
       </button>

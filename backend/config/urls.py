@@ -14,5 +14,4 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health_check),
     path("api/auth/", include("accounts.urls")),
-    path("api/wallet/", include("wallet.urls")),
 ]
