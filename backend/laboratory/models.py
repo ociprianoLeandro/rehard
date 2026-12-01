@@ -4,6 +4,7 @@ from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from accounts.models import Role
 from catalog.models import ConditionLevel
 from core.models import TimeStampedModel
 from core.status import ensure_transition
@@ -225,6 +226,11 @@ class Item(TimeStampedModel):
                 code="sale_price_required",
             )
         if previous == ItemStatus.IN_STOCK and new_status == ItemStatus.LISTED:
+            if getattr(by, "role", None) != Role.ADMIN:
+                raise ValidationError(
+                    "Somente administradores podem publicar itens no catálogo.",
+                    code="admin_required",
+                )
             if not TechnicalReport.objects.filter(donation_id=self.donation_id).exists():
                 raise ValidationError(
                     "O item só pode ser publicado com o laudo técnico registrado.",
@@ -234,7 +240,7 @@ class Item(TimeStampedModel):
                 raise ValidationError(
                     "Informe a justificativa ao definir um preço diferente do sugerido.",
                     code="price_justification_required",
-                )        
+                )
 
 
 class ItemPhoto(models.Model):

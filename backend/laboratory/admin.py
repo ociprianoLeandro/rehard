@@ -85,6 +85,9 @@ class ItemAdmin(admin.ModelAdmin):
     readonly_fields = (
         "status",
         "sale_price",
+        "suggested_price",
+        "data_wiped_at",
+        "data_wipe_notes",
         "report_summary",
         "repair_status",
         "created_at",

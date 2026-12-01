@@ -110,6 +110,18 @@ class ItemLifecycleTests(TestCase):
         item.refresh_from_db()
         self.assertEqual(item.status, ItemStatus.IN_STOCK)
 
+    def test_publicacao_exige_perfil_admin_no_dominio(self):
+        item = make_item(self.donation, self.technician, "A", "placa-de-video")
+        item.change_status(ItemStatus.IN_STOCK, by=self.technician)
+        with self.assertRaises(ValidationError):
+            item.change_status(
+                ItemStatus.LISTED,
+                by=self.technician,
+                sale_price=item.suggested_price,
+            )
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.IN_STOCK)
+
     def test_preco_diferente_do_sugerido_exige_justificativa(self):  # UC03
         item = make_item(self.donation, self.technician, "A", "placa-de-video")
         item.change_status(ItemStatus.IN_STOCK, by=self.technician)
@@ -355,6 +367,11 @@ class ItemAdminPublishTests(TestCase):
         )
         self.item.refresh_from_db()
         self.assertEqual(self.item.status, ItemStatus.IN_STOCK)
+
+    def test_campos_tecnicos_nao_podem_ser_editados_diretamente_no_admin(self):
+        item_admin = ItemAdmin(Item, AdminSite())
+        for field in ("suggested_price", "data_wiped_at", "data_wipe_notes", "sale_price", "status"):
+            self.assertIn(field, item_admin.readonly_fields)
 
     def test_exibicao_de_laudo_e_reparo_no_admin(self):
         item_admin = ItemAdmin(Item, AdminSite())
