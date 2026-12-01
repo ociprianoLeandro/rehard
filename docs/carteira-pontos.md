@@ -83,7 +83,7 @@ A tela `/painel/carteira/` mostra o saldo e o extrato com 10 movimentações por
 | # | Decisão | Motivo |
 | --- | --- | --- |
 | 1 | Triagem só conclui com doação "Em triagem" **e** laudo registrado | UC02 (passo 3) e RF10; sem laudo a triagem é considerada inconclusa |
-| 2 | Itens ainda "Identificado" na conclusão não bloqueiam o crédito | a RH-06 define quando o item sai de "Identificado"; ajustar aqui se a equipe quiser exigir |
+| 2 | Itens ainda "Identificado" na conclusão não bloqueiam o crédito | resolvido na RH-06: a API de triagem move todos os itens para o destino do nível antes de chamar `complete_triage()`, na mesma transação (ver [`laboratorio-triagem.md`](laboratorio-triagem.md)) |
 | 3 | O serviço fica em `wallet/services.py` | respeita a direção de dependência `... ← laboratory ← orders ← wallet` (seção 1 de `modelo-dados.md`) |
 | 4 | Política com 0 ponto base e sem itens: conclui sem criar movimentação | o extrato não aceita movimentação de 0 ponto |
 | 5 | Arredondamento da soma para o real mais próximo | ver seção 1; validar com a equipe |

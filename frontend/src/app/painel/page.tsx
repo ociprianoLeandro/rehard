@@ -103,6 +103,13 @@ export default function PainelPage() {
           )}
         </section>
         <aside className="space-y-4">
+          {user.role === "TECHNICIAN" && (
+            <section className="border border-lime bg-lime-soft p-5">
+              <h2 className="display text-3xl">Laboratório</h2>
+              <p className="mt-3 text-sm leading-relaxed">Receba equipamentos, registre laudos e itens e conclua triagens.</p>
+              <ButtonLink href="/painel/laboratorio/triagem/" variant="dark" className="mt-4">Fila de triagem</ButtonLink>
+            </section>
+          )}
           {balance !== null && (
             <section className="border border-ink-line bg-ink p-5 text-bone">
               <h2 className="font-mono text-sm text-mist">Saldo de pontos</h2>
