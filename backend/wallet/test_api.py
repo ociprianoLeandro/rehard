@@ -1,3 +1,5 @@
+from urllib.parse import parse_qs, urlsplit
+
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
@@ -13,21 +15,30 @@ class WalletStatementTests(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.user = make_user("doador@example.com")
+        self.balance_url = reverse("wallet:balance")
         self.url = reverse("wallet:statement")
 
     def test_exige_sessao(self):
-        self.assertEqual(self.client.get(self.url).status_code, 403)
+        for url in (self.balance_url, self.url):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 403)
+                self.assertIn("no-store", response.headers["Cache-Control"])
 
     def test_carteira_ausente_retorna_extrato_vazio_sem_gravar(self):
         self.client.force_login(self.user)
 
-        response = self.client.get(self.url)
+        balance = self.client.get(self.balance_url)
+        statement = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data, {
-            "balance": 0, "count": 0, "next_page": None, "previous_page": None, "results": [],
+        self.assertEqual(balance.status_code, 200)
+        self.assertEqual(balance.data, {"balance": 0, "updated_at": None})
+        self.assertEqual(statement.status_code, 200)
+        self.assertEqual(statement.data, {
+            "count": 0, "next": None, "previous": None, "results": [],
         })
-        self.assertIn("no-store", response.headers["Cache-Control"])
+        for response in (balance, statement):
+            self.assertIn("no-store", response.headers["Cache-Control"])
         self.assertFalse(Wallet.objects.filter(user=self.user).exists())
 
     def test_saldo_e_extrato_expoem_apenas_movimentacoes_do_titular(self):
@@ -43,7 +54,7 @@ class WalletStatementTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["balance"], 150)
+        self.assertEqual(self.client.get(self.balance_url).data["balance"], 150)
         self.assertEqual(response.data["count"], 2)
         self.assertEqual(
             [(row["id"], row["kind"], row["points"], row["balance_after"]) for row in response.data["results"]],
@@ -52,11 +63,12 @@ class WalletStatementTests(TestCase):
                 (credit.id, PointTransactionKind.DONATION_CREDIT, 250, 250),
             ],
         )
-        self.assertEqual(response.data["results"][0]["order_id"], debit.order_id)
-        self.assertEqual(response.data["results"][1]["donation_id"], credit.donation_id)
+        self.assertEqual(response.data["results"][0]["order"], debit.order_id)
+        self.assertEqual(response.data["results"][1]["donation"], credit.donation_id)
 
         filtered = self.client.get(self.url, {"kind": PointTransactionKind.DONATION_CREDIT})
-        self.assertEqual(filtered.data["balance"], 150)
+        self.assertEqual(filtered.status_code, 200)
+        self.assertEqual(filtered.data["count"], 1)
         self.assertEqual([row["id"] for row in filtered.data["results"]], [credit.id])
         self.assertEqual(self.client.get(self.url, {"kind": "INVALID"}).status_code, 400)
 
@@ -68,14 +80,17 @@ class WalletStatementTests(TestCase):
             for _ in range(11)
         ]
 
-        first_page = self.client.get(self.url).data
-        second_page = self.client.get(self.url, {"page": 2}).data
+        query = {"page_size": 10, "kind": PointTransactionKind.DONATION_CREDIT}
+        first_page = self.client.get(self.url, query).data
+        second_page = self.client.get(self.url, {**query, "page": 2}).data
 
-        self.assertEqual(first_page["next_page"], 2)
+        next_query = parse_qs(urlsplit(first_page["next"]).query)
+        self.assertEqual(next_query["page"], ["2"])
+        self.assertEqual(next_query["kind"], [PointTransactionKind.DONATION_CREDIT])
         self.assertEqual(first_page["count"], 11)
         self.assertEqual([row["id"] for row in first_page["results"]], [
             item.id for item in reversed(transactions[1:])
         ])
-        self.assertEqual(second_page["previous_page"], 1)
-        self.assertIsNone(second_page["next_page"])
+        self.assertIsNotNone(second_page["previous"])
+        self.assertIsNone(second_page["next"])
         self.assertEqual([row["id"] for row in second_page["results"]], [transactions[0].id])

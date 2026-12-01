@@ -11,8 +11,8 @@ A interface usa a paleta verde-lima, preto e papel do `rehard-nextjs.zip`. A tip
 | `/painel/doacoes/` e `/painel/doacoes/<id>/` | Lista com filtro por status, detalhe, histórico e fotos privadas da conta autenticada. |
 | `/painel/carteira/` | Saldo e extrato de pontos da conta autenticada, com filtro por tipo de movimentação. |
 
-A lista de doações e a carteira são paginadas. `GET /api/donations/`, `GET /api/donations/<id>/` e `GET /api/wallet/` exigem sessão Django e retornam dados apenas da conta autenticada. A estimativa de doação segue a política vigente. O ponto de entrega permanece configurável em `DONATION_DELIVERY_INSTRUCTIONS` com os dados confirmados pela equipe. [Fluxo de cadastro e API de doações](rh-04-doacoes.md)
+A lista de doações e o extrato são paginados. As APIs de doações e carteira exigem sessão Django e retornam dados apenas da conta autenticada. A estimativa de doação segue a política vigente. O ponto de entrega é configurável em `DONATION_DELIVERY_INSTRUCTIONS` com os dados confirmados pela equipe. [Fluxo de cadastro e API de doações](rh-04-doacoes.md)
 
-O extrato usa as movimentações já registradas pelo domínio. `GET /api/wallet/` retorna `balance`, `count`, `next_page`, `previous_page` e `results`. Os parâmetros `page` e `kind` permitem navegar e consultar créditos de doação ou débitos já registrados. Para contas sem carteira, a API retorna saldo zero e extrato vazio.
+A carteira segue o contrato da RH-08. `GET /api/wallet/` consulta o saldo. `GET /api/wallet/transactions/` consulta o extrato paginado e aceita o filtro `kind` para créditos de doação ou débitos já registrados. Para contas sem carteira, a API retorna saldo zero e extrato vazio. [Carteira e pontos](carteira-pontos.md#3-api)
 
 O ZIP também fornece referências de interface para catálogo, pedidos e Pix, laboratório e administração. Esses fluxos requerem integrações próprias de domínio e permissões.

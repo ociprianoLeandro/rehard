@@ -1,45 +1,49 @@
-from django.db.models import OuterRef, Subquery
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import PointTransaction, PointTransactionKind, Wallet
-from .serializers import PointTransactionSerializer
+from .serializers import PointTransactionSerializer, WalletSerializer
+
+# Somente leitura de propósito: saldo e extrato mudam apenas por
+# Wallet.credit_donation() e debit_order(); não há transferência nem
+# conversão em dinheiro (RN09). Ambas as views usam o padrão do settings
+# (IsAuthenticated) e filtram sempre pelo usuário logado: ninguém vê a
+# carteira de outra pessoa (RNF06).
 
 
-class WalletPagination(PageNumberPagination):
-    page_size = 10
+class StatementPagination(PageNumberPagination):
+    page_size = 20
+    page_size_query_param = "page_size"
+    max_page_size = 100
 
 
 @method_decorator(never_cache, name="dispatch")
-class WalletStatementView(APIView):
+class WalletView(APIView):
+    """GET /api/wallet/: saldo de pontos do usuário logado (RF15)."""
+
     def get(self, request):
-        selected_kind = request.query_params.get("kind")
-        if selected_kind and selected_kind not in PointTransactionKind.values:
-            raise ValidationError({"kind": "Selecione um tipo de movimentação válido."})
+        # Sem criar a carteira em uma requisição GET: quem ainda não tem tem saldo 0.
+        wallet = Wallet.objects.filter(user=request.user).first() or Wallet(user=request.user)
+        return Response(WalletSerializer(wallet).data)
 
-        latest_id = PointTransaction.objects.filter(wallet_id=OuterRef("pk")).order_by("-id")
-        # Limita o extrato às movimentações visíveis na mesma leitura do saldo.
-        wallet = Wallet.objects.filter(user=request.user).annotate(
-            last_transaction_id=Subquery(latest_id.values("id")[:1]),
-        ).first()
 
-        movements = PointTransaction.objects.none()
-        if wallet and wallet.last_transaction_id is not None:
-            movements = wallet.transactions.filter(pk__lte=wallet.last_transaction_id)
+@method_decorator(never_cache, name="dispatch")
+class StatementView(generics.ListAPIView):
+    """GET /api/wallet/transactions/: extrato do usuário logado, do mais recente ao mais antigo (RF16)."""
+
+    serializer_class = PointTransactionSerializer
+    pagination_class = StatementPagination
+
+    def get_queryset(self):
+        movements = PointTransaction.objects.filter(wallet__user=self.request.user)
+        selected_kind = self.request.query_params.get("kind")
         if selected_kind:
+            if selected_kind not in PointTransactionKind.values:
+                raise ValidationError({"kind": "Selecione um tipo de movimentação válido."})
             movements = movements.filter(kind=selected_kind)
-
-        paginator = WalletPagination()
-        items = paginator.paginate_queryset(movements, request)
-        page = paginator.page
-        return Response({
-            "balance": wallet.balance if wallet else 0,
-            "count": page.paginator.count,
-            "next_page": page.next_page_number() if page.has_next() else None,
-            "previous_page": page.previous_page_number() if page.has_previous() else None,
-            "results": PointTransactionSerializer(items, many=True).data,
-        })
+        return movements

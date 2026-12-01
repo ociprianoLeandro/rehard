@@ -1,7 +1,10 @@
 from django.urls import path
 
-from .views import WalletStatementView
+from . import views
 
 app_name = "wallet"
 
-urlpatterns = [path("", WalletStatementView.as_view(), name="statement")]
+urlpatterns = [
+    path("", views.WalletView.as_view(), name="balance"),
+    path("transactions/", views.StatementView.as_view(), name="statement"),
+]
