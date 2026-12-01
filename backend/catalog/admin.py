@@ -1,6 +1,12 @@
 from django.contrib import admin
 
+from accounts.models import Role
+
 from .models import Category, PointsPolicy, ReferenceValue
+
+
+def _is_admin(user):
+    return getattr(user, "role", None) == Role.ADMIN
 
 
 class ReferenceValueInline(admin.TabularInline):
@@ -9,6 +15,13 @@ class ReferenceValueInline(admin.TabularInline):
     fields = ("value", "valid_from", "created_by", "created_at")
     readonly_fields = ("created_by", "created_at")
     ordering = ("-valid_from",)
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return _is_admin(request.user)
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Category)
@@ -19,6 +32,22 @@ class CategoryAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ReferenceValueInline]
 
+    def has_add_permission(self, request):
+        return _is_admin(request.user)
+
+    def has_change_permission(self, request, obj=None):
+        return _is_admin(request.user)
+
+    def has_delete_permission(self, request, obj=None):
+        return _is_admin(request.user)
+
+    def save_formset(self, request, form, formset, change):
+        instances = formset.save(commit=False)
+        for instance in instances:
+            if isinstance(instance, ReferenceValue) and not instance.created_by_id:
+                instance.created_by = request.user
+            instance.save()
+        formset.save_m2m()
 
 @admin.register(PointsPolicy)
 class PointsPolicyAdmin(admin.ModelAdmin):

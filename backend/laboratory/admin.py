@@ -1,14 +1,20 @@
+from decimal import Decimal
 from pathlib import Path
 
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.contrib.admin import helpers
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.template.response import TemplateResponse
 
+from accounts.models import Role
 from core.admin_mixins import ReadOnlyInline
 
 from .models import (
     Item,
     ItemPhoto,
+    ItemStatus,
     ItemStatusHistory,
     RecyclingRecord,
     RepairUpdate,
@@ -46,6 +52,18 @@ class RepairUpdateInline(ReadOnlyInline):
     fields = ("created_at", "technician", "note")
     readonly_fields = fields
 
+class PublishItemForm(forms.Form):
+    sale_price = forms.DecimalField(
+        label="Preço de venda (R$)",
+        max_digits=10,
+        decimal_places=2,
+        min_value=Decimal("0.01"),
+    )
+    justification = forms.CharField(
+        label="Justificativa (obrigatória se o preço diferir do sugerido)",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
 
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
@@ -54,6 +72,8 @@ class ItemAdmin(admin.ModelAdmin):
         "category",
         "condition_level",
         "status",
+        "report_summary",
+        "repair_status",
         "suggested_price",
         "sale_price",
         "donation",
@@ -62,9 +82,89 @@ class ItemAdmin(admin.ModelAdmin):
     search_fields = ("id", "description", "donation__id")
     raw_id_fields = ("donation", "registered_by")
     # Status e preço de venda mudam apenas por Item.change_status(), que valida as regras.
-    readonly_fields = ("status", "sale_price", "created_at", "updated_at")
+    readonly_fields = (
+        "status",
+        "sale_price",
+        "report_summary",
+        "repair_status",
+        "created_at",
+        "updated_at",
+    )
     inlines = [ItemPhotoInline, RepairUpdateInline, ItemStatusHistoryInline]
+    actions = ["publish_item"]
 
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .select_related("category", "donation", "donation__technical_report")
+            .prefetch_related("repair_updates")
+        )
+
+    @admin.display(description="Laudo técnico")
+    def report_summary(self, item):
+        report = getattr(item.donation, "technical_report", None)
+        if not report:
+            return "Sem laudo"
+        status_label = "Concluído" if report.completed_at else "Registrado"
+        snippet = report.description[:60]
+        if len(report.description) > 60:
+            snippet += "..."
+        return f"{status_label}: {snippet}"
+
+    @admin.display(description="Situação de reparo")
+    def repair_status(self, item):
+        updates = list(item.repair_updates.all())
+        if item.status == ItemStatus.IN_REPAIR:
+            return f"Em reparo ({updates[-1].note[:50]})" if updates else "Em reparo"
+        if updates:
+            return f"Concluído ({updates[-1].note[:50]})"
+        return "Sem reparo"
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if getattr(request.user, "role", None) != Role.ADMIN:
+            actions.pop("publish_item", None)
+        return actions
+
+    @admin.action(description="Definir preço e publicar no catálogo")
+    def publish_item(self, request, queryset):
+        if request.user.role != Role.ADMIN:
+            self.message_user(request, "Somente administradores publicam itens.", messages.ERROR)
+            return None
+        if queryset.count() != 1:
+            self.message_user(request, "Selecione um único item por vez.", messages.WARNING)
+            return None
+
+        item = queryset.get()
+        if "apply" in request.POST:
+            form = PublishItemForm(request.POST)
+            if form.is_valid():
+                try:
+                    item.change_status(
+                        ItemStatus.LISTED,
+                        by=request.user,
+                        sale_price=form.cleaned_data["sale_price"],
+                        note=form.cleaned_data["justification"],
+                    )
+                except ValidationError as error:
+                    form.add_error(None, error)
+                else:
+                    self.message_user(
+                        request, f"Item #{item.pk} publicado no catálogo.", messages.SUCCESS
+                    )
+                    return None
+        else:
+            form = PublishItemForm(initial={"sale_price": item.suggested_price})
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": "Definir preço e publicar",
+            "item": item,
+            "form": form,
+            "action_checkbox_name": helpers.ACTION_CHECKBOX_NAME,
+        }
+        return TemplateResponse(request, "admin/laboratory/item/publish_item.html", context)
 
 @admin.register(RecyclingRecord)
 class RecyclingRecordAdmin(admin.ModelAdmin):

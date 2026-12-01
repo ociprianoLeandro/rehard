@@ -1,3 +1,11 @@
+from django.contrib.admin.sites import AdminSite
+from django.contrib.auth.models import Permission
+from django.test import RequestFactory
+from django.urls import reverse
+
+from laboratory.admin import ItemAdmin
+from laboratory.models import RepairUpdate
+
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -205,3 +213,174 @@ class ItemConstraintTests(TestCase):
         self.item_a.refresh_from_db()
 
         self.assertIsInstance(self.item_a.suggested_price, Decimal)
+
+class ItemAdminPublishTests(TestCase):
+    def setUp(self):
+        self.technician = make_technician("tec-admin-test@example.com")
+        self.admin = make_admin("admin-pub@example.com")
+        self.admin.is_staff = True
+        self.admin.is_superuser = True
+        self.admin.save(update_fields=["is_staff", "is_superuser"])
+
+        self.donation = make_donation_in_triage(
+            make_user("doador-pub@example.com"), self.technician
+        )
+        self.report = TechnicalReport.objects.create(
+            donation=self.donation,
+            technician=self.technician,
+            description="Equipamento testado e aprovado.",
+        )
+        self.item = make_item(self.donation, self.technician, "A", "placa-de-video")
+        self.item.change_status(ItemStatus.IN_STOCK, by=self.technician)
+        self.changelist_url = reverse("admin:laboratory_item_changelist")
+
+    def test_admin_publica_item_elegivel_com_preco_sugerido(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.post(
+            self.changelist_url,
+            {"action": "publish_item", "_selected_action": [str(self.item.pk)]},
+        )
+        self.assertEqual(response.status_code, 200)
+
+        response = self.client.post(
+            self.changelist_url,
+            {
+                "action": "publish_item",
+                "_selected_action": [str(self.item.pk)],
+                "apply": "1",
+                "sale_price": str(self.item.suggested_price),
+                "justification": "",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.status, ItemStatus.LISTED)
+        self.assertEqual(self.item.sale_price, self.item.suggested_price)
+
+    def test_admin_publica_com_preco_divergente_exige_e_registra_justificativa(self):
+        self.client.force_login(self.admin)
+        novo_preco = self.item.suggested_price + Decimal("25.00")
+
+        response = self.client.post(
+            self.changelist_url,
+            {
+                "action": "publish_item",
+                "_selected_action": [str(self.item.pk)],
+                "apply": "1",
+                "sale_price": str(novo_preco),
+                "justification": "",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.status, ItemStatus.IN_STOCK)
+
+        response = self.client.post(
+            self.changelist_url,
+            {
+                "action": "publish_item",
+                "_selected_action": [str(self.item.pk)],
+                "apply": "1",
+                "sale_price": str(novo_preco),
+                "justification": "Cooler substituído.",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.status, ItemStatus.LISTED)
+        self.assertEqual(self.item.sale_price, novo_preco)
+        history = self.item.status_history.last()
+        self.assertEqual(history.note, "Cooler substituído.")
+        self.assertEqual(history.changed_by, self.admin)
+
+    def test_admin_nao_publica_itens_inelegiveis(self):
+        self.client.force_login(self.admin)
+
+        doacao_sem_laudo = make_donation_in_triage(
+            make_user("sem-laudo@example.com"), self.technician
+        )
+        item_sem_laudo = make_item(
+            doacao_sem_laudo, self.technician, "A", "placa-de-video"
+        )
+        item_sem_laudo.change_status(ItemStatus.IN_STOCK, by=self.technician)
+
+        item_c = make_item(self.donation, self.technician, "C", "placa-de-video")
+        item_c.change_status(ItemStatus.IN_REPAIR, by=self.technician)
+
+        item_hd = make_item(self.donation, self.technician, "A", "hd")
+        item_hd.change_status(ItemStatus.IN_STOCK, by=self.technician)
+
+        for target, expected_status in (
+            (item_sem_laudo, ItemStatus.IN_STOCK),
+            (item_c, ItemStatus.IN_REPAIR),
+            (item_hd, ItemStatus.IN_STOCK),
+        ):
+            with self.subTest(item=target.pk):
+                self.client.post(
+                    self.changelist_url,
+                    {
+                        "action": "publish_item",
+                        "_selected_action": [str(target.pk)],
+                        "apply": "1",
+                        "sale_price": str(target.suggested_price),
+                        "justification": "",
+                    },
+                )
+                target.refresh_from_db()
+                self.assertEqual(target.status, expected_status)
+
+    def test_tecnico_nao_acessa_nem_executa_acao_de_publicacao(self):
+        self.technician.is_staff = True
+        self.technician.save(update_fields=["is_staff"])
+        perms = Permission.objects.filter(
+            content_type__app_label="laboratory",
+            codename__in=["view_item", "change_item"],
+        )
+        self.technician.user_permissions.set(perms)
+
+        request = RequestFactory().get(self.changelist_url)
+        request.user = self.technician
+        item_admin = ItemAdmin(Item, AdminSite())
+        self.assertNotIn("publish_item", item_admin.get_actions(request))
+
+        self.client.force_login(self.technician)
+        self.client.post(
+            self.changelist_url,
+            {
+                "action": "publish_item",
+                "_selected_action": [str(self.item.pk)],
+                "apply": "1",
+                "sale_price": str(self.item.suggested_price),
+                "justification": "",
+            },
+        )
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.status, ItemStatus.IN_STOCK)
+
+    def test_exibicao_de_laudo_e_reparo_no_admin(self):
+        item_admin = ItemAdmin(Item, AdminSite())
+        self.assertTrue(item_admin.report_summary(self.item).startswith("Registrado:"))
+        self.assertEqual(item_admin.repair_status(self.item), "Sem reparo")
+
+        self.report.completed_at = timezone.now()
+        self.report.save(update_fields=["completed_at"])
+        self.report.completed_at = timezone.now()
+        self.report.save(update_fields=["completed_at"])
+        self.item.donation.refresh_from_db()
+        self.assertTrue(item_admin.report_summary(self.item).startswith("Concluído:"))
+        self.assertTrue(item_admin.report_summary(self.item).startswith("Concluído:"))
+
+        item_c = make_item(self.donation, self.technician, "C", "placa-de-video")
+        item_c.change_status(ItemStatus.IN_REPAIR, by=self.technician)
+        RepairUpdate.objects.create(
+            item=item_c, technician=self.technician, note="Trocando capacitor"
+        )
+        self.assertEqual(
+            item_admin.repair_status(item_c), "Em reparo (Trocando capacitor)"
+        )
+
+        item_c.change_status(ItemStatus.IN_STOCK, by=self.technician)
+        self.assertEqual(
+            item_admin.repair_status(item_c), "Concluído (Trocando capacitor)"
+        )
