@@ -47,6 +47,11 @@ class ItemLifecycleTests(TestCase):
         self.technician = make_technician()
         self.admin = make_admin()
         self.donation = make_donation_in_triage(make_user("doador@example.com"), self.technician)
+        TechnicalReport.objects.create(
+            donation=self.donation,
+            technician=self.technician,
+            description="Laudo de teste.",
+        )
 
     def test_destino_apos_triagem_segue_o_nivel(self):  # 6.3.2, RN14
         cases = {
@@ -88,6 +93,55 @@ class ItemLifecycleTests(TestCase):
         self.assertEqual(item.sale_price, Decimal("380.00"))
         self.assertEqual(item.status_history.last().note, "Preço ajustado: placa com cooler novo.")
 
+    def test_publicacao_exige_laudo_tecnico(self):  # RN12
+        outra_doacao = make_donation_in_triage(make_user("outro@example.com"), self.technician)
+        item = make_item(outra_doacao, self.technician, "A", "placa-de-video")
+        item.change_status(ItemStatus.IN_STOCK, by=self.technician)
+
+        with self.assertRaises(ValidationError):
+            item.change_status(ItemStatus.LISTED, by=self.admin, sale_price=item.suggested_price)
+
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.IN_STOCK)
+
+    def test_preco_diferente_do_sugerido_exige_justificativa(self):  # UC03
+        item = make_item(self.donation, self.technician, "A", "placa-de-video")
+        item.change_status(ItemStatus.IN_STOCK, by=self.technician)
+        preco = item.suggested_price + Decimal("10.00")
+
+        with self.assertRaises(ValidationError):
+            item.change_status(ItemStatus.LISTED, by=self.admin, sale_price=preco)
+        with self.assertRaises(ValidationError):
+            item.change_status(ItemStatus.LISTED, by=self.admin, sale_price=preco, note="   ")
+
+        item.change_status(ItemStatus.LISTED, by=self.admin, sale_price=preco, note="Cooler novo.")
+        self.assertEqual(item.status, ItemStatus.LISTED)
+        self.assertEqual(item.status_history.last().note, "Cooler novo.")
+
+    def test_preco_igual_ao_sugerido_dispensa_justificativa(self):
+        item = make_item(self.donation, self.technician, "A", "placa-de-video")
+        item.change_status(ItemStatus.IN_STOCK, by=self.technician)
+
+        item.change_status(ItemStatus.LISTED, by=self.admin, sale_price=item.suggested_price)
+
+        self.assertEqual(item.status, ItemStatus.LISTED)
+
+    def test_reserva_expirada_nao_pede_justificativa_de_preco(self):  # RN18
+        item = make_item(self.donation, self.technician, "A", "placa-de-video")
+        item.change_status(ItemStatus.IN_STOCK, by=self.technician)
+        item.change_status(
+            ItemStatus.LISTED,
+            by=self.admin,
+            sale_price=item.suggested_price + Decimal("10.00"),
+            note="Ajuste de preço.",
+        )
+
+        item.change_status(ItemStatus.RESERVED, by=None)
+        item.change_status(ItemStatus.LISTED, by=None)
+
+        self.assertEqual(item.status, ItemStatus.LISTED)
+
+
     def test_armazenamento_exige_apagamento_antes_de_publicar(self):  # RN13
         item = make_item(self.donation, self.technician, "A", "ssd")
         item.change_status(ItemStatus.IN_STOCK, by=self.technician)
@@ -99,6 +153,7 @@ class ItemLifecycleTests(TestCase):
             ItemStatus.LISTED,
             by=self.admin,
             sale_price=Decimal("90.00"),
+            note="Preço de teste.",
             data_wiped_at=timezone.now(),
             data_wipe_notes="Secure erase.",
         )
@@ -113,7 +168,12 @@ class ItemLifecycleTests(TestCase):
     def test_reserva_expirada_volta_ao_catalogo_e_depois_e_vendida(self):  # RN18
         item = make_item(self.donation, self.technician, "A", "placa-de-video")
         item.change_status(ItemStatus.IN_STOCK, by=self.technician)
-        item.change_status(ItemStatus.LISTED, by=self.admin, sale_price=Decimal("350.00"))
+        item.change_status(
+            ItemStatus.LISTED,
+            by=self.admin,
+            sale_price=Decimal("350.00"),
+            note="Preço de teste.",
+        )
 
         item.change_status(ItemStatus.RESERVED, by=None)
         item.change_status(ItemStatus.LISTED, by=None, note="Reserva expirada.")

@@ -188,7 +188,7 @@ class Item(TimeStampedModel):
             setattr(item, field, value)
 
         ensure_transition(ITEM_TRANSITIONS, ItemStatus, previous, new_status, "item")
-        item._check_business_rules(previous, new_status)
+        item._check_business_rules(previous, new_status, note)
 
         item.status = new_status
         item.save(update_fields=["status", "updated_at", *updates])
@@ -201,7 +201,7 @@ class Item(TimeStampedModel):
         )
         self.refresh_from_db()
 
-    def _check_business_rules(self, previous, new_status):
+    def _check_business_rules(self, previous, new_status, note=""):
         if previous == ItemStatus.IDENTIFIED:
             expected = FIRST_DESTINATION[ConditionLevel(self.condition_level)]
             if new_status != expected:
@@ -224,6 +224,17 @@ class Item(TimeStampedModel):
                 "Defina o preço de venda antes de publicar o item.",
                 code="sale_price_required",
             )
+        if previous == ItemStatus.IN_STOCK and new_status == ItemStatus.LISTED:
+            if not TechnicalReport.objects.filter(donation_id=self.donation_id).exists():
+                raise ValidationError(
+                    "O item só pode ser publicado com o laudo técnico registrado.",
+                    code="report_required",
+                )
+            if self.sale_price != self.suggested_price and not note.strip():
+                raise ValidationError(
+                    "Informe a justificativa ao definir um preço diferente do sugerido.",
+                    code="price_justification_required",
+                )        
 
 
 class ItemPhoto(models.Model):
