@@ -96,8 +96,20 @@ export default function LaboratorioPage() {
   }, [filter]);
 
   useEffect(() => {
-    if (ready) loadItems();
-  }, [ready, loadItems]);
+    if (!ready) return;
+    let active = true;
+    const query = filter ? `?status=${filter}` : "";
+    apiFetch<Item[]>(`/api/laboratory/items/${query}`)
+      .then((result) => {
+        if (!active) return;
+        setItems(result);
+        setListError(null);
+      })
+      .catch((reason) => {
+        if (active) setListError(errorMessage(reason));
+      });
+    return () => { active = false; };
+  }, [ready, filter]);
 
   if (!ready) {
     return (
