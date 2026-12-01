@@ -39,8 +39,10 @@ export async function apiFetch<T = unknown>(
 ): Promise<T> {
   const method = options.method ?? "GET";
   const headers: Record<string, string> = { Accept: "application/json" };
+  const body = options.body;
+  const isFormData = body instanceof FormData;
 
-  if (options.body !== undefined) {
+  if (body !== undefined && !isFormData) {
     headers["Content-Type"] = "application/json";
   }
 
@@ -53,7 +55,7 @@ export async function apiFetch<T = unknown>(
     method,
     headers,
     credentials: "same-origin",
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    body: isFormData ? body : JSON.stringify(body),
   });
 
   if (response.status === 204) return undefined as T;

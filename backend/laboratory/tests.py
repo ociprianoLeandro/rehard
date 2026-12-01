@@ -377,6 +377,12 @@ class RepairAndRecyclingApiTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
 
+    def test_filtro_de_status_invalido_retorna_400(self):
+        response = self.client.get(
+            reverse("laboratory:item-list"), {"status": "INVALIDO"}
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_lista_filtra_por_status(self):
         in_repair = self._item_in_repair()
         make_item(self.donation, self.technician, "A")

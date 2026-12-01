@@ -64,9 +64,9 @@ function errorMessage(err: unknown): string {
 }
 
 const inputClass =
-  "mt-1 w-full rounded-md border border-foreground/20 bg-background px-3 py-2 text-sm";
+  "mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm";
 const buttonClass =
-  "rounded-md border border-foreground/20 px-3 py-2 text-sm font-medium disabled:opacity-60";
+  "rounded-md border border-line px-3 py-2 text-sm font-medium disabled:opacity-60";
 
 export default function LaboratorioPage() {
   const router = useRouter();
@@ -108,12 +108,12 @@ export default function LaboratorioPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-10">
+    <main className="container-page flex-1 py-10">
       <Link href="/painel/" className="text-sm underline">
         ← Voltar ao painel
       </Link>
       <h1 className="mt-3 text-2xl font-semibold">Laboratório</h1>
-      <p className="mt-1 text-sm text-foreground/70">
+      <p className="mt-1 text-sm text-slate">
         Acompanhe reparos, registre apagamento seguro e envie itens à reciclagem.
       </p>
 
@@ -128,8 +128,8 @@ export default function LaboratorioPage() {
               setFilter(f.value);
               setSelectedId(null);
             }}
-            className={`rounded-full border border-foreground/20 px-3 py-1 text-sm ${
-              filter === f.value ? "bg-foreground text-background" : ""
+            className={`rounded-full border border-line px-3 py-1 text-sm ${
+              filter === f.value ? "bg-ink text-bone" : ""
             }`}
           >
             {f.label}
@@ -148,7 +148,7 @@ export default function LaboratorioPage() {
           {items === null ? (
             <p className="text-sm">Carregando itens...</p>
           ) : items.length === 0 ? (
-            <p className="text-sm text-foreground/70">Nenhum item com este status.</p>
+            <p className="text-sm text-slate">Nenhum item com este status.</p>
           ) : (
             <ul className="space-y-2">
               {items.map((item) => (
@@ -159,14 +159,14 @@ export default function LaboratorioPage() {
                     aria-current={selectedId === item.id}
                     className={`w-full rounded-md border px-3 py-2 text-left text-sm ${
                       selectedId === item.id
-                        ? "border-foreground"
-                        : "border-foreground/20"
+                        ? "border-ink"
+                        : "border-line"
                     }`}
                   >
                     <span className="font-medium">
                       #{item.id} · {item.category_name}
                     </span>
-                    <span className="block text-foreground/70">
+                    <span className="block text-slate">
                       Nível {item.condition_level} · {item.status_label}
                     </span>
                   </button>
@@ -178,7 +178,7 @@ export default function LaboratorioPage() {
 
         <section aria-label="Detalhe do item">
           {selectedId === null ? (
-            <p className="text-sm text-foreground/70">Selecione um item para ver os detalhes.</p>
+            <p className="text-sm text-slate">Selecione um item para ver os detalhes.</p>
           ) : (
             <ItemPanel key={selectedId} itemId={selectedId} onChanged={loadItems} />
           )}
@@ -236,12 +236,12 @@ function ItemPanel({ itemId, onChanged }: { itemId: number; onChanged: () => voi
   const clearNote = () => setNote("");
 
   return (
-    <div className="space-y-5 rounded-md border border-foreground/20 p-4">
+    <div className="space-y-5 rounded-md border border-line p-4">
       <div>
         <h2 className="text-lg font-semibold">
           #{item.id} · {item.category_name}
         </h2>
-        <p className="text-sm text-foreground/70">
+        <p className="text-sm text-slate">
           Nível {item.condition_level} · {item.status_label} · Doação #{item.donation}
         </p>
         <p className="mt-2 text-sm">{item.description}</p>
@@ -356,7 +356,7 @@ function ItemPanel({ itemId, onChanged }: { itemId: number; onChanged: () => voi
           <ul className="mt-2 space-y-2 text-sm">
             {item.repair_updates.map((u) => (
               <li key={u.id}>
-                <span className="text-foreground/70">
+                <span className="text-slate">
                   {formatDate(u.created_at)} · {u.technician_name}
                 </span>
                 <br />
@@ -369,7 +369,7 @@ function ItemPanel({ itemId, onChanged }: { itemId: number; onChanged: () => voi
 
       <div>
         <h3 className="text-sm font-semibold">Histórico</h3>
-        <ul className="mt-2 space-y-1 text-sm text-foreground/80">
+        <ul className="mt-2 space-y-1 text-sm text-slate">
           {item.status_history.map((h) => (
             <li key={h.id}>
               {formatDate(h.created_at)} · {h.to_status}

@@ -18,7 +18,7 @@ Decisões de autenticação entre o frontend (Next.js) e o backend (Django) (RH-
 2. O frontend envia os dados para a API. Se houver erro de validação, a API responde 400 e a tela mostra a mensagem em cada campo.
 3. No login (`/login/`), o frontend envia e-mail e senha. Se estiverem corretos, o Django cria a sessão e devolve o cookie `sessionid`.
 4. A partir daí o navegador envia o cookie automaticamente em todos os pedidos.
-5. A tela `/painel/` consulta `/api/auth/me/` para saber quem está logado e qual é a função (`role`).
+5. A tela `/painel/` consulta `/api/auth/me/` para saber quem está logado e qual é a função (`role`). Quando a autenticação começou ao abrir uma rota protegida, a tela retorna ao destino validado no painel.
 6. No logout, a sessão é encerrada no Django e a pessoa volta para `/login/`.
 
 O e-mail não diferencia maiúsculas de minúsculas: o backend o grava em minúsculas (ver `docs/modelo-dados.md`).
@@ -34,6 +34,7 @@ Regras do cliente (`frontend/src/lib/api.ts`):
 
 - Todo pedido envia os cookies (`credentials: "same-origin"`).
 - Pedidos diferentes de GET, HEAD e OPTIONS enviam o cabeçalho `X-CSRFToken` com o valor do cookie `csrftoken`.
+- O cliente serializa corpos de requisição em JSON por padrão. Para `FormData`, o navegador envia o corpo e o cabeçalho `Content-Type` com o separador multipart.
 - Se o cookie `csrftoken` ainda não existe, o cliente chama `/api/auth/csrf/` antes de enviar o pedido.
 - O Django troca o `csrftoken` no login e no cadastro; como o cliente lê o cookie a cada pedido, sempre envia o valor atual.
 - Respostas de erro viram `ApiError`, com o status e o corpo da resposta.
@@ -44,7 +45,7 @@ No backend, a `SessionAuthentication` do DRF só confere CSRF de quem já está 
 
 ## 4. Proxy para a API
 
-O navegador só conversa com `localhost:3000`. O `next.config.ts` repassa tudo que começa com `/api/` para o Django (`http://api:8000/api/...`). Por isso:
+No desenvolvimento padrão, o navegador só conversa com `localhost:3000`. O `next.config.ts` repassa `/api/` para o endereço `API_INTERNAL_URL`, com padrão `http://api:8000`. Por isso:
 
 - Não é necessário configurar CORS.
 - Os cookies de sessão e de CSRF funcionam como se frontend e API fossem o mesmo site.
@@ -79,7 +80,7 @@ Erros de validação voltam com **400** e as mensagens por campo. Erros que não
 
 | Camada            | O que faz                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `proxy.ts` (Next) | Checagem otimista: se não há cookie `sessionid`, redireciona para `/login/`. Rotas cobertas: `/painel/` e subrotas |
+| `proxy.ts` (Next) | Sem cookie `sessionid`, redireciona para `/login/` com `next`. O retorno após autenticação aceita um caminho interno de `/painel/` ou suas subrotas. |
 | Páginas (cliente) | Se `/api/auth/me/` responder 401 ou 403, redirecionam para `/login/`                                               |
 | Django (API)      | Decide o acesso de verdade, com 403 (sem login ou perfil errado)                                                   |
 

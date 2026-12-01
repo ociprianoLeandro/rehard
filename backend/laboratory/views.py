@@ -62,6 +62,8 @@ class ItemListView(generics.ListAPIView):
         queryset = _items()
         wanted = self.request.query_params.get("status")
         if wanted:
+            if wanted not in ItemStatus.values:
+                raise ValidationError({"status": "Selecione um status de item válido."})
             queryset = queryset.filter(status=wanted)
         return queryset
 
@@ -222,13 +224,16 @@ class DonationRecyclingView(APIView):
     def post(self, request, pk):
         data = RecyclingInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        donation = get_object_or_404(Donation, pk=pk)
-        if donation.status != DonationStatus.IN_TRIAGE:
-            raise ValidationError({"detail": "A doação precisa estar em triagem."})
-        record = RecyclingRecord.objects.create(
-            donation=donation,
-            technician=request.user,
-            description=data.validated_data["description"],
-            recycled_at=data.validated_data.get("recycled_at") or timezone.now(),
-        )
+        with transaction.atomic():
+            donation = get_object_or_404(
+                Donation.objects.select_for_update(of=("self",)), pk=pk
+            )
+            if donation.status != DonationStatus.IN_TRIAGE:
+                raise ValidationError({"detail": "A doação precisa estar em triagem."})
+            record = RecyclingRecord.objects.create(
+                donation=donation,
+                technician=request.user,
+                description=data.validated_data["description"],
+                recycled_at=data.validated_data.get("recycled_at") or timezone.now(),
+            )
         return Response(RecyclingRecordSerializer(record).data, status=status.HTTP_201_CREATED)
