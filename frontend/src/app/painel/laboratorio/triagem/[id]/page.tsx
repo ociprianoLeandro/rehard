@@ -350,6 +350,18 @@ function TriageDetail({ id }: { id: string }) {
                   <p className="font-mono text-xs text-slate">Por {donation.technical_report.technician_name}</p>
                 </div>
               )}
+              {donation.items.some((item) => item.requires_data_wipe && item.data_wiped_at) && (
+                <div className="mt-5 border-t border-line pt-4">
+                  <h3 className="font-mono text-xs text-slate">Evidências de apagamento seguro</h3>
+                  <ul className="mt-2 space-y-2 text-sm">
+                    {donation.items.filter((item) => item.requires_data_wipe && item.data_wiped_at).map((item) => (
+                      <li key={item.id}>
+                        Item #{item.id} · {item.category_name} · {formatDonationDate(item.data_wiped_at!, true)} · {item.data_wipe_notes}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </section>
           )}
 
