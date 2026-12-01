@@ -1,3 +1,10 @@
+from django.contrib.admin.sites import AdminSite
+from django.contrib.auth.models import Permission
+from django.test import RequestFactory
+from django.urls import reverse
+
+from catalog.admin import CategoryAdmin, ReferenceValueInline
+from core.factories import make_admin, make_technician
 from datetime import timedelta
 from decimal import Decimal
 
@@ -87,3 +94,100 @@ class ReferenceValueTests(TestCase):
     def test_nome_de_categoria_unico_sem_diferenciar_maiusculas(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Category.objects.create(name="MONITOR", slug="monitor-2")
+
+class CategoryAdminReferenceTests(TestCase):
+    def setUp(self):
+        self.admin = make_admin("admin-cat@example.com")
+        self.admin.is_staff = True
+        self.admin.is_superuser = True
+        self.admin.save(update_fields=["is_staff", "is_superuser"])
+
+        self.technician = make_technician("tec-cat@example.com")
+        self.technician.is_staff = True
+        self.technician.save(update_fields=["is_staff"])
+        perms = Permission.objects.filter(
+            content_type__app_label="catalog",
+            codename__in=[
+                "view_category",
+                "add_category",
+                "change_category",
+                "view_referencevalue",
+                "add_referencevalue",
+                "change_referencevalue",
+            ],
+        )
+        self.technician.user_permissions.set(perms)
+
+        self.category = Category.objects.create(
+            name="Placa de Som",
+            slug="placa-de-som",
+            is_active=True,
+        )
+        self.change_url = reverse("admin:catalog_category_change", args=[self.category.pk])
+
+    def test_admin_cadastra_valor_de_referencia_e_grava_created_by(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.post(
+            self.change_url,
+            {
+                "name": "Placa de Som",
+                "slug": "placa-de-som",
+                "description": "",
+                "is_active": "on",
+                "reference_values-TOTAL_FORMS": "1",
+                "reference_values-INITIAL_FORMS": "0",
+                "reference_values-MIN_NUM_FORMS": "0",
+                "reference_values-MAX_NUM_FORMS": "1000",
+                "reference_values-0-value": "150.00",
+                "reference_values-0-valid_from_0": "2026-12-01",
+                "reference_values-0-valid_from_1": "10:00:00",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+
+        ref = self.category.reference_values.get()
+        self.assertEqual(ref.value, Decimal("150.00"))
+        self.assertEqual(ref.created_by, self.admin)
+
+    def test_valores_anteriores_sao_somente_leitura_e_restritos_ao_admin(self):
+        admin_request = RequestFactory().get(self.change_url)
+        admin_request.user = self.admin
+
+        tech_request = RequestFactory().get(self.change_url)
+        tech_request.user = self.technician
+
+        inline = ReferenceValueInline(Category, AdminSite())
+        category_admin = CategoryAdmin(Category, AdminSite())
+
+        self.assertTrue(inline.has_add_permission(admin_request, self.category))
+        self.assertFalse(inline.has_change_permission(admin_request, self.category))
+        self.assertFalse(inline.can_delete)
+
+        self.assertFalse(inline.has_add_permission(tech_request, self.category))
+        self.assertFalse(category_admin.has_add_permission(tech_request))
+        self.assertFalse(category_admin.has_change_permission(tech_request, self.category))
+        self.assertFalse(category_admin.has_delete_permission(tech_request, self.category))
+
+        self.client.force_login(self.technician)
+        add_url = reverse("admin:catalog_category_add")
+        self.assertEqual(self.client.get(add_url).status_code, 403)
+
+        response = self.client.post(
+            self.change_url,
+            {
+                "name": "Placa de Som",
+                "slug": "placa-de-som",
+                "description": "",
+                "is_active": "on",
+                "reference_values-TOTAL_FORMS": "1",
+                "reference_values-INITIAL_FORMS": "0",
+                "reference_values-MIN_NUM_FORMS": "0",
+                "reference_values-MAX_NUM_FORMS": "1000",
+                "reference_values-0-value": "200.00",
+                "reference_values-0-valid_from_0": "2026-12-01",
+                "reference_values-0-valid_from_1": "10:00:00",
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.category.reference_values.count(), 0)

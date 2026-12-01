@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Início</a> &rsaquo;
+  <a href="{% url 'admin:laboratory_item_changelist' %}">Itens</a> &rsaquo;
+  Definir preço e publicar
+</div>
+{% endblock %}
+
+{% block content %}
+<h1>Definir preço e publicar</h1>
+<p>Item #{{ item.pk }} · {{ item.category }} · nível {{ item.condition_level }}</p>
+<p>Preço sugerido: R$ {{ item.suggested_price }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="publish_item">
+  <input type="hidden" name="{{ action_checkbox_name }}" value="{{ item.pk }}">
+  <input type="hidden" name="apply" value="1">
+  {{ form.as_p }}
+  <input type="submit" class="default" value="Publicar">
+  <a href="{% url 'admin:laboratory_item_changelist' %}" class="button">Cancelar</a>
+</form>
+{% endblock %}

@@ -12,7 +12,7 @@ from django.utils import timezone
 from accounts.models import Role, User
 from catalog.models import Category, PointsPolicy
 from donations.models import Donation, DonationStatus
-from laboratory.models import FIRST_DESTINATION, Item, ItemStatus
+from laboratory.models import FIRST_DESTINATION, Item, ItemStatus, TechnicalReport
 from orders.models import Order
 
 PASSWORD = "s3nha-forte-reHard!"
@@ -77,9 +77,19 @@ def make_item(donation, technician, level="A", category_slug="placa-de-video", *
 def make_listed_item(donor, technician, admin, sale_price=Decimal("350.00")):
     """Item nível A publicado no catálogo."""
     donation = make_donation_in_triage(donor, technician)
+    TechnicalReport.objects.create(
+        donation=donation,
+        technician=technician,
+        description="Laudo de teste.",
+    )
     item = make_item(donation, technician, level="A")
     item.change_status(FIRST_DESTINATION["A"], by=technician)
-    item.change_status(ItemStatus.LISTED, by=admin, sale_price=sale_price)
+    item.change_status(
+        ItemStatus.LISTED,
+        by=admin,
+        sale_price=sale_price,
+        note="Preço definido para teste.",
+    )
     return item
 
 
