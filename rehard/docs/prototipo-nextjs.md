@@ -9,7 +9,7 @@ A interface usa a paleta verde-lima, preto e papel do `rehard-nextjs.zip`. A tip
 | `/painel/` | Perfil da sessão, doações recentes, contagem de registros e saldo da carteira. |
 | `/painel/doacoes/nova/` | Formulário em quatro etapas, prévias locais, estimativa e termo da API, revisão e confirmação com o número da doação criada. |
 | `/painel/doacoes/` e `/painel/doacoes/<id>/` | Lista com filtro por status, detalhe, histórico e fotos privadas da conta autenticada. |
-| `/catalogo/` | Página pública com os itens disponíveis para compra. [Catálogo (RH-10)](catalogo.md) |
+| `/catalogo/` e `/catalogo/<id>/` | Páginas públicas com os itens disponíveis e os detalhes de cada um, com laudo técnico. [Catálogo (RH-10)](catalogo.md) |
 | `/painel/carteira/` | Saldo e extrato de pontos da conta autenticada, com filtro por tipo de movimentação. |
 
 A lista de doações e o extrato são paginados. As APIs de doações e carteira exigem sessão Django e retornam dados apenas da conta autenticada. A estimativa de doação segue a política vigente. O ponto de entrega é configurável em `DONATION_DELIVERY_INSTRUCTIONS` com os dados confirmados pela equipe. [Fluxo de cadastro e API de doações](rh-04-doacoes.md)

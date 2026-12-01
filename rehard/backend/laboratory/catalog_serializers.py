@@ -7,7 +7,7 @@ Expõe só o que o visitante precisa para escolher um produto. Dados internos
 from django.urls import reverse
 from rest_framework import serializers
 
-from .models import Item
+from .models import Item, ItemStatus
 
 NAME_MAX_LENGTH = 80
 
@@ -24,6 +24,18 @@ def item_name(description):
         return first
     cut = first[: NAME_MAX_LENGTH - 1].rsplit(" ", 1)[0] or first[: NAME_MAX_LENGTH - 1]
     return f"{cut.rstrip(' ,;:.-')}…"
+
+
+class CatalogCategorySerializer(serializers.Serializer):
+    slug = serializers.CharField(read_only=True)
+    name = serializers.CharField(read_only=True)
+    count = serializers.IntegerField(source="available_count", read_only=True)
+
+
+def photo_url(item, photo):
+    return reverse(
+        "public_catalog:item-photo", kwargs={"item_id": item.pk, "photo_id": photo.pk}
+    )
 
 
 class CatalogItemSerializer(serializers.ModelSerializer):
@@ -62,7 +74,43 @@ class CatalogItemSerializer(serializers.ModelSerializer):
         photos = item.photos.all()
         if not photos:
             return None
-        return reverse(
-            "public_catalog:item-photo",
-            kwargs={"item_id": item.pk, "photo_id": photos[0].pk},
-        )
+        return photo_url(item, photos[0])
+
+
+class CatalogItemDetailSerializer(CatalogItemSerializer):
+    """Página do produto: descrição completa, laudo técnico e todas as fotos."""
+
+    description = serializers.CharField(read_only=True)
+    report = serializers.SerializerMethodField()
+    photos = serializers.SerializerMethodField()
+    available = serializers.SerializerMethodField()
+    requires_data_wipe = serializers.BooleanField(
+        source="category.requires_data_wipe", read_only=True
+    )
+    data_wiped = serializers.SerializerMethodField()
+
+    class Meta(CatalogItemSerializer.Meta):
+        fields = [
+            *CatalogItemSerializer.Meta.fields,
+            "description",
+            "report",
+            "photos",
+            "available",
+            "requires_data_wipe",
+            "data_wiped",
+        ]
+        read_only_fields = fields
+
+    def get_report(self, item):
+        # O laudo é da doação de origem (RF10). Itens publicados sempre têm um.
+        report = getattr(item.donation, "technical_report", None)
+        return report.description if report else ""
+
+    def get_photos(self, item):
+        return [photo_url(item, photo) for photo in item.photos.all()]
+
+    def get_available(self, item):
+        return item.status == ItemStatus.LISTED
+
+    def get_data_wiped(self, item):
+        return item.data_wiped_at is not None

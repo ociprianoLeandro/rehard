@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CatalogList } from "@/components/catalog/catalog-list";
 import { SiteHeader } from "@/components/site-header";
 import { PageTitle } from "@/components/ui";
@@ -22,7 +23,16 @@ export default function CatalogPage() {
             </p>
           </div>
         </section>
-        <CatalogList />
+        {/* useSearchParams exige um limite Suspense; a busca e os filtros vivem na URL. */}
+        <Suspense
+          fallback={
+            <div className="container-page py-8 sm:py-10">
+              <p role="status" className="text-sm text-slate">Carregando catálogo…</p>
+            </div>
+          }
+        >
+          <CatalogList />
+        </Suspense>
       </main>
     </>
   );
