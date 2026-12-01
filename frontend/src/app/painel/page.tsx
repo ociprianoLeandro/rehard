@@ -107,7 +107,10 @@ export default function PainelPage() {
             <section className="border border-lime bg-lime-soft p-5">
               <h2 className="display text-3xl">Laboratório</h2>
               <p className="mt-3 text-sm leading-relaxed">Receba equipamentos, registre laudos e itens e conclua triagens.</p>
-              <ButtonLink href="/painel/laboratorio/triagem/" variant="dark" className="mt-4">Fila de triagem</ButtonLink>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <ButtonLink href="/painel/laboratorio/triagem/" variant="dark">Fila de triagem</ButtonLink>
+                <ButtonLink href="/painel/laboratorio/" variant="outline">Reparos e reciclagem</ButtonLink>
+              </div>
             </section>
           )}
           {balance !== null && (

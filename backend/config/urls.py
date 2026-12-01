@@ -17,4 +17,5 @@ urlpatterns = [
     path("api/donations/", include("donations.urls")),
     path("api/wallet/", include("wallet.urls")),
     path("api/laboratory/", include("laboratory.triage_urls")),
+    path("api/laboratory/", include("laboratory.urls")),
 ]
