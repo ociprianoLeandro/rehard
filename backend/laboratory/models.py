@@ -8,6 +8,8 @@ from catalog.models import ConditionLevel
 from core.models import TimeStampedModel
 from core.status import ensure_transition
 
+from .storage import ItemPhotoStorage
+
 
 class TechnicalReport(models.Model):
     """Laudo técnico do equipamento doado (RF10). Um por doação."""
@@ -228,7 +230,7 @@ class ItemPhoto(models.Model):
     item = models.ForeignKey(
         Item, on_delete=models.CASCADE, related_name="photos", verbose_name="item"
     )
-    image = models.ImageField("foto", upload_to="items/%Y/%m/")
+    image = models.ImageField("foto", upload_to="items/%Y/%m/", storage=ItemPhotoStorage())
     created_at = models.DateTimeField("enviada em", auto_now_add=True)
 
     class Meta:
