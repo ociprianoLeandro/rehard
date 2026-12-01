@@ -9,6 +9,7 @@ class OrderStatus(models.TextChoices):
     AWAITING_PAYMENT = "AWAITING_PAYMENT", "Aguardando pagamento"
     PAID = "PAID", "Pago"
     EXPIRED = "EXPIRED", "Expirado"
+    CANCELLED = "CANCELLED", "Cancelado"
 
 
 class Order(TimeStampedModel):
