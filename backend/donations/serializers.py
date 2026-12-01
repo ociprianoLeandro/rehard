@@ -10,7 +10,7 @@ from rest_framework import serializers
 
 from catalog.models import Category, PointsPolicy
 
-from .models import Donation, DonationPhoto
+from .models import Donation, DonationPhoto, DonationStatus, DonationStatusHistory
 from .registration import MAX_PHOTO_COUNT, estimate_points, validate_photo
 
 logger = logging.getLogger(__name__)
@@ -123,3 +123,43 @@ class RegisteredDonationSerializer(serializers.ModelSerializer):
             "terms_accepted_at", "photos", "created_at",
         )
         read_only_fields = fields
+
+
+class DonationSummarySerializer(serializers.ModelSerializer):
+    category_name = serializers.CharField(source="category.name", read_only=True)
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = Donation
+        fields = (
+            "id", "category", "category_name", "description", "status", "status_label",
+            "estimated_points", "created_at", "received_at",
+        )
+        read_only_fields = fields
+
+
+class DonationStatusHistorySerializer(serializers.ModelSerializer):
+    status = serializers.CharField(source="to_status", read_only=True)
+    status_label = serializers.CharField(source="get_to_status_display", read_only=True)
+
+    class Meta:
+        model = DonationStatusHistory
+        fields = ("id", "status", "status_label", "created_at")
+        read_only_fields = fields
+
+
+class DonationDetailSerializer(RegisteredDonationSerializer):
+    category_name = serializers.CharField(source="category.name", read_only=True)
+    delivery_instructions = serializers.SerializerMethodField()
+    status_history = DonationStatusHistorySerializer(many=True, read_only=True)
+
+    class Meta(RegisteredDonationSerializer.Meta):
+        fields = RegisteredDonationSerializer.Meta.fields + (
+            "category_name", "received_at", "delivery_instructions", "status_history",
+        )
+        read_only_fields = fields
+
+    def get_delivery_instructions(self, donation):
+        if donation.status == DonationStatus.REGISTERED:
+            return settings.DONATION_DELIVERY_INSTRUCTIONS
+        return None

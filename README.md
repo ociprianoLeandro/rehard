@@ -2,3 +2,4 @@
 Sistema web para doação e reaproveitamento de hardware recondicionado
 
 - [Cadastro de doações em João Pessoa (RH-04)](docs/rh-04-doacoes.md)
+- [Interface adaptada do protótipo reHard](docs/prototipo-nextjs.md)

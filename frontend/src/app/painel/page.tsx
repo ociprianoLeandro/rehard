@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ButtonLink, PageTitle, StatusPill } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
+import { formatDonationDate, type DonationList } from "@/lib/donations";
 
 type CurrentUser = {
   name: string;
@@ -11,7 +13,7 @@ type CurrentUser = {
   role: "USER" | "TECHNICIAN" | "ADMIN";
 };
 
-const ROLE_LABELS: Record<CurrentUser["role"], string> = {
+const roleLabels: Record<CurrentUser["role"], string> = {
   USER: "Usuário",
   TECHNICIAN: "Técnico",
   ADMIN: "Administrador",
@@ -20,65 +22,107 @@ const ROLE_LABELS: Record<CurrentUser["role"], string> = {
 export default function PainelPage() {
   const router = useRouter();
   const [user, setUser] = useState<CurrentUser | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [donations, setDonations] = useState<DonationList | null>(null);
+  const [balance, setBalance] = useState<number | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    apiFetch<CurrentUser>("/api/auth/me/")
-      .then(setUser)
-      .catch((err) => {
-        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+    let active = true;
+    async function loadPanel() {
+      const [account, history, wallet] = await Promise.allSettled([
+        apiFetch<CurrentUser>("/api/auth/me/"),
+        apiFetch<DonationList>("/api/donations/"),
+        apiFetch<{ balance: number }>("/api/wallet/"),
+      ]);
+      if (!active) return;
+
+      if (account.status === "rejected") {
+        if (account.reason instanceof ApiError && [401, 403].includes(account.reason.status)) {
           router.replace("/login/");
         } else {
-          setError("Não foi possível carregar seus dados.");
+          setError("Não foi possível carregar o painel. Recarregue a página para tentar novamente.");
         }
-      });
-  }, [router]);
+        return;
+      }
 
-  async function handleLogout() {
-    try {
-      await apiFetch("/api/auth/logout/", { method: "POST" });
-    } finally {
-      router.replace("/login/");
+      setUser(account.value);
+      if (history.status === "fulfilled") setDonations(history.value);
+      if (wallet.status === "fulfilled") setBalance(wallet.value.balance);
     }
-  }
-
-  if (error) {
-    return (
-      <main className="px-4 py-12">
-        <p role="alert" className="text-red-600">{error}</p>
-      </main>
-    );
-  }
+    void loadPanel();
+    return () => { active = false; };
+  }, [router]);
 
   if (!user) {
     return (
-      <main className="px-4 py-12">
-        <p>Carregando...</p>
+      <main className="container-page py-12">
+        <PageTitle title="Meu painel" />
+        {error ? <p role="alert" className="mt-6 text-red-800">{error}</p> : <p role="status" className="mt-6">Carregando painel…</p>}
       </main>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">Olá, {user.name}</h1>
-      <p className="mt-1 text-sm text-foreground/70">
-        {user.email} · {ROLE_LABELS[user.role]}
-      </p>
+    <main className="flex-1">
+      <section className="bg-ink pb-10 pt-8 text-bone sm:py-12">
+        <div className="container-page flex flex-wrap items-end justify-between gap-5">
+          <div className="min-w-0">
+            <PageTitle dark title={`Olá, ${user.name.split(/\s+/)[0]}.`} />
+            <p className="mt-4 wrap-anywhere text-sm text-mist">{user.email} · {roleLabels[user.role]}</p>
+          </div>
+          <ButtonLink href="/painel/doacoes/nova/" size="lg">Registrar doação <span aria-hidden="true">→</span></ButtonLink>
+        </div>
+      </section>
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link
-          href="/painel/doacoes/nova/"
-          className="rounded-md bg-foreground px-3 py-2 font-medium text-background"
-        >
-          Registrar doação
-        </Link>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="rounded-md border border-foreground/20 px-3 py-2"
-        >
-          Sair
-        </button>
+      <div className="container-page grid gap-5 py-8 sm:py-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section className="card-white min-w-0 p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="display text-3xl">Doações recentes</h2>
+            <Link href="/painel/doacoes/" className="link-underline text-sm font-medium">Ver todas</Link>
+          </div>
+          {donations && donations.results.length > 0 ? (
+            <ul className="mt-5 divide-y divide-line border-t border-line">
+              {donations.results.slice(0, 3).map((donation) => (
+                <li key={donation.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div className="min-w-0">
+                    <Link href={`/painel/doacoes/${donation.id}/`} className="line-clamp-2 wrap-anywhere font-medium hover:underline">
+                      {donation.description}
+                    </Link>
+                    <p className="mt-1 font-mono text-xs text-slate">
+                      #{donation.id} · {donation.category_name} · {formatDonationDate(donation.created_at)}
+                    </p>
+                  </div>
+                  <StatusPill status={donation.status_label} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-5 text-slate">
+              {donations ? "Você ainda não registrou doações." : "Não foi possível carregar as doações recentes."}
+            </p>
+          )}
+        </section>
+        <aside className="space-y-4">
+          {balance !== null && (
+            <section className="border border-ink-line bg-ink p-5 text-bone">
+              <h2 className="font-mono text-sm text-mist">Saldo de pontos</h2>
+              <p className="display mt-2 text-5xl text-lime">{balance.toLocaleString("pt-BR")}</p>
+              <Link href="/painel/carteira/" className="mt-4 inline-block text-sm underline decoration-lime underline-offset-4">Ver extrato</Link>
+            </section>
+          )}
+          {donations && (
+            <section className="card p-5">
+              <h2 className="font-mono text-sm text-slate">Doações registradas</h2>
+              <p className="display mt-2 text-5xl">{donations.count.toLocaleString("pt-BR")}</p>
+            </section>
+          )}
+          <section className="card p-5">
+            <h2 className="display text-3xl">Vai entregar o equipamento?</h2>
+            <p className="mt-3 leading-relaxed text-slate">
+              Abra o detalhe da doação para conferir o número e as orientações de entrega em João Pessoa.
+            </p>
+          </section>
+        </aside>
       </div>
     </main>
   );

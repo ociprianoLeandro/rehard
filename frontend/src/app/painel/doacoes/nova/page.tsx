@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { Button, ButtonLink, PageTitle, StatusPill, cn } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 
 type PhotoRules = {
@@ -25,16 +27,21 @@ type Donation = {
   photos: { id: number; url: string }[];
 };
 
-type FieldErrors = Record<string, string>;
+type SelectedPhoto = { file: File; preview: string };
+type EquipmentField = "category" | "description" | "reported_defect";
+type Field = EquipmentField | "photos" | "terms_accepted";
+type FieldErrors = Partial<Record<Field, string>>;
 
 const REGISTRATION_URL = "/api/donations/registration/";
+const DONATIONS_URL = "/painel/doacoes/";
 const TEXT_LIMIT = 2000;
-const controlClass = "mt-1 w-full min-w-0 rounded-md border border-foreground/20 bg-background px-3 py-2";
-const buttonClass = "w-full rounded-md bg-foreground px-4 py-3 font-medium text-background disabled:opacity-60 sm:w-auto";
-
-function photoSizeLabel(bytes: number) {
-  return `${(bytes / (1024 * 1024)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
-}
+const STEPS = [
+  { title: "Equipamento", fields: ["category", "description"] },
+  { title: "Defeito e fotos", fields: ["reported_defect", "photos"] },
+  { title: "Estimativa e termo", fields: ["terms_accepted"] },
+  { title: "Revisão", fields: [] },
+] as const satisfies ReadonlyArray<{ title: string; fields: readonly Field[] }>;
+const REVIEW_STEP = STEPS.length - 1;
 
 function validatePhotos(photos: File[], rules: PhotoRules) {
   if (!photos.length) return "Selecione pelo menos uma foto.";
@@ -54,9 +61,20 @@ function validatePhotos(photos: File[], rules: PhotoRules) {
   return "";
 }
 
-function FieldError({ id, message }: { id: string; message?: string }) {
+function photoSizeLabel(bytes: number) {
+  return `${(bytes / (1024 * 1024)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MiB`;
+}
+
+function errorMessage(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return value.map(errorMessage).filter(Boolean).join(" ");
+  if (value && typeof value === "object") return errorMessage(Object.values(value));
+  return "";
+}
+
+function FieldError({ field, message }: { field: Field; message?: string }) {
   return message && (
-    <p id={id} role="alert" className="mt-1 text-sm text-red-700 [overflow-wrap:anywhere] dark:text-red-300">
+    <p id={`${field}-error`} role="alert" className="mt-2 text-sm text-red-700 [overflow-wrap:anywhere]">
       {message}
     </p>
   );
@@ -64,10 +82,86 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 
 function DeliveryInstructions({ text }: { text: string }) {
   return (
-    <section className="rounded-lg border border-foreground/15 bg-foreground/5 p-4">
-      <h2 className="font-semibold">Entrega em João Pessoa</h2>
-      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{text}</p>
+    <section className="card px-4 py-4 sm:px-5">
+      <h3 className="font-medium">Entrega em João Pessoa</h3>
+      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate [overflow-wrap:anywhere]">{text}</p>
     </section>
+  );
+}
+
+function PhotoPicker({
+  photos,
+  rules,
+  error,
+  onChange,
+  onRemove,
+}: {
+  photos: SelectedPhoto[];
+  rules: PhotoRules;
+  error?: string;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onRemove: (preview: string) => void;
+}) {
+  const formats = rules.extensions.map((extension) => extension.slice(1).toUpperCase()).join(", ");
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <label htmlFor="photos" className="label">Fotografias do equipamento</label>
+        <p aria-live="polite" className="text-sm font-medium text-lime-dark">
+          {photos.length} de {rules.max_count}
+        </p>
+      </div>
+      <p id="photos-help" className="text-sm text-slate">
+        De 1 a {rules.max_count} fotos em {formats}, até {photoSizeLabel(rules.max_size_bytes)} por foto.
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {photos.map(({ file, preview }) => (
+          <figure key={preview} className="relative min-w-0 border border-line bg-ink-2">
+            <Image
+              src={preview}
+              alt=""
+              width={240}
+              height={160}
+              unoptimized
+              className="aspect-[3/2] w-full object-cover"
+            />
+            <figcaption className="truncate bg-ink px-2 py-1.5 font-mono text-xs text-bone" title={file.name}>
+              {file.name}
+            </figcaption>
+            <button
+              type="button"
+              aria-label={`Remover ${file.name}`}
+              onClick={() => onRemove(preview)}
+              className="absolute right-0 top-0 grid size-9 place-items-center bg-ink text-xl text-bone hover:bg-ink-2"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </figure>
+        ))}
+        <div className="relative min-h-24 border-2 border-dashed border-ink bg-paper-2">
+          <input
+            id="photos"
+            type="file"
+            multiple
+            accept={rules.extensions.join(",")}
+            aria-required="true"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "photos-help photos-error" : "photos-help"}
+            onChange={onChange}
+            className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none flex h-full min-h-24 flex-col items-center justify-center px-2 text-center text-sm font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
+          >
+            <span className="font-display text-2xl text-lime-dark">+</span>
+            Adicionar fotos
+          </span>
+        </div>
+      </div>
+      <FieldError field="photos" message={error} />
+    </div>
   );
 }
 
@@ -75,13 +169,21 @@ export default function NovaDoacaoPage() {
   const router = useRouter();
   const [registration, setRegistration] = useState<Registration | null>(null);
   const [loadError, setLoadError] = useState(false);
-  const [category, setCategory] = useState("");
-  const [photos, setPhotos] = useState<File[]>([]);
+  const [step, setStep] = useState(0);
+  const [equipment, setEquipment] = useState<Record<EquipmentField, string>>({
+    category: "",
+    description: "",
+    reported_defect: "",
+  });
+  const [photos, setPhotos] = useState<SelectedPhoto[]>([]);
+  const [photoSelectionError, setPhotoSelectionError] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [donation, setDonation] = useState<Donation | null>(null);
+  const previewUrls = useRef(new Set<string>());
+  const focusTarget = useRef<string>(null);
 
   useEffect(() => {
     let active = true;
@@ -102,82 +204,126 @@ export default function NovaDoacaoPage() {
     };
   }, [router]);
 
-  const selectedCategory = registration?.categories.find((item) => String(item.id) === category);
-  const errorSummary = formError || (Object.values(errors).some(Boolean) ? "Revise os campos indicados." : "");
+  useEffect(() => {
+    const urls = previewUrls.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
-  function setFieldError(name: string, message = "") {
-    setErrors((current) => (
-      (current[name] ?? "") === message ? current : { ...current, [name]: message }
-    ));
+  useEffect(() => {
+    if (focusTarget.current && !submitting) {
+      document.getElementById(focusTarget.current)?.focus();
+      focusTarget.current = null;
+    }
+  });
+
+  const selectedCategory = registration?.categories.find((category) => String(category.id) === equipment.category);
+  const estimatedPoints = selectedCategory?.estimated_points;
+  const estimateText = estimatedPoints == null ? "" : `${estimatedPoints.toLocaleString("pt-BR")} pontos estimados`;
+
+  function changeField(field: EquipmentField, value: string) {
+    setEquipment((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
   function addPhotos(event: ChangeEvent<HTMLInputElement>) {
     if (!registration || !event.currentTarget.files?.length) return;
-    const selection = [...photos, ...event.currentTarget.files];
+    const files = Array.from(event.currentTarget.files);
     event.currentTarget.value = "";
-    const message = validatePhotos(selection, registration.photo_rules);
-    setFieldError("photos", message);
-    if (!message) setPhotos(selection);
+    const message = validatePhotos([...photos.map(({ file }) => file), ...files], registration.photo_rules);
+    setPhotoSelectionError(message);
+    if (message) return;
+
+    const additions = files.map((file) => {
+      const preview = URL.createObjectURL(file);
+      previewUrls.current.add(preview);
+      return { file, preview };
+    });
+    setPhotos((current) => [...current, ...additions]);
+    setErrors((current) => ({ ...current, photos: undefined }));
   }
 
-  function removePhoto(index: number) {
-    setPhotos((current) => current.filter((_, position) => position !== index));
-    setFieldError("photos");
+  function removePhoto(preview: string) {
+    URL.revokeObjectURL(preview);
+    previewUrls.current.delete(preview);
+    setPhotos((current) => current.filter((photo) => photo.preview !== preview));
+    setErrors((current) => ({ ...current, photos: undefined }));
+    setPhotoSelectionError("");
+  }
+
+  function viewStep(index: number, focus: string = "donation-step-title") {
+    setFormError("");
+    focusTarget.current = focus;
+    setStep(index);
+  }
+
+  function showErrors(nextErrors: FieldErrors, throughStep = REVIEW_STEP) {
+    const invalidStep = STEPS.findIndex(
+      ({ fields }, index) => index <= throughStep && fields.some((field) => nextErrors[field]),
+    );
+    if (invalidStep < 0) return false;
+
+    setErrors(nextErrors);
+    viewStep(invalidStep, STEPS[invalidStep].fields.find((field) => nextErrors[field]));
+    return true;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!registration || submitting) return;
 
-    const formData = new FormData(event.currentTarget);
-    const fieldErrors: FieldErrors = {};
-    if (!selectedCategory) {
-      fieldErrors.category = "Selecione uma categoria.";
-    } else if (selectedCategory.estimated_points === null) {
-      fieldErrors.category = "Esta categoria está temporariamente indisponível para doação.";
-    }
-
-    for (const [field, emptyMessage] of [
-      ["description", "Descreva o equipamento."],
-      ["reported_defect", "Informe o defeito ou escreva ‘Sem defeito aparente’."],
-    ]) {
-      const value = String(formData.get(field) ?? "").trim();
-      if (!value) fieldErrors[field] = emptyMessage;
-      formData.set(field, value);
-    }
-
-    const photoError = validatePhotos(photos, registration.photo_rules);
-    if (photoError) fieldErrors.photos = photoError;
-    if (!termsAccepted) fieldErrors.terms_accepted = "Aceite o termo de doação para continuar.";
-
-    setErrors(fieldErrors);
     setFormError("");
-    if (Object.keys(fieldErrors).length) {
-      const firstInvalidField = Object.keys(fieldErrors)[0];
-      event.currentTarget.querySelector<HTMLElement>(`#${firstInvalidField}`)?.focus();
+    const nextErrors: FieldErrors = {
+      category: !selectedCategory
+        ? "Selecione uma categoria."
+        : selectedCategory.estimated_points === null
+          ? "Esta categoria está temporariamente indisponível para doação."
+          : undefined,
+      description: equipment.description.trim() ? undefined : "Descreva o equipamento.",
+      reported_defect: equipment.reported_defect.trim() ? undefined : "Informe o defeito ou escreva “Sem defeito aparente”.",
+      photos: validatePhotos(photos.map(({ file }) => file), registration.photo_rules) || errors.photos,
+      terms_accepted: termsAccepted ? undefined : "Aceite o termo de doação para continuar.",
+    };
+    if (showErrors(nextErrors, step)) return;
+
+    if (step < REVIEW_STEP) {
+      setErrors({});
+      viewStep(step + 1);
       return;
     }
 
+    const formData = new FormData();
+    formData.set("category", equipment.category);
+    formData.set("description", equipment.description.trim());
+    formData.set("reported_defect", equipment.reported_defect.trim());
     formData.set("terms_accepted", "true");
     formData.set("terms_version", registration.terms.version);
-    for (const photo of photos) formData.append("photos", photo);
+    for (const { file } of photos) formData.append("photos", file);
 
     setSubmitting(true);
     try {
-      setDonation(await apiFetch<Donation>("/api/donations/", { method: "POST", body: formData }));
+      const result = await apiFetch<Donation>("/api/donations/", { method: "POST", body: formData });
+      previewUrls.current.forEach((preview) => URL.revokeObjectURL(preview));
+      previewUrls.current.clear();
+      setPhotos([]);
+      focusTarget.current = "donation-confirmation";
+      setDonation(result);
     } catch (error) {
       if (error instanceof ApiError && [401, 403].includes(error.status)) {
         router.replace("/login/");
       } else if (error instanceof ApiError && error.status === 400 && error.body) {
-        const messages: FieldErrors = {};
-        for (const [field, value] of Object.entries(error.body)) {
-          if (typeof value === "string") messages[field] = value;
-          if (Array.isArray(value)) messages[field] = value.filter((message) => typeof message === "string").join(" ");
+        const body = error.body;
+        const termError = errorMessage(body.terms_version);
+        const handled = showErrors({
+          category: errorMessage(body.category),
+          description: errorMessage(body.description),
+          reported_defect: errorMessage(body.reported_defect),
+          photos: errorMessage(body.photos),
+          terms_accepted: termError || errorMessage(body.terms_accepted),
+        });
+        if (!handled) {
+          setFormError(errorMessage(body.non_field_errors || body.detail) || "Revise os dados da doação.");
         }
-        setErrors(messages);
-        setFormError(messages.non_field_errors || messages.detail || "");
-
-        if (messages.terms_version) {
+        if (termError) {
           setTermsAccepted(false);
           try {
             setRegistration(await apiFetch<Registration>(REGISTRATION_URL));
@@ -193,182 +339,246 @@ export default function NovaDoacaoPage() {
     }
   }
 
-  return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-      <Link href="/painel/" className="text-sm font-medium underline underline-offset-4">
-        Voltar ao painel
-      </Link>
-      <h1 className="mt-4 text-3xl font-semibold">Registrar doação</h1>
-
-      {!registration && !loadError && <p className="mt-4" role="status">Carregando formulário…</p>}
-      {loadError && <p className="mt-4" role="alert">Não foi possível carregar o formulário. Recarregue a página para tentar novamente.</p>}
-
-      {registration && donation && (
-        <div className="mt-6 space-y-5">
-          <div role="status">
-            <h2 className="text-xl font-semibold">Doação registrada</h2>
-            <p className="mt-1 text-sm">Doação nº {donation.id} · {donation.status_label}</p>
-          </div>
+  if (registration && donation) {
+    return (
+      <main className="container-page flex-1 py-10 sm:py-16">
+        <div className="mx-auto max-w-2xl space-y-5">
+          <section className="border border-lime bg-lime-soft p-5 sm:p-9" aria-labelledby="donation-confirmation">
+            <StatusPill status={donation.status_label} />
+            <h1 id="donation-confirmation" tabIndex={-1} className="display mt-4 text-4xl sm:text-5xl">
+              Doação nº {donation.id} cadastrada
+            </h1>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ButtonLink href={`${DONATIONS_URL}${donation.id}/`} variant="dark">Ver detalhes da doação</ButtonLink>
+              <ButtonLink href={DONATIONS_URL} variant="outline">Minhas doações</ButtonLink>
+            </div>
+          </section>
           <DeliveryInstructions text={registration.delivery_instructions} />
-          <section>
-            <h2 className="font-semibold">Fotos enviadas</h2>
-            <ul className="mt-2 flex flex-wrap gap-3">
+          <section className="card-white p-4 sm:px-5">
+            <h2 className="font-medium">Fotos enviadas</h2>
+            <ul className="mt-2 flex flex-wrap gap-4">
               {donation.photos.map((photo, index) => (
                 <li key={photo.id}>
-                  <a href={photo.url} className="text-sm underline underline-offset-4">
-                    Baixar foto {index + 1}
+                  <a href={photo.url} className="text-sm font-medium underline decoration-lime-dark underline-offset-4">
+                    Foto {index + 1}
                   </a>
                 </li>
               ))}
             </ul>
           </section>
         </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="flex-1">
+      <div className="bg-ink pb-7 pt-7 text-bone sm:pb-10 sm:pt-9">
+        <div className="container-page">
+          <Link href={DONATIONS_URL} className="font-mono text-xs text-mist underline-offset-4 hover:underline">
+            <span aria-hidden="true">← </span>Minhas doações
+          </Link>
+          <PageTitle title="Doar equipamento" className="mt-4" dark />
+          {registration && (
+            <ol aria-label="Etapas do cadastro" className="mt-7 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+              {STEPS.map(({ title }, index) => (
+                <li
+                  key={title}
+                  aria-current={index === step ? "step" : undefined}
+                  className={cn("min-w-0 border-t-2 pt-2 sm:pt-3", index <= step ? "border-lime" : "border-ink-line")}
+                >
+                  {index < step ? (
+                    <button
+                      type="button"
+                      onClick={() => viewStep(index)}
+                      disabled={submitting}
+                      className="text-left text-sm text-bone underline-offset-4 hover:underline disabled:opacity-60"
+                    >
+                      {index + 1}. {title}
+                    </button>
+                  ) : (
+                    <span className={cn("text-sm", index === step ? "font-medium text-lime" : "text-mist")}>
+                      {index + 1}. {title}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </div>
+
+      {!registration && (
+        <div className="container-page py-8">
+          {loadError ? (
+            <p role="alert" className="text-red-700">Não foi possível carregar o formulário. Recarregue a página para tentar novamente.</p>
+          ) : (
+            <p role="status" className="text-slate">Carregando formulário…</p>
+          )}
+        </div>
       )}
 
-      {registration && !donation && (
-        <form onSubmit={handleSubmit} className="mt-6" noValidate>
-          <fieldset className="min-w-0 space-y-5" disabled={submitting}>
-            <div>
-              <label htmlFor="category" className="block text-sm font-medium">Categoria</label>
-              <select
-                id="category"
-                name="category"
-                required
-                value={category}
-                aria-invalid={Boolean(errors.category)}
-                aria-describedby={errors.category ? "category-error" : undefined}
-                onChange={(event) => {
-                  setCategory(event.target.value);
-                  setFieldError("category");
-                }}
-                className={controlClass}
-              >
-                <option value="">Selecione uma categoria</option>
-                {registration.categories.map((item) => (
-                  <option key={item.id} value={item.id}>{item.name}</option>
-                ))}
-              </select>
-              <FieldError id="category-error" message={errors.category} />
-            </div>
+      {registration && (
+        <div className="container-page grid gap-6 py-6 sm:py-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-8">
+          <form onSubmit={handleSubmit} className="min-w-0" noValidate>
+            <fieldset disabled={submitting} className="card-white min-w-0 px-4 py-6 sm:px-7">
+              <h2 id="donation-step-title" tabIndex={-1} className="display text-3xl sm:text-4xl">{STEPS[step].title}</h2>
 
-            <section className="rounded-lg border border-foreground/15 bg-foreground/5 p-4" aria-labelledby="estimate-title">
-              <h2 id="estimate-title" className="font-semibold">Estimativa de pontos</h2>
-              <p className="mt-2 text-sm" role="status">
-                {selectedCategory
-                  ? selectedCategory.estimated_points === null
-                    ? "Estimativa temporariamente indisponível para esta categoria."
-                    : <strong className="text-lg">{selectedCategory.estimated_points.toLocaleString("pt-BR")} pontos estimados</strong>
-                  : "Selecione uma categoria para ver a estimativa."}
-              </p>
-              <p className="mt-1 text-sm text-foreground/75">Os pontos finais serão definidos após a triagem do equipamento.</p>
-            </section>
-
-            <div>
-              <label htmlFor="description" className="block text-sm font-medium">Descrição do equipamento</label>
-              <textarea
-                id="description"
-                name="description"
-                required
-                rows={3}
-                maxLength={TEXT_LIMIT}
-                aria-invalid={Boolean(errors.description)}
-                aria-describedby={errors.description ? "description-error" : undefined}
-                onChange={() => setFieldError("description")}
-                className={`${controlClass} resize-y`}
-              />
-              <FieldError id="description-error" message={errors.description} />
-            </div>
-
-            <div>
-              <label htmlFor="reported_defect" className="block text-sm font-medium">Defeito relatado</label>
-              <p id="defect-help" className="mt-1 text-sm text-foreground/75">Se não identificou defeitos, informe “Sem defeito aparente”.</p>
-              <textarea
-                id="reported_defect"
-                name="reported_defect"
-                required
-                rows={3}
-                maxLength={TEXT_LIMIT}
-                aria-invalid={Boolean(errors.reported_defect)}
-                aria-describedby={errors.reported_defect ? "defect-help defect-error" : "defect-help"}
-                onChange={() => setFieldError("reported_defect")}
-                className={`${controlClass} resize-y`}
-              />
-              <FieldError id="defect-error" message={errors.reported_defect} />
-            </div>
-
-            <div>
-              <label htmlFor="photos" className="block text-sm font-medium">Fotografias do equipamento</label>
-              <p id="photos-help" className="mt-1 text-sm text-foreground/75">
-                De 1 a {registration.photo_rules.max_count} fotos em {registration.photo_rules.extensions.map((extension) => extension.slice(1).toUpperCase()).join(", ")}, até {photoSizeLabel(registration.photo_rules.max_size_bytes)} por foto.
-              </p>
-              <div className="relative mt-2 inline-flex">
-                <input
-                  id="photos"
-                  type="file"
-                  multiple
-                  accept={registration.photo_rules.extensions.join(",")}
-                  aria-required="true"
-                  aria-invalid={Boolean(errors.photos)}
-                  aria-describedby={errors.photos ? "photos-help photos-error" : "photos-help"}
-                  onChange={addPhotos}
-                  className="peer absolute inset-0 size-full cursor-pointer opacity-0"
-                />
-                <span aria-hidden="true" className="rounded-md border border-foreground/20 px-3 py-2 text-sm font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
-                  Adicionar fotos
-                </span>
-              </div>
-              <FieldError id="photos-error" message={errors.photos} />
-              {photos.length > 0 && (
-                <ul className="mt-2 divide-y divide-foreground/15 text-sm" aria-label="Fotos selecionadas">
-                  {photos.map((photo, index) => (
-                    <li key={`${index}-${photo.name}`} className="flex items-center justify-between gap-3 py-1">
-                      <span className="min-w-0 [overflow-wrap:anywhere]">{photo.name}</span>
-                      <button
-                        type="button"
-                        className="shrink-0 rounded px-2 py-2 underline underline-offset-4"
-                        aria-label={`Remover ${photo.name}`}
-                        onClick={() => removePhoto(index)}
-                      >
-                        Remover
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+              {step === 0 && (
+                <div className="mt-6 space-y-5">
+                  <div>
+                    <label htmlFor="category" className="label">Categoria</label>
+                    <select
+                      id="category"
+                      className="input min-w-0"
+                      value={equipment.category}
+                      onChange={(event) => changeField("category", event.target.value)}
+                      aria-invalid={Boolean(errors.category)}
+                      aria-describedby={errors.category ? "category-error" : undefined}
+                      required
+                    >
+                      <option value="">Selecione uma categoria</option>
+                      {registration.categories.map((category) => (
+                        <option key={category.id} value={category.id}>{category.name}</option>
+                      ))}
+                    </select>
+                    <FieldError field="category" message={errors.category} />
+                  </div>
+                  <div>
+                    <label htmlFor="description" className="label">Descrição do equipamento</label>
+                    <textarea
+                      id="description"
+                      value={equipment.description}
+                      onChange={(event) => changeField("description", event.target.value)}
+                      className="input h-auto min-w-0 resize-y py-3"
+                      rows={4}
+                      maxLength={TEXT_LIMIT}
+                      placeholder="Inclua a marca e o modelo, se souber."
+                      aria-invalid={Boolean(errors.description)}
+                      aria-describedby={errors.description ? "description-error" : undefined}
+                      required
+                    />
+                    <FieldError field="description" message={errors.description} />
+                  </div>
+                </div>
               )}
-            </div>
 
-            <DeliveryInstructions text={registration.delivery_instructions} />
+              {step === 1 && (
+                <div className="mt-6 space-y-6">
+                  <div>
+                    <label htmlFor="reported_defect" className="label">Defeito relatado</label>
+                    <p id="defect-help" className="mb-2 text-sm text-slate">Se não identificou defeitos, informe “Sem defeito aparente”.</p>
+                    <textarea
+                      id="reported_defect"
+                      value={equipment.reported_defect}
+                      onChange={(event) => changeField("reported_defect", event.target.value)}
+                      className="input h-auto min-w-0 resize-y py-3"
+                      rows={3}
+                      maxLength={TEXT_LIMIT}
+                      aria-invalid={Boolean(errors.reported_defect)}
+                      aria-describedby={errors.reported_defect ? "defect-help reported_defect-error" : "defect-help"}
+                      required
+                    />
+                    <FieldError field="reported_defect" message={errors.reported_defect} />
+                  </div>
+                  <PhotoPicker
+                    photos={photos}
+                    rules={registration.photo_rules}
+                    error={photoSelectionError || errors.photos}
+                    onChange={addPhotos}
+                    onRemove={removePhoto}
+                  />
+                </div>
+              )}
 
-            <section className="rounded-lg border border-foreground/15 p-4" aria-labelledby="terms-title">
-              <h2 id="terms-title" className="font-semibold">Termo de doação</h2>
-              <p className="mt-1 text-sm text-foreground/75">Versão {registration.terms.version}</p>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{registration.terms.text}</p>
-              <label className="mt-4 flex items-start gap-3 text-sm font-medium">
-                <input
-                  id="terms_accepted"
-                  type="checkbox"
-                  required
-                  checked={termsAccepted}
-                  aria-invalid={Boolean(errors.terms_accepted || errors.terms_version)}
-                  aria-describedby={errors.terms_accepted || errors.terms_version ? "terms-error" : undefined}
-                  onChange={(event) => {
-                    setTermsAccepted(event.target.checked);
-                    setFieldError("terms_accepted");
-                    setFieldError("terms_version");
-                  }}
-                  className="mt-0.5 size-4 shrink-0"
-                />
-                Li e aceito o termo de doação.
-              </label>
-              <FieldError id="terms-error" message={errors.terms_accepted || errors.terms_version} />
-            </section>
+              {step === 2 && (
+                <div className="mt-6 space-y-4">
+                  <section className="dashed-box bg-lime-soft p-4">
+                    <h3 className="font-mono text-xs text-lime-dark">Estimativa preliminar</h3>
+                    <p className="display mt-2 text-3xl">{estimateText}</p>
+                    <p className="mt-2 text-sm text-slate">Os pontos finais serão definidos após a triagem do equipamento.</p>
+                  </section>
+                  <DeliveryInstructions text={registration.delivery_instructions} />
+                  <section className="card p-4">
+                    <h3 className="font-medium">Termo de doação</h3>
+                    <p className="mt-1 font-mono text-xs text-slate">Versão {registration.terms.version}</p>
+                    <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{registration.terms.text}</p>
+                    <label className="mt-4 flex items-start gap-3 text-sm font-medium">
+                      <input
+                        id="terms_accepted"
+                        type="checkbox"
+                        checked={termsAccepted}
+                        onChange={(event) => {
+                          setTermsAccepted(event.target.checked);
+                          setErrors((current) => ({ ...current, terms_accepted: undefined }));
+                        }}
+                        aria-invalid={Boolean(errors.terms_accepted)}
+                        aria-describedby={errors.terms_accepted ? "terms_accepted-error" : undefined}
+                        className="mt-0.5 size-4 shrink-0 accent-ink"
+                        required
+                      />
+                      Li e aceito o termo de doação.
+                    </label>
+                    <FieldError field="terms_accepted" message={errors.terms_accepted} />
+                  </section>
+                </div>
+              )}
 
-            <FieldError id="form-error" message={errorSummary} />
-            <button type="submit" className={buttonClass}>
-              {submitting ? "Registrando doação…" : "Confirmar doação"}
-            </button>
-          </fieldset>
-        </form>
+              {step === REVIEW_STEP && (
+                <dl className="mt-5 grid gap-x-5 text-sm sm:grid-cols-2">
+                  {[
+                    ["Categoria", selectedCategory?.name],
+                    ["Estimativa preliminar", estimateText],
+                    ["Descrição do equipamento", equipment.description.trim()],
+                    ["Defeito relatado", equipment.reported_defect.trim()],
+                    ["Fotos selecionadas", photos.map(({ file }) => file.name).join("\n")],
+                    ["Termo de doação", `Aceito · versão ${registration.terms.version}`],
+                  ].map(([label, value]) => (
+                    <div key={label} className="min-w-0 border-t border-line py-3">
+                      <dt className="font-mono text-xs text-slate">{label}</dt>
+                      <dd className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {formError && <p role="alert" className="mt-4 text-sm text-red-700">{formError}</p>}
+              <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-line pt-5">
+                {step > 0 && (
+                  <Button type="button" variant="outline" onClick={() => viewStep(step - 1)}>
+                    Voltar
+                  </Button>
+                )}
+                <Button type="submit" disabled={submitting}>
+                  {submitting ? "Registrando doação…" : step === REVIEW_STEP ? "Confirmar doação" : "Continuar"}
+                </Button>
+              </div>
+              {submitting && (
+                <p role="status" className="mt-3 text-right text-sm text-slate">
+                  Enviando as fotos e registrando a doação…
+                </p>
+              )}
+            </fieldset>
+          </form>
+
+          <aside className="hidden min-w-0 self-start bg-ink p-6 text-bone lg:block">
+            <h2 className="font-display text-2xl font-bold">Resumo da doação</h2>
+            {selectedCategory ? (
+              <>
+                <p className="mt-3 break-words">{selectedCategory.name}</p>
+                <p className="mt-1 line-clamp-2 text-sm text-mist [overflow-wrap:anywhere]">{equipment.description.trim()}</p>
+                {estimateText && step < 2 && (
+                  <div className="mt-4 border border-dashed border-mist p-4">
+                    <p className="display text-3xl text-lime">{estimateText}</p>
+                    <p className="mt-2 text-sm text-mist">Os pontos finais serão definidos após a triagem.</p>
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="mt-3 text-sm text-mist">Selecione a categoria para ver a estimativa.</p>
+            )}
+          </aside>
+        </div>
       )}
     </main>
   );

@@ -1,6 +1,6 @@
 # RH-04 Cadastro de doações em João Pessoa
 
-No painel, **Registrar doação** abre `/painel/doacoes/nova/`. A pessoa autenticada seleciona uma categoria, descreve o equipamento, informa o defeito e anexa as fotos. Quem não identificou um defeito pode escrever “Sem defeito aparente”. A tela exibe a estimativa, o termo e as instruções de entrega antes do envio. Após a confirmação, mostra o número da doação, o status **Cadastrada** e os links para as fotos.
+No painel, **Registrar doação** abre `/painel/doacoes/nova/`. O cadastro tem quatro etapas: equipamento, defeito e fotos, estimativa e termo, e revisão. As prévias das fotos usam os arquivos selecionados no navegador até a confirmação. A confirmação mostra o número da doação, o status **Cadastrada** e o link para o detalhe. Em **Minhas doações**, o doador consulta seus registros, acompanha o histórico e baixa as fotos associadas.
 
 ## Estimativa, aceite e recebimento
 
@@ -15,7 +15,9 @@ As rotas usam a sessão do Django. Envie também `X-CSRFToken` no `POST`. [Auten
 | Método e rota | Comportamento |
 | --- | --- |
 | `GET /api/donations/registration/` | Retorna categorias ativas com estimativas, versão e texto do termo, instruções de entrega e limites das fotos. Uma categoria sem referência ou sem política vigente tem estimativa `null`. |
+| `GET /api/donations/` | Lista paginada das doações da sessão, ordenada da mais recente para a mais antiga. Aceita o filtro `status`. |
 | `POST /api/donations/` | Recebe `multipart/form-data` e responde `201` com a doação, o status, a estimativa, os dados do aceite e os endereços privados das fotos. |
+| `GET /api/donations/<donation_id>/` | Consulta a doação do usuário autenticado, incluindo histórico de status, fotos e instruções de entrega para doações cadastradas. |
 | `GET /api/donations/<donation_id>/photos/<photo_id>/` | Entrega o arquivo ao doador autenticado como download. Uma conta diferente recebe `404` e uma requisição sem sessão recebe `403`. |
 
 No `POST`, envie `category` (ID), `description`, `reported_defect`, `terms_accepted=true`, `terms_version` e um campo `photos` para cada arquivo. A descrição e o defeito têm até 2.000 caracteres cada. `declared_condition` é opcional e aceita até 255 caracteres. A API define o doador, a estimativa, a data do aceite e o status a partir da sessão e dos dados do servidor. Campos inválidos, termos desatualizados ou categoria sem estimativa resultam em `400`.
@@ -52,6 +54,6 @@ npm run build
 ```
 
 1. Entre com uma conta comum e abra **Registrar doação**. Em uma tela de 360 px, todos os campos e botões devem caber sem rolagem horizontal.
-2. Selecione **Notebook** com as referências iniciais. Confira os 450 pontos estimados, a informação sobre a triagem e as instruções de entrega antes de enviar.
-3. Tente enviar com campos vazios, com um arquivo de tipo inválido e sem marcar o termo. Em seguida, preencha o formulário, anexe uma foto válida, aceite o termo e confirme.
-4. Confira o status **Cadastrada** e abra a foto na sessão do doador. Tente abrir a mesma URL em uma sessão de outro usuário e em uma janela sem sessão.
+2. Selecione **Notebook** e descreva o equipamento. Na etapa de fotos, tente anexar um arquivo de tipo inválido e depois anexe uma foto válida. Confira a prévia.
+3. Com as referências iniciais, confira os 450 pontos estimados e as instruções de entrega. Tente avançar sem marcar o termo. Em seguida, aceite o termo, revise os dados e confirme.
+4. Abra o detalhe e confira o status **Cadastrada**, a linha do tempo e o download privado da foto. Tente abrir o detalhe e a foto em sessões de outro usuário e sem autenticação.
