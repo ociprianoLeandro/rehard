@@ -10,6 +10,7 @@ const navigation = [
   { href: "/painel/", label: "Painel" },
   { href: "/painel/doacoes/", label: "Minhas doações" },
   { href: "/painel/carteira/", label: "Carteira" },
+  { href: "/painel/pedidos/", label: "Meus pedidos" },
 ];
 
 export function PanelHeader() {
