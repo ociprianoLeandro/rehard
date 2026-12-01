@@ -136,6 +136,15 @@ STATIC_URL = 'static/'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# Área de fotos de doação acessível apenas pela API autenticada.
+DONATION_PHOTO_ROOT = Path(
+    os.getenv("DONATION_PHOTO_ROOT") or BASE_DIR / "private_media"
+)
+DONATION_DELIVERY_INSTRUCTIONS = os.getenv("DONATION_DELIVERY_INSTRUCTIONS") or (
+    "Entregue o equipamento presencialmente em João Pessoa (PB). "
+    "Combine com a equipe do reHard o ponto de entrega e o horário antes de se deslocar."
+)
+
 
 # Django REST Framework
 # Negar por padrão: cada view libera explicitamente o que for público.
@@ -158,6 +167,9 @@ CSRF_TRUSTED_ORIGINS = os.getenv(
 # Versão vigente do termo de privacidade (RF01, RNF09).
 # Ao mudar o texto do termo, mude também esta versão.
 PRIVACY_TERMS_VERSION = "1.0"
+
+# Atualize a versão junto com o texto em donations/registration.py.
+DONATION_TERMS_VERSION = "1.0"
 
 
 # Default primary key field type

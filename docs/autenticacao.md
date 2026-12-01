@@ -34,6 +34,7 @@ Regras do cliente (`frontend/src/lib/api.ts`):
 
 - Todo pedido envia os cookies (`credentials: "same-origin"`).
 - Pedidos diferentes de GET, HEAD e OPTIONS enviam o cabeçalho `X-CSRFToken` com o valor do cookie `csrftoken`.
+- O cliente serializa corpos de requisição em JSON por padrão. Para `FormData`, o navegador envia o corpo e o cabeçalho `Content-Type` com o separador multipart.
 - Se o cookie `csrftoken` ainda não existe, o cliente chama `/api/auth/csrf/` antes de enviar o pedido.
 - O Django troca o `csrftoken` no login e no cadastro; como o cliente lê o cookie a cada pedido, sempre envia o valor atual.
 - Respostas de erro viram `ApiError`, com o status e o corpo da resposta.
@@ -44,7 +45,7 @@ No backend, a `SessionAuthentication` do DRF só confere CSRF de quem já está 
 
 ## 4. Proxy para a API
 
-O navegador só conversa com `localhost:3000`. O `next.config.ts` repassa tudo que começa com `/api/` para o Django (`http://api:8000/api/...`). Por isso:
+No desenvolvimento padrão, o navegador só conversa com `localhost:3000`. O `next.config.ts` repassa `/api/` para o endereço `API_INTERNAL_URL`, com padrão `http://api:8000`. Por isso:
 
 - Não é necessário configurar CORS.
 - Os cookies de sessão e de CSRF funcionam como se frontend e API fossem o mesmo site.

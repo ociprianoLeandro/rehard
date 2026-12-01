@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -64,13 +65,21 @@ export default function PainelPage() {
         {user.email} · {ROLE_LABELS[user.role]}
       </p>
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="mt-6 rounded-md border border-foreground/20 px-3 py-2"
-      >
-        Sair
-      </button>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link
+          href="/painel/doacoes/nova/"
+          className="rounded-md bg-foreground px-3 py-2 font-medium text-background"
+        >
+          Registrar doação
+        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="rounded-md border border-foreground/20 px-3 py-2"
+        >
+          Sair
+        </button>
+      </div>
     </main>
   );
 }

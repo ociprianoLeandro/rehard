@@ -1,4 +1,8 @@
+from pathlib import Path
+
+from django import forms
 from django.contrib import admin
+from django.db import models
 
 from core.admin_mixins import ReadOnlyInline
 
@@ -8,6 +12,13 @@ from .models import Donation, DonationPhoto, DonationStatusHistory
 class DonationPhotoInline(admin.TabularInline):
     model = DonationPhoto
     extra = 0
+    # O widget padrão tenta obter uma URL pública para o arquivo já salvo.
+    formfield_overrides = {models.ImageField: {"widget": forms.FileInput}}
+    readonly_fields = ("stored_file",)
+
+    @admin.display(description="Arquivo armazenado")
+    def stored_file(self, photo):
+        return Path(photo.image.name).name if photo and photo.image else None
 
 
 class DonationStatusHistoryInline(ReadOnlyInline):

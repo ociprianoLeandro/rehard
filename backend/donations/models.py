@@ -6,6 +6,8 @@ from django.utils import timezone
 from core.models import TimeStampedModel
 from core.status import ensure_transition
 
+from .storage import DonationPhotoStorage
+
 
 class DonationStatus(models.TextChoices):
     """Ciclo de vida da doação (seção 6.3.1)."""
@@ -158,7 +160,9 @@ class DonationPhoto(models.Model):
     donation = models.ForeignKey(
         Donation, on_delete=models.CASCADE, related_name="photos", verbose_name="doação"
     )
-    image = models.ImageField("foto", upload_to="donations/%Y/%m/")
+    image = models.ImageField(
+        "foto", upload_to="donations/%Y/%m/", storage=DonationPhotoStorage()
+    )
     created_at = models.DateTimeField("enviada em", auto_now_add=True)
 
     class Meta:
