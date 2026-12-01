@@ -189,7 +189,7 @@ class Item(TimeStampedModel):
             setattr(item, field, value)
 
         ensure_transition(ITEM_TRANSITIONS, ItemStatus, previous, new_status, "item")
-        item._check_business_rules(previous, new_status, note)
+        item._check_business_rules(previous, new_status, note, by=by)
 
         item.status = new_status
         item.save(update_fields=["status", "updated_at", *updates])
@@ -202,7 +202,7 @@ class Item(TimeStampedModel):
         )
         self.refresh_from_db()
 
-    def _check_business_rules(self, previous, new_status, note=""):
+    def _check_business_rules(self, previous, new_status, note="", *, by=None):
         if previous == ItemStatus.IDENTIFIED:
             expected = FIRST_DESTINATION[ConditionLevel(self.condition_level)]
             if new_status != expected:
