@@ -48,7 +48,7 @@ Todas as rotas exigem login (sessão) e respondem apenas ao dono: o usuário log
 | `GET /api/wallet/` | `{"balance": 440, "updated_at": "..."}`. Quem ainda não tem carteira recebe `balance: 0` e `updated_at: null` (a carteira não é criada em um GET) |
 | `GET /api/wallet/transactions/` | extrato paginado, do mais recente ao mais antigo |
 
-Parâmetros do extrato: `page` e `page_size` (padrão 20, máximo 100). Resposta:
+O extrato aceita `page`, `page_size` (padrão 20, máximo 100) e o filtro opcional `kind` (`DONATION_CREDIT` ou `PURCHASE_DEBIT`). Exemplo de resposta:
 
 ```json
 {
@@ -72,11 +72,11 @@ Parâmetros do extrato: `page` e `page_size` (padrão 20, máximo 100). Resposta
 }
 ```
 
-`points` é sempre positivo; `signed_points` traz o sinal (crédito +, débito −). `balance_after` é o saldo logo depois da movimentação, então o primeiro item do extrato bate com `balance`.
+`points` é sempre positivo. `signed_points` traz o sinal (crédito +, débito −). `balance_after` indica o saldo logo depois daquela movimentação. `balance` indica o saldo atual e é consultado separadamente do extrato.
 
 ## 4. Painel
 
-Tela `/painel/carteira/` (link no painel): saldo, extrato paginado (10 por página), estado vazio e mensagem de erro. Layout em lista, sem rolagem horizontal a partir de 360 px (RNF04).
+A tela `/painel/carteira/` mostra o saldo e o extrato com 10 movimentações por página, filtro por tipo, estado vazio e mensagem de erro. O layout funciona sem rolagem horizontal a partir de 360 px (RNF04).
 
 ## 5. Decisões a confirmar
 

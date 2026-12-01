@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #08110d;
+  --color-ink-2: #0d1712;
+  --color-ink-line: #212925;
+  --color-paper: #f0f1e9;
+  --color-paper-2: #f7f8f2;
+  --color-line: #dddfd5;
+  --color-line-strong: #e3e5d8;
+  --color-bone: #e9ebe1;
+  --color-mist: #a7aba3;
+  --color-slate: #5b615c;
+  --color-lime: #a4c83a;
+  --color-lime-soft: #ecf4d7;
+  --color-lime-dark: #4e6613;
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  button:not(:disabled) {
+    cursor: pointer;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1264px] px-4 sm:px-6;
+  }
+
+  .eyebrow {
+    @apply font-mono text-xs tracking-wide text-slate;
+  }
+
+  .display {
+    @apply font-display font-bold leading-none tracking-tight;
+  }
+
+  .accent-bar {
+    @apply mt-5 block h-1 w-14 bg-lime;
+  }
+
+  .card {
+    @apply border border-line bg-paper-2;
+  }
+
+  .card-white {
+    @apply border border-line bg-white;
+  }
+
+  .link-underline {
+    @apply underline decoration-lime-dark decoration-2 underline-offset-4;
+  }
+
+  .input {
+    @apply min-h-12 w-full min-w-0 border border-[#9ba198] bg-white px-3 py-2 text-base text-ink placeholder:text-slate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-dark;
+  }
+
+  .label {
+    @apply mb-2 block font-mono text-sm font-medium text-ink;
+  }
+
+  .dashed-box {
+    @apply border border-dashed border-current;
+  }
 }

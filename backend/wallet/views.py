@@ -1,9 +1,12 @@
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from rest_framework import generics
+from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import PointTransaction, Wallet
+from .models import PointTransaction, PointTransactionKind, Wallet
 from .serializers import PointTransactionSerializer, WalletSerializer
 
 # Somente leitura de propósito: saldo e extrato mudam apenas por
@@ -19,6 +22,7 @@ class StatementPagination(PageNumberPagination):
     max_page_size = 100
 
 
+@method_decorator(never_cache, name="dispatch")
 class WalletView(APIView):
     """GET /api/wallet/: saldo de pontos do usuário logado (RF15)."""
 
@@ -28,6 +32,7 @@ class WalletView(APIView):
         return Response(WalletSerializer(wallet).data)
 
 
+@method_decorator(never_cache, name="dispatch")
 class StatementView(generics.ListAPIView):
     """GET /api/wallet/transactions/: extrato do usuário logado, do mais recente ao mais antigo (RF16)."""
 
@@ -35,4 +40,10 @@ class StatementView(generics.ListAPIView):
     pagination_class = StatementPagination
 
     def get_queryset(self):
-        return PointTransaction.objects.filter(wallet__user=self.request.user)
+        movements = PointTransaction.objects.filter(wallet__user=self.request.user)
+        selected_kind = self.request.query_params.get("kind")
+        if selected_kind:
+            if selected_kind not in PointTransactionKind.values:
+                raise ValidationError({"kind": "Selecione um tipo de movimentação válido."})
+            movements = movements.filter(kind=selected_kind)
+        return movements
