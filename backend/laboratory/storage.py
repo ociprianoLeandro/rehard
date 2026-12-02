@@ -9,8 +9,8 @@ from django.utils.deconstruct import deconstructible
 class ItemPhotoStorage(FileSystemStorage):
     """Fotos de itens na mesma área privada das fotos de doações.
 
-    Os arquivos só são entregues pela API autenticada; não há URL pública.
-    A RH-10 decide como expor as fotos de itens publicados no catálogo.
+    Os arquivos são privados: a equipe acessa pela API autenticada,
+    enquanto o catálogo entrega fotos apenas de itens publicados.
     """
 
     def __init__(self):
