@@ -1,0 +1,13 @@
+{
+  "name": "rehard-homologacao",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ferramentas de homologação da RH-13 (fora do build da aplicação)",
+  "scripts": {
+    "responsividade": "node responsividade.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

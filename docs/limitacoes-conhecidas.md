@@ -40,10 +40,13 @@ O padrão é `backend/private_media` (`DONATION_PHOTO_ROOT`). No `compose.yaml` 
 
 Não há throttling do DRF nem outro controle contra tentativa repetida de senha ou criação em massa de contas (`rest_framework` está configurado só com autenticação por sessão e `IsAuthenticated`).
 
-### 7. Medições da homologação ainda não existem
+### 7. Medições da homologação ainda não foram executadas
 
-- **Desempenho do catálogo (p95 ≤ 2 s):** não medido. Há apenas a garantia de que a listagem faz um número constante de consultas (`test_numero_de_consultas_nao_cresce_com_a_quantidade_de_itens`).
-- **Responsividade a partir de 360 px e teste de cadastro de doação com 80% em até 3 min:** não verificados. O frontend não tem testes automatizados (`package.json` só tem `lint` e `build`); a checagem é manual.
+Ferramentas, protocolo e tabelas de resultado estão prontos em [`homologacao.md`](homologacao.md), mas **nenhuma medição foi feita**:
+
+- **Desempenho do catálogo (p95 ≤ 2 s):** falta rodar `seed_catalog_perf` e `scripts/homologacao/desempenho_catalogo.py` com o sistema no ar. Há apenas a garantia de que a listagem faz um número constante de consultas (`test_numero_de_consultas_nao_cresce_com_a_quantidade_de_itens`).
+- **Responsividade a partir de 360 px:** falta rodar `scripts/homologacao/responsividade.mjs`. A leitura do código aponta dois pontos prováveis de falha de alvo de toque no formulário de doação (botões das etapas concluídas e caixa do termo), descritos em `homologacao.md`, seção 3.2.
+- **Cadastro de doação com 80% em até 3 min:** exige sessões com pelo menos 10 pessoas; depende de gente, não de código.
 
 ## Aceitas no MVP
 
