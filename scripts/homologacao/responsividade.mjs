@@ -16,6 +16,7 @@
  *     node responsividade.mjs --base-url http://localhost:3000 --out ../../docs/homologacao-resultados
  *
  * Sem REHARD_USER/REHARD_PASSWORD só as rotas públicas são verificadas.
+ * Em `next dev` a 1ª visita a cada rota é lenta: use --timeout 300 se ainda estourar o tempo.
  * O script NÃO envia o formulário de doação (não cria dados); ele preenche e
  * percorre as etapas para medir cada tela. Código de saída: 0 sem falhas, 1 com falhas.
  */
@@ -137,6 +138,11 @@ async function main() {
       locale: "pt-BR",
     });
     const page = await context.newPage();
+    // `next dev` compila cada rota na primeira visita (no Docker/Windows pode passar de 1 min).
+    // --timeout muda o limite de navegação, em segundos (padrão: 180).
+    const NAV_TIMEOUT = Number(args.timeout ?? 180) * 1000;
+    page.setDefaultNavigationTimeout(NAV_TIMEOUT);
+    page.setDefaultTimeout(Math.min(NAV_TIMEOUT, 60000));
     const watch = (where) => {
       page.removeAllListeners("console");
       page.removeAllListeners("pageerror");
