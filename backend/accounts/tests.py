@@ -294,6 +294,22 @@ class AuthApiTests(TestCase):
         self.assertEqual(response.status_code, 204)
         self.assertEqual(self.me_status(), 403)
 
+    def test_login_anonimo_sem_token_csrf_e_recusado(self):
+        """Login exige CSRF mesmo antes de existir uma sessao autenticada (RNF05)."""
+        User.objects.create_user("ana@exemplo.com", PASSWORD, name="Ana")
+
+        # Mesmo com cookie CSRF emitido, o POST sem o cabecalho deve falhar.
+        self.client.get(reverse("accounts:csrf"))
+        response = self.client.post(
+            reverse("accounts:login"),
+            {"email": "ana@exemplo.com", "password": PASSWORD},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.me_status(), 403)
+        self.assertNotIn("sessionid", self.client.cookies)
+
     def test_login_com_senha_errada_e_recusado(self):
         User.objects.create_user("ana@exemplo.com", PASSWORD, name="Ana")
 
