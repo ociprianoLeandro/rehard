@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, ButtonLink, EmptyState, Loading, Notice, PageHero, StatusPill, cn } from "@/components/ui";
+import { ConditionBadge } from "@/components/catalog/condition-badge";
 import { ApiError, apiFetch } from "@/lib/api";
 
 type Item = {
@@ -46,6 +47,17 @@ const FILTERS = [
 
 const WIPE_STATUSES = ["IDENTIFIED", "IN_REPAIR", "IN_STOCK"];
 
+// O histórico vem com o código do status; a tela mostra o rótulo usado no resto do painel.
+const STATUS_LABELS: Record<string, string> = {
+  IDENTIFIED: "Identificado",
+  IN_REPAIR: "Em reparo",
+  IN_STOCK: "Em estoque",
+  LISTED: "No catálogo",
+  RESERVED: "Reservado",
+  SOLD: "Vendido",
+  RECYCLED: "Reciclado",
+};
+
 function formatDate(value: string) {
   return new Date(value).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }
@@ -63,11 +75,6 @@ function errorMessage(err: unknown): string {
   return "Não foi possível concluir a operação. Tente novamente.";
 }
 
-const inputClass =
-  "mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm";
-const buttonClass =
-  "rounded-md border border-line px-3 py-2 text-sm font-medium disabled:opacity-60";
-
 export default function LaboratorioPage() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -75,6 +82,15 @@ export default function LaboratorioPage() {
   const [items, setItems] = useState<Item[] | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [listError, setListError] = useState<string | null>(null);
+  const detailRef = useRef<HTMLElement>(null);
+
+  function select(id: number) {
+    setSelectedId(id);
+    // No celular o detalhe fica abaixo da lista; leva o técnico direto até ele.
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start" }));
+    }
+  }
 
   useEffect(() => {
     apiFetch<{ role: string }>("/api/auth/me/")
@@ -113,88 +129,102 @@ export default function LaboratorioPage() {
 
   if (!ready) {
     return (
-      <main className="px-4 py-12">
-        <p>Carregando...</p>
+      <main className="container-page flex-1 py-12">
+        <Loading>Carregando...</Loading>
       </main>
     );
   }
 
   return (
-    <main className="container-page flex-1 py-10">
-      <Link href="/painel/" className="text-sm underline">
-        ← Voltar ao painel
-      </Link>
-      <h1 className="mt-3 text-2xl font-semibold">Laboratório</h1>
-      <p className="mt-1 text-sm text-slate">
-        Acompanhe reparos, registre apagamento seguro e envie itens à reciclagem.
-      </p>
+    <main className="flex-1 bg-paper">
+      <PageHero
+        eyebrow="Laboratório · bancada"
+        title="Laboratório"
+        back={{ href: "/painel/", label: "Voltar ao painel" }}
+        description="Acompanhe reparos, registre apagamento seguro e envie itens à reciclagem."
+        actions={<ButtonLink href="/painel/laboratorio/triagem/" variant="outline-dark">Fila de triagem</ButtonLink>}
+      >
+        <div className="-mx-1 mt-8 flex gap-1 overflow-x-auto sm:gap-2" role="tablist" aria-label="Filtrar por status">
+          {FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              role="tab"
+              aria-selected={filter === f.value}
+              onClick={() => {
+                setFilter(f.value);
+                setSelectedId(null);
+              }}
+              className={cn(
+                "shrink-0 border-b-2 px-2 py-3 text-sm transition-colors",
+                filter === f.value ? "border-lime text-bone" : "border-transparent text-mist hover:text-bone",
+              )}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </PageHero>
 
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Filtrar por status">
-        {FILTERS.map((f) => (
-          <button
-            key={f.value}
-            type="button"
-            role="tab"
-            aria-selected={filter === f.value}
-            onClick={() => {
-              setFilter(f.value);
-              setSelectedId(null);
-            }}
-            className={`rounded-full border border-line px-3 py-1 text-sm ${
-              filter === f.value ? "bg-ink text-bone" : ""
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+      <div className="container-page py-8">
+        {listError && (
+          <Notice tone="error" role="alert" className="mb-6">
+            {listError}
+          </Notice>
+        )}
 
-      {listError && (
-        <p role="alert" className="mt-4 text-sm text-red-600">
-          {listError}
-        </p>
-      )}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
+          <section aria-label="Itens" className="min-w-0">
+            {items === null ? (
+              <Loading>Carregando itens...</Loading>
+            ) : items.length === 0 ? (
+              <EmptyState title="Nada por aqui">Nenhum item com este status.</EmptyState>
+            ) : (
+              <>
+                <p className="data-label mb-3">{items.length === 1 ? "1 item" : `${items.length} itens`}</p>
+                <ul className="space-y-2 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pr-1">
+                  {items.map((item) => {
+                    const selected = selectedId === item.id;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => select(item.id)}
+                          aria-current={selected}
+                          className={cn(
+                            "group relative flex w-full items-center gap-3 border border-l-4 bg-white p-3 text-left text-sm transition-colors",
+                            selected ? "border-ink border-l-lime bg-paper-2" : "border-line hover:border-ink/40",
+                          )}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-medium">
+                              #{item.id} · {item.category_name}
+                            </span>
+                            <span className="mt-1 line-clamp-1 block wrap-anywhere text-slate">{item.description}</span>
+                          </span>
+                          <span className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+                            <ConditionBadge level={item.condition_level} />
+                            <StatusPill status={item.status_label} />
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </section>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <section aria-label="Itens">
-          {items === null ? (
-            <p className="text-sm">Carregando itens...</p>
-          ) : items.length === 0 ? (
-            <p className="text-sm text-slate">Nenhum item com este status.</p>
-          ) : (
-            <ul className="space-y-2">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId(item.id)}
-                    aria-current={selectedId === item.id}
-                    className={`w-full rounded-md border px-3 py-2 text-left text-sm ${
-                      selectedId === item.id
-                        ? "border-ink"
-                        : "border-line"
-                    }`}
-                  >
-                    <span className="font-medium">
-                      #{item.id} · {item.category_name}
-                    </span>
-                    <span className="block text-slate">
-                      Nível {item.condition_level} · {item.status_label}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section aria-label="Detalhe do item">
-          {selectedId === null ? (
-            <p className="text-sm text-slate">Selecione um item para ver os detalhes.</p>
-          ) : (
-            <ItemPanel key={selectedId} itemId={selectedId} onChanged={loadItems} />
-          )}
-        </section>
+          <section ref={detailRef} aria-label="Detalhe do item" className="min-w-0 scroll-mt-4">
+            {selectedId === null ? (
+              <EmptyState title="Selecione um item" className="lg:sticky lg:top-24">
+                Selecione um item para ver os detalhes.
+              </EmptyState>
+            ) : (
+              <ItemPanel key={selectedId} itemId={selectedId} onChanged={loadItems} />
+            )}
+          </section>
+        </div>
       </div>
     </main>
   );
@@ -233,11 +263,9 @@ function ItemPanel({ itemId, onChanged }: { itemId: number; onChanged: () => voi
 
   if (!item) {
     return error ? (
-      <p role="alert" className="text-sm text-red-600">
-        {error}
-      </p>
+      <Notice tone="error" role="alert">{error}</Notice>
     ) : (
-      <p className="text-sm">Carregando...</p>
+      <Loading>Carregando...</Loading>
     );
   }
 
@@ -248,149 +276,158 @@ function ItemPanel({ itemId, onChanged }: { itemId: number; onChanged: () => voi
   const clearNote = () => setNote((current) => current === note ? "" : current);
 
   return (
-    <div className="space-y-5 rounded-md border border-line p-4">
-      <div>
-        <h2 className="text-lg font-semibold">
-          #{item.id} · {item.category_name}
-        </h2>
-        <p className="text-sm text-slate">
+    <article className="card-white lg:sticky lg:top-24">
+      <header className="border-b border-line p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 className="section-title wrap-anywhere">
+            #{item.id} · {item.category_name}
+          </h2>
+          <StatusPill status={item.status_label} />
+        </div>
+        <p className="mt-2 font-mono text-xs text-slate">
           Nível {item.condition_level} · {item.status_label} · Doação #{item.donation}
         </p>
-        <p className="mt-2 text-sm">{item.description}</p>
-      </div>
+        <p className="mt-3 whitespace-pre-line wrap-anywhere leading-relaxed">{item.description}</p>
+      </header>
 
-      {item.requires_data_wipe && (
-        <p className="text-sm">
-          <strong>Apagamento seguro:</strong>{" "}
-          {item.data_wiped_at
-            ? `registrado em ${formatDate(item.data_wiped_at)} (${item.data_wipe_notes})`
-            : "pendente"}
-        </p>
-      )}
-
-      {item.recycling_record && (
-        <p className="text-sm">
-          <strong>Reciclagem:</strong> enviado em {formatDate(item.recycling_record.recycled_at)} por{" "}
-          {item.recycling_record.technician_name}. {item.recycling_record.description}
-        </p>
-      )}
-
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
-
-      {needsWipe && (
-        <form
-          className="space-y-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run("data-wipe", { notes: wipeNotes }, () => setWipeNotes(""));
-          }}
-        >
-          <label htmlFor="wipe" className="block text-sm font-medium">
-            Procedimento de apagamento seguro
-          </label>
-          <input
-            id="wipe"
-            required
-            maxLength={255}
-            value={wipeNotes}
-            onChange={(e) => setWipeNotes(e.target.value)}
-            placeholder="Ex.: sobrescrita em 3 passagens"
-            className={inputClass}
-          />
-          <button type="submit" disabled={busy} className={buttonClass}>
-            Registrar apagamento
-          </button>
-        </form>
-      )}
-
-      {(inRepair || canRecycle) && (
-        <div className="space-y-2">
-          <label htmlFor="note" className="block text-sm font-medium">
-            {inRepair ? "Observação do reparo" : "Observação da reciclagem"}
-          </label>
-          <textarea
-            id="note"
-            rows={3}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className={inputClass}
-          />
-          <div className="flex flex-wrap gap-2">
-            {inRepair && (
-              <>
-                <button
-                  type="button"
-                  disabled={busy || !note.trim()}
-                  onClick={() => run("repair-updates", { note }, clearNote)}
-                  className={buttonClass}
-                >
-                  Registrar andamento
-                </button>
-                <button
-                  type="button"
-                  disabled={busy || !note.trim()}
-                  onClick={() => run("complete-repair", { note }, clearNote)}
-                  className={buttonClass}
-                >
-                  Reparo concluído
-                </button>
-                <button
-                  type="button"
-                  disabled={busy || !note.trim()}
-                  onClick={() => run("unviable-repair", { note }, clearNote)}
-                  className={buttonClass}
-                >
-                  Reparo inviável
-                </button>
-              </>
+      <div className="space-y-5 p-5">
+        {(item.requires_data_wipe || item.recycling_record) && (
+          <dl className="grid gap-3 sm:grid-cols-2">
+            {item.requires_data_wipe && (
+              <div className={cn("border p-3", item.data_wiped_at ? "border-lime bg-lime-soft" : "border-amber-300 bg-amber-50")}>
+                <dt className="data-label">Apagamento seguro</dt>
+                <dd className="mt-1 text-sm wrap-anywhere">
+                  {item.data_wiped_at
+                    ? `registrado em ${formatDate(item.data_wiped_at)} (${item.data_wipe_notes})`
+                    : "pendente"}
+                </dd>
+              </div>
             )}
-            {canRecycle && (
-              <button
-                type="button"
-                disabled={busy || !note.trim()}
-                onClick={() => run("recycle", { description: note }, clearNote)}
-                className={buttonClass}
-              >
-                Enviar à reciclagem
-              </button>
+            {item.recycling_record && (
+              <div className="border border-line bg-paper-2 p-3 sm:col-span-2">
+                <dt className="data-label">Destino final</dt>
+                <dd className="mt-1 text-sm wrap-anywhere">
+                  <strong>Reciclagem:</strong> enviado em {formatDate(item.recycling_record.recycled_at)} por{" "}
+                  {item.recycling_record.technician_name}. {item.recycling_record.description}
+                </dd>
+              </div>
             )}
+          </dl>
+        )}
+
+        {error && (
+          <Notice tone="error" role="alert">{error}</Notice>
+        )}
+
+        {needsWipe && (
+          <form
+            className="space-y-3 border border-amber-300 bg-amber-50/60 p-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run("data-wipe", { notes: wipeNotes }, () => setWipeNotes(""));
+            }}
+          >
+            <label htmlFor="wipe" className="label">
+              Procedimento de apagamento seguro
+            </label>
+            <input
+              id="wipe"
+              required
+              maxLength={255}
+              value={wipeNotes}
+              onChange={(e) => setWipeNotes(e.target.value)}
+              placeholder="Ex.: sobrescrita em 3 passagens"
+              className="input"
+            />
+            <Button type="submit" variant="dark" disabled={busy}>
+              Registrar apagamento
+            </Button>
+          </form>
+        )}
+
+        {(inRepair || canRecycle) && (
+          <div className="space-y-3">
+            <label htmlFor="note" className="label">
+              {inRepair ? "Observação do reparo" : "Observação da reciclagem"}
+            </label>
+            <textarea
+              id="note"
+              rows={3}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className="input resize-y"
+            />
+            <div className="flex flex-wrap gap-2">
+              {inRepair && (
+                <>
+                  <Button
+                    variant="outline"
+                    disabled={busy || !note.trim()}
+                    onClick={() => run("repair-updates", { note }, clearNote)}
+                  >
+                    Registrar andamento
+                  </Button>
+                  <Button
+                    disabled={busy || !note.trim()}
+                    onClick={() => run("complete-repair", { note }, clearNote)}
+                  >
+                    Reparo concluído
+                  </Button>
+                  <Button
+                    variant="danger"
+                    disabled={busy || !note.trim()}
+                    onClick={() => run("unviable-repair", { note }, clearNote)}
+                  >
+                    Reparo inviável
+                  </Button>
+                </>
+              )}
+              {canRecycle && (
+                <Button
+                  variant="dark"
+                  disabled={busy || !note.trim()}
+                  onClick={() => run("recycle", { description: note }, clearNote)}
+                >
+                  Enviar à reciclagem
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {item.repair_updates.length > 0 && (
+        {item.repair_updates.length > 0 && (
+          <div>
+            <h3 className="data-label">Andamento do reparo</h3>
+            <ol className="mt-3 space-y-3 border-l-2 border-lime pl-4">
+              {item.repair_updates.map((u) => (
+                <li key={u.id} className="relative text-sm">
+                  <span className="absolute -left-[21px] top-1.5 size-2 bg-lime-dark" aria-hidden="true" />
+                  <span className="font-mono text-xs text-slate">
+                    {formatDate(u.created_at)} · {u.technician_name}
+                  </span>
+                  <span className="mt-1 block wrap-anywhere">{u.note}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
         <div>
-          <h3 className="text-sm font-semibold">Andamento do reparo</h3>
-          <ul className="mt-2 space-y-2 text-sm">
-            {item.repair_updates.map((u) => (
-              <li key={u.id}>
-                <span className="text-slate">
-                  {formatDate(u.created_at)} · {u.technician_name}
+          <h3 className="data-label">Histórico</h3>
+          <ol className="mt-3 divide-y divide-line border-y border-line">
+            {item.status_history.map((h) => (
+              <li key={h.id} className="grid gap-1 py-2 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
+                <span className="font-mono text-xs text-slate">{formatDate(h.created_at)}</span>
+                <span className="wrap-anywhere">
+                  <span className="font-medium">{STATUS_LABELS[h.to_status] ?? h.to_status}</span>
+                  {h.changed_by_name ? <span className="text-slate"> · {h.changed_by_name}</span> : ""}
+                  {h.note ? <span className="text-slate"> — {h.note}</span> : ""}
                 </span>
-                <br />
-                {u.note}
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
-      )}
-
-      <div>
-        <h3 className="text-sm font-semibold">Histórico</h3>
-        <ul className="mt-2 space-y-1 text-sm text-slate">
-          {item.status_history.map((h) => (
-            <li key={h.id}>
-              {formatDate(h.created_at)} · {h.to_status}
-              {h.changed_by_name ? ` · ${h.changed_by_name}` : ""}
-              {h.note ? ` — ${h.note}` : ""}
-            </li>
-          ))}
-        </ul>
       </div>
-    </div>
+    </article>
   );
 }

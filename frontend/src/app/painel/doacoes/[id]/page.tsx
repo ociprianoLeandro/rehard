@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, PageTitle, StatusPill } from "@/components/ui";
+import { Button, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDonationDate, type DonationDetail } from "@/lib/donations";
 
@@ -60,7 +60,7 @@ function DonationDetails({ id }: { id: string }) {
 
   return (
     <main className="flex-1 bg-paper">
-      <section className="bg-ink">
+      <section className="tech-grid border-b border-ink-line bg-ink">
         <div className="container-page py-8 sm:py-10">
           <Link href="/painel/doacoes/" className="font-mono text-xs text-mist underline underline-offset-4 hover:text-bone">
             ← Minhas doações
@@ -73,7 +73,7 @@ function DonationDetails({ id }: { id: string }) {
       </section>
 
       {!result && (
-        <p className="container-page py-8 text-sm text-slate" role="status">Carregando doação…</p>
+        <Loading className="container-page py-8">Carregando doação…</Loading>
       )}
       {result && "error" in result && (
         <div className="container-page py-8">
@@ -181,7 +181,7 @@ function DonationDetails({ id }: { id: string }) {
                 <p className="mt-3 text-sm leading-relaxed text-slate">
                   Você pode cancelar enquanto o equipamento não for entregue ao laboratório.
                 </p>
-                {cancelError && <p role="alert" className="mt-3 text-sm text-red-800">{cancelError}</p>}
+                {cancelError && <Notice tone="error" role="alert" className="mt-3">{cancelError}</Notice>}
                 <Button
                   type="button"
                   variant="outline"

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, PageTitle, StatusPill } from "@/components/ui";
+import { Button, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
 import { formatDonationDate } from "@/lib/donations";
 import { errorMessage, formatMoney, remainingLabel, type Order } from "@/lib/orders";
@@ -99,14 +99,14 @@ function OrderSummary({ id }: { id: string }) {
   if (!order) {
     return (
       <main className="container-page flex-1 py-12">
-        {error ? <p role="alert">{error}</p> : <p role="status">Carregando pedido…</p>}
+        {error ? <Notice tone="error" role="alert">{error}</Notice> : <Loading>Carregando pedido…</Loading>}
       </main>
     );
   }
 
   return (
     <main className="flex-1 bg-paper">
-      <section className="bg-ink">
+      <section className="tech-grid border-b border-ink-line bg-ink">
         <div className="container-page py-8 sm:py-10">
           <Link href="/painel/pedidos/" className="font-mono text-xs text-mist underline underline-offset-4 hover:text-bone">← Meus pedidos</Link>
           <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
@@ -117,14 +117,14 @@ function OrderSummary({ id }: { id: string }) {
       </section>
 
       <div className="container-page grid gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-        <section className="card-white p-5 sm:p-7">
+        <section className="card-white h-fit p-5 sm:p-7">
           <h2 className="display text-3xl">Resumo</h2>
           <dl className="mt-5 space-y-3">
             <div><dt className="font-mono text-xs text-slate">Item</dt><dd className="wrap-anywhere">{order.item.category_name} · {order.item.description}</dd></div>
             <div><dt className="font-mono text-xs text-slate">Conservação</dt><dd>{order.item.condition_level_label}</dd></div>
             <div className="flex justify-between border-t border-line pt-3"><dt>Preço</dt><dd>{formatMoney(order.item_price)}</dd></div>
             <div className="flex justify-between"><dt>Desconto ({order.points_used.toLocaleString("pt-BR")} pontos)</dt><dd>− {formatMoney(order.discount_amount)}</dd></div>
-            <div className="flex justify-between text-lg font-medium"><dt>Total via Pix</dt><dd>{formatMoney(order.total)}</dd></div>
+            <div className="flex items-end justify-between border-t-2 border-ink pt-3 text-lg font-medium"><dt>Total via Pix</dt><dd className="display text-3xl">{formatMoney(order.total)}</dd></div>
           </dl>
           <p className="mt-4 font-mono text-xs text-slate">Criado em {formatDonationDate(order.created_at, true)}</p>
         </section>
@@ -133,10 +133,13 @@ function OrderSummary({ id }: { id: string }) {
           <section className="bg-ink p-5 text-bone sm:p-6">
             {waiting && !expired && (
               <>
-                <h2 className="font-mono text-xs text-mist">Reserva expira em</h2>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-mono text-xs uppercase tracking-wider text-mist">Reserva expira em</h2>
+                  <span className="border border-lime/60 px-2 py-0.5 font-mono text-[11px] text-lime" aria-hidden="true">SANDBOX</span>
+                </div>
                 <p className="mt-2 font-display text-5xl font-bold text-lime" aria-live="polite">{remainingLabel(order.expires_at, now)}</p>
                 <div className="mt-4 space-y-3">
-                  <p className="text-xs text-lime">Pix de homologação — Asaas Sandbox. Não envie dinheiro real.</p>
+                  <p className="border-l-2 border-lime pl-3 text-xs text-lime">Pix de homologação — Asaas Sandbox. Não envie dinheiro real.</p>
                   {order.payment?.pix_copy_paste ? (
                     <div className="space-y-3">
                       {order.payment.pix_qr_code && (
@@ -144,13 +147,13 @@ function OrderSummary({ id }: { id: string }) {
                         <img
                           src={"data:image/png;base64," + order.payment.pix_qr_code}
                           alt="QR Code Pix de teste"
-                          className="h-48 w-48 bg-white p-2"
+                          className="mx-auto h-48 w-48 border-4 border-lime bg-white p-2"
                         />
                       )}
                       <label htmlFor="pix-code" className="block text-sm">Pix copia e cola (Sandbox)</label>
                       <textarea
                         id="pix-code" readOnly value={order.payment.pix_copy_paste}
-                        className="w-full rounded border border-line bg-white p-3 text-xs text-ink"
+                        className="w-full resize-none border border-ink-line bg-white p-3 font-mono text-xs text-ink"
                         rows={4}
                         onFocus={(event) => event.target.select()}
                       />
@@ -177,11 +180,11 @@ function OrderSummary({ id }: { id: string }) {
                 Este pagamento precisa de conciliação ou estorno pela equipe do reHard.
               </p>
             )}
-            {order.status === "EXPIRED" && !paidAfterRelease && <p>A reserva expirou. O item voltou ao catálogo e nenhum ponto foi debitado.</p>}
-            {order.status === "CANCELLED" && !paidAfterRelease && <p>Pedido cancelado. O item voltou ao catálogo e nenhum ponto foi debitado.</p>}
-            {order.status === "PAID" && <p>Pagamento confirmado{order.paid_at && ` em ${formatDonationDate(order.paid_at, true)}`}.</p>}
+            {order.status === "EXPIRED" && !paidAfterRelease && <p className="leading-relaxed text-bone/90">A reserva expirou. O item voltou ao catálogo e nenhum ponto foi debitado.</p>}
+            {order.status === "CANCELLED" && !paidAfterRelease && <p className="leading-relaxed text-bone/90">Pedido cancelado. O item voltou ao catálogo e nenhum ponto foi debitado.</p>}
+            {order.status === "PAID" && <p className="border-l-2 border-lime pl-3 leading-relaxed text-lime">Pagamento confirmado{order.paid_at && ` em ${formatDonationDate(order.paid_at, true)}`}.</p>}
           </section>
-          {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+          {error && <Notice tone="error" role="alert">{error}</Notice>}
         </aside>
       </div>
     </main>

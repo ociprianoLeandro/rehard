@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ProductDetail } from "@/components/catalog/product-detail";
-import { SiteHeader } from "@/components/site-header";
+import { SiteFooter, SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
   title: "Produto",
@@ -12,6 +12,7 @@ export default function ProductPage() {
     <>
       <SiteHeader />
       <ProductDetail />
+      <SiteFooter />
     </>
   );
 }

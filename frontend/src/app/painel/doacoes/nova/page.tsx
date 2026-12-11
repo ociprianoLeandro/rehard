@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { Button, ButtonLink, PageTitle, StatusPill, cn } from "@/components/ui";
+import { Button, ButtonLink, Loading, Notice, PageTitle, StatusPill, cn } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 
 type PhotoRules = {
@@ -373,7 +373,7 @@ export default function NovaDoacaoPage() {
 
   return (
     <main className="flex-1">
-      <div className="bg-ink pb-7 pt-7 text-bone sm:pb-10 sm:pt-9">
+      <div className="tech-grid border-b border-ink-line bg-ink pb-7 pt-7 text-bone sm:pb-10 sm:pt-9">
         <div className="container-page">
           <Link href={DONATIONS_URL} className="font-mono text-xs text-mist underline-offset-4 hover:underline">
             <span aria-hidden="true">← </span>Minhas doações
@@ -411,9 +411,9 @@ export default function NovaDoacaoPage() {
       {!registration && (
         <div className="container-page py-8">
           {loadError ? (
-            <p role="alert" className="text-red-700">Não foi possível carregar o formulário. Recarregue a página para tentar novamente.</p>
+            <Notice tone="error" role="alert">Não foi possível carregar o formulário. Recarregue a página para tentar novamente.</Notice>
           ) : (
-            <p role="status" className="text-slate">Carregando formulário…</p>
+            <Loading>Carregando formulário…</Loading>
           )}
         </div>
       )}
@@ -542,7 +542,7 @@ export default function NovaDoacaoPage() {
                 </dl>
               )}
 
-              {formError && <p role="alert" className="mt-4 text-sm text-red-700">{formError}</p>}
+              {formError && <Notice tone="error" role="alert" className="mt-4">{formError}</Notice>}
               <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-line pt-5">
                 {step > 0 && (
                   <Button type="button" variant="outline" onClick={() => viewStep(step - 1)}>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { TechnicianOnly } from "@/components/technician-only";
-import { Button, PageTitle, StatusPill } from "@/components/ui";
+import { Button, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDonationDate } from "@/lib/donations";
 import {
@@ -287,17 +287,17 @@ function TriageDetail({ id }: { id: string }) {
   }
 
   if (loadError) {
-    return <main className="container-page flex-1 py-12"><p role="alert">{loadError}</p></main>;
+    return <main className="container-page flex-1 py-12"><Notice tone="error" role="alert">{loadError}</Notice></main>;
   }
   if (!donation) {
-    return <main className="container-page flex-1 py-12"><p role="status">Carregando doação…</p></main>;
+    return <main className="container-page flex-1 py-12"><Loading>Carregando doação…</Loading></main>;
   }
 
   const inTriage = donation.status === "IN_TRIAGE";
 
   return (
     <main className="flex-1 bg-paper">
-      <section className="bg-ink">
+      <section className="tech-grid border-b border-ink-line bg-ink">
         <div className="container-page py-8 sm:py-10">
           <Link href="/painel/laboratorio/triagem/" className="font-mono text-xs text-mist underline underline-offset-4 hover:text-bone">
             ← Fila de triagem
