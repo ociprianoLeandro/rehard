@@ -27,6 +27,9 @@ function OrderSummary({ id }: { id: string }) {
 
   const waiting = order?.status === "AWAITING_PAYMENT";
   const expired = waiting && order && new Date(order.expires_at).getTime() <= now;
+  // O webhook pode confirmar um Pix depois de o prazo local da reserva terminar.
+  const paidAfterRelease = (order?.status === "EXPIRED" || order?.status === "CANCELLED")
+    && order?.payment?.status === "CONFIRMED";
 
   useEffect(() => {
     if (!waiting) return;
@@ -156,8 +159,15 @@ function OrderSummary({ id }: { id: string }) {
               </>
             )}
             {waiting && expired && <p role="status">Atualizando reserva…</p>}
-            {order.status === "EXPIRED" && <p>A reserva expirou sem pagamento. O item voltou ao catálogo e nenhum ponto foi debitado.</p>}
-            {order.status === "CANCELLED" && <p>Pedido cancelado. O item voltou ao catálogo e nenhum ponto foi debitado.</p>}
+            {paidAfterRelease && (
+              <p role="alert" className="border border-amber-400 p-3 text-sm text-amber-200">
+                O Asaas confirmou um pagamento após o cancelamento ou vencimento da reserva.
+                A compra não foi concluída e os pontos não foram debitados.
+                Este pagamento precisa de conciliação ou estorno pela equipe do reHard.
+              </p>
+            )}
+            {order.status === "EXPIRED" && !paidAfterRelease && <p>A reserva expirou. O item voltou ao catálogo e nenhum ponto foi debitado.</p>}
+            {order.status === "CANCELLED" && !paidAfterRelease && <p>Pedido cancelado. O item voltou ao catálogo e nenhum ponto foi debitado.</p>}
             {order.status === "PAID" && <p>Pagamento confirmado{order.paid_at && ` em ${formatDonationDate(order.paid_at, true)}`}.</p>}
           </section>
           {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
