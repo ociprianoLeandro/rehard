@@ -10,6 +10,15 @@ from .models import Donation, DonationPhoto, DonationStatusHistory
 
 
 class DonationPhotoInline(admin.TabularInline):
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     model = DonationPhoto
     extra = 0
     # O widget padrão tenta obter uma URL pública para o arquivo já salvo.
@@ -29,6 +38,17 @@ class DonationStatusHistoryInline(ReadOnlyInline):
 
 @admin.register(Donation)
 class DonationAdmin(admin.ModelAdmin):
+    """Doação e aceite são registrados pelo usuário; status muda pelo domínio."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = ("id", "donor", "category", "status", "estimated_points", "created_at")
     list_filter = ("status", "category")
     search_fields = ("id", "donor__email", "donor__name", "description")
