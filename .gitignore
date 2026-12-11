@@ -17,3 +17,6 @@ staticfiles/
 .DS_Store
 
 *:Zone.Identifier
+
+# Dumps locais da homologação contêm dados pessoais e não devem ir ao Git.
+backups/
