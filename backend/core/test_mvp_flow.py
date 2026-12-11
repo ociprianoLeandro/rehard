@@ -160,6 +160,8 @@ class MVPFlowTests(TestCase):
                 "payment": {
                     "id": "pay_integracao_1", "value": str(order.total),
                     "externalReference": f"rehard-order-{order.pk}",
+                    "customer": SANDBOX_TEST["ASAAS_SANDBOX_CUSTOMER_ID"],
+                    "billingType": "PIX", "status": "RECEIVED",
                 },
             }
             headers = {"HTTP_ASAAS_ACCESS_TOKEN": SANDBOX_TEST["ASAAS_WEBHOOK_TOKEN"]}
