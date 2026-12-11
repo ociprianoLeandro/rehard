@@ -58,6 +58,9 @@ jobs:
       - name: Migrate on clean database
         run: python manage.py migrate --noinput
 
+      - name: Collect Django admin static files
+        run: python manage.py collectstatic --noinput
+
       - name: Run tests
         run: python manage.py test
 
