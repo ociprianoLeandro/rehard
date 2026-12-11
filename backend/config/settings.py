@@ -135,7 +135,11 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {"BACKEND": (
+        "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        if os.getenv("DJANGO_MANIFEST_STATIC", "0") == "1"
+        else "django.contrib.staticfiles.storage.StaticFilesStorage"
+    )},
 }
 
 # Em URLs públicas, o proxy TLS deve ser o único emissor confiável de X-Forwarded-Proto.
