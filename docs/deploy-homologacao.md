@@ -35,3 +35,15 @@ A definição do SSL e redirecionamento deve considerar o proxy. O reHard exige 
 ## Não concluído por este arquivo
 
 A hospedagem/URL pública, domínio, certificado, credenciais, backups automatizados, armazenamento externo distribuído (volumes locais não servem para múltiplas máquinas), webhook real e evidências de RNF01–RNF04 **dependem de ambiente e teste de homologação real**. Não declarar RH-14 encerrada só por existir o Compose.
+
+## Proxy HTTPS de referência e amostragem do catálogo
+
+O arquivo `deploy/Caddyfile.example` é um exemplo de configuração Caddy **instalado no host** (não no container). Após configurar DNS, domínio e portas 80/443, o Caddy envia as requisições para o Next em `127.0.0.1:3000`. Revise os cabeçalhos de encaminhamento TLS e a segurança do host. Não copie o exemplo como domínio literal.
+
+Para registrar uma primeira evidência do RNF01 (p95 até 2 s), execute **fora do container**, a partir de uma máquina que acesse a URL real:
+
+~~~bash
+python3 scripts/check_catalog_p95.py --url https://SEU_DOMINIO_PUBLICO/api/catalog/items/ --samples 60 --target 2
+~~~
+
+O script retorna 0 quando a amostra atende à meta, 1 se o p95 ultrapassar a meta e 2 se ocorrer erro de requisição/validação. **Essa amostragem sequencial não equivale a teste de carga**: guarde também informações de horário, cenário, latência de rede e resultados de testes concorrentes antes de concluir RNF01.
