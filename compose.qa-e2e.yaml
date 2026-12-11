@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Run npm run qa:up in frontend}
+      POSTGRES_USER: qa_e2e
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run qa:up in frontend}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./backend
+    command: python manage.py run_qa_e2e_server 0.0.0.0:8000
+    environment:
+      QA_E2E: "1"
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run npm run qa:up in frontend}
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:3000
+      POSTGRES_DB: ${POSTGRES_DB:?Run npm run qa:up in frontend}
+      POSTGRES_USER: qa_e2e
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run qa:up in frontend}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      ASAAS_WEBHOOK_TOKEN: ${ASAAS_WEBHOOK_TOKEN:?Run npm run qa:up in frontend}
+    volumes:
+      - ./backend:/app
+      - private_media:/app/private_media
+      - staticfiles:/app/staticfiles
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    command: npm run dev -- --hostname 0.0.0.0
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./frontend/src:/app/src:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  private_media:
+  staticfiles:

@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "qa:up": "node e2e/environment.mjs up",
+    "qa:down": "node e2e/environment.mjs down",
+    "test:e2e": "node e2e/environment.mjs test"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "5.3.0",
@@ -17,6 +20,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
