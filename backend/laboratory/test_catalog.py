@@ -418,7 +418,8 @@ class CatalogDetailTests(CatalogApiTestCase):
     def test_visitante_ve_laudo_conservacao_e_informacoes_do_produto(self):  # critério de aceite
         item = self.listed(Decimal("350.00"))
         item.description = "Placa de vídeo GTX 1060\nVentoinha trocada."
-        item.save(update_fields=["description"])
+        item.public_description = item.description
+        item.save(update_fields=["description", "public_description"])
         TechnicalReport.objects.filter(donation=item.donation).update(
             description="Testada por 2 h sem artefatos."
         )
