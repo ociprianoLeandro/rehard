@@ -1,0 +1,37 @@
+# Deploy de homologação (RH-14)
+
+**Este arquivo prepara uma opção de implantação, não prova que uma URL pública esteja no ar.** O \`compose.yaml\` continua específico para desenvolvimento.
+
+## Pré-requisitos
+- VPS ou máquina com Docker Compose e um proxy reverso HTTPS instalado (Caddy/Nginx/Traefik). Certificado TLS e domínio devem ser configurados fora do repositório.
+- Diretório privado persistente para imagens, PostgreSQL persistente, cópias de segurança, monitoramento e configuração da conta Asaas Sandbox.
+- Copiar \`.env.production.example\` para \`.env\`, substituir todos os valores de exemplo, adicionar parâmetros Asaas Sandbox como variáveis **somente do backend**, conferir \`DJANGO_ALLOWED_HOSTS\` e \`DJANGO_CSRF_TRUSTED_ORIGINS\`.
+- O proxy externo deve encaminhar \`https://SEU_DOMINIO/\` para \`http://127.0.0.1:3000\`, repassando \`X-Forwarded-Proto: https\`. **Nunca aceitar esse cabeçalho diretamente de clientes não confiáveis.**
+
+## Inicialização local em host de homologação
+
+\`\`\`bash
+cp .env.production.example .env
+# EDITE o arquivo .env fora do Git e configure proxy HTTPS antes de expor ao público.
+docker compose -f compose.prod.yaml --env-file .env up -d --build
+docker compose -f compose.prod.yaml --env-file .env ps
+docker compose -f compose.prod.yaml --env-file .env logs -f api web scheduler
+\`\`\`
+
+Em homologação, o backend usa Gunicorn e WhiteNoise para servir estáticos do Admin; o frontend compila Next e usa \`next start\`. \`scheduler\` executa \`expire_orders\` aproximadamente a cada minuto; **rodar apenas um scheduler por ambiente**. As imagens privadas e o banco ficam em volumes, que precisam de backup. Reiniciar os serviços e verificar que os dados persistem.
+
+A definição do SSL e redirecionamento deve considerar o proxy. O reHard exige cookies Secure com DEBUG=0; \`DJANGO_FORCE_HTTPS=1\` pode ser ativado somente após validar cabeçalhos do proxy para evitar loops. \`DJANGO_HSTS_SECONDS\` deve começar em 0 na homologação e ser habilitado progressivamente depois da validação HTTPS. Configuração de domínios incorreta impede login/CSRF.
+
+## Testes necessários
+
+1. \`docker compose -f compose.prod.yaml exec api python manage.py check --deploy\` e analisar warnings pertinentes.
+2. \`docker compose -f compose.prod.yaml exec api python manage.py test\` no banco de teste (não de produção).
+3. Conferir \`GET /api/health/\` a partir da mesma origem HTTPS do browser.
+4. Login e logout, autenticação por sessão e CSRF, doação com fotos, triagem e crédito, preços e catálogo público.
+5. Comprar com Pix Sandbox; webhook autenticado HTTPS; teste de evento duplicado e tardio sem dupla venda/pontos.
+6. Expirar reserva de 30 min sem requisições de usuário; conferir scheduler e persistência após reiniciar serviços.
+7. Atestar bloqueio de fotos privadas, ausência de dados pessoais no catálogo e resposta sem redirecionamento do webhook.
+
+## Não concluído por este arquivo
+
+A hospedagem/URL pública, domínio, certificado, credenciais, backups automatizados, armazenamento externo distribuído (volumes locais não servem para múltiplas máquinas), webhook real e evidências de RNF01–RNF04 **dependem de ambiente e teste de homologação real**. Não declarar RH-14 encerrada só por existir o Compose.

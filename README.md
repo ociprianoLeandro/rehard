@@ -10,3 +10,5 @@ Sistema web para doação e reaproveitamento de hardware recondicionado
 ## Organização do repositório
 
 O código executável fica nas pastas `backend/` (Django) e `frontend/` (Next.js) da **raiz**. Evite criar uma segunda pasta `rehard/` com cópias desses componentes; a CI e o Docker Compose não executam esses arquivos duplicados.
+
+- [Implantação de homologação com Docker](docs/deploy-homologacao.md)

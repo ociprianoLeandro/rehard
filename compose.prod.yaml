@@ -1,0 +1,66 @@
+# Homologação atrás de proxy HTTPS (Caddy/Nginx/traefik).
+# Executar: docker compose -f compose.prod.yaml --env-file .env up -d --build
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: [.env]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      DJANGO_DEBUG: "0"
+      DJANGO_TRUST_PROXY_TLS: "1"
+      DJANGO_MANIFEST_STATIC: "1"
+    volumes:
+      - private_media:/app/private_media
+      - legacy_media:/app/media
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 60"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    command: sh -c "npm run build && npm run start -- --hostname 0.0.0.0"
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+      HOME: /tmp
+    ports:
+      # Publicar somente atrás de um proxy TLS no mesmo host.
+      - "127.0.0.1:3000:3000"
+    depends_on: [api]
+
+  scheduler:
+    build: ./backend
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      DJANGO_DEBUG: "0"
+    command: sh -c "while true; do python manage.py expire_orders; sleep 60; done"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  private_media:
+  legacy_media:
