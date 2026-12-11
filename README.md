@@ -6,3 +6,7 @@ Sistema web para doação e reaproveitamento de hardware recondicionado
 - [Catálogo público (RH-10)](docs/catalogo.md)
 
 - [Pix de homologação Sandbox (RH-12)](docs/pix-sandbox.md)
+
+## Organização do repositório
+
+O código executável fica nas pastas `backend/` (Django) e `frontend/` (Next.js) da **raiz**. Evite criar uma segunda pasta `rehard/` com cópias desses componentes; a CI e o Docker Compose não executam esses arquivos duplicados.
