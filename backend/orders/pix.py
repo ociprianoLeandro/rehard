@@ -120,12 +120,23 @@ def receive_webhook(event):
         payment = Payment.objects.select_for_update().get(pk=match["id"])
         if payment.status == PaymentStatus.CONFIRMED:
             return "duplicate"
+        # Não transformar eventos incompletos em vendas. O Asaas inclui
+        # estes campos nos eventos de cobranças; extras novos são tolerados.
+        required = ("value", "externalReference", "billingType", "status", "customer")
+        if any(field not in remote or remote[field] is None for field in required):
+            raise ValidationError("Evento de pagamento incompleto.")
+        if remote["billingType"] != "PIX" or remote["status"] != "RECEIVED":
+            raise ValidationError("Evento não corresponde a um Pix recebido.")
+        expected_customer = os.getenv("ASAAS_SANDBOX_CUSTOMER_ID", "")
+        if not expected_customer or remote["customer"] != expected_customer:
+            raise ValidationError("Cliente Asaas Sandbox divergente.")
         try:
-            if "value" in remote and Decimal(str(remote["value"])) != payment.amount:
+            received_value = Decimal(str(remote["value"]))
+            if not received_value.is_finite() or received_value != payment.amount:
                 raise ValidationError("Valor de cobrança divergente.")
         except (ValueError, ArithmeticError) as exc:
             raise ValidationError("Valor de cobrança inválido.") from exc
-        if remote.get("externalReference") not in (None, f"rehard-order-{order.pk}"):
+        if remote["externalReference"] != f"rehard-order-{order.pk}":
             raise ValidationError("Referência externa incorreta.")
         if payment.amount != order.total:
             raise ValidationError("Valor local da cobrança divergente.")

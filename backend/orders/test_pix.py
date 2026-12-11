@@ -45,12 +45,22 @@ class AsaasPixTests(TestCase):
             return self.client.post(reverse("orders:pix", args=[self.order.pk]))
 
     def send(self, *, event="PAYMENT_RECEIVED", value=Decimal("340.00"),
-             payment_id="pay_test_123", token=SANDBOX["ASAAS_WEBHOOK_TOKEN"]):
+             payment_id="pay_test_123", token=SANDBOX["ASAAS_WEBHOOK_TOKEN"],
+             changes=None, missing=()):
+        payment = {
+            "id": payment_id,
+            "customer": SANDBOX["ASAAS_SANDBOX_CUSTOMER_ID"],
+            "value": str(value),
+            "externalReference": f"rehard-order-{self.order.pk}",
+            "billingType": "PIX",
+            "status": "RECEIVED",
+        }
+        payment.update(changes or {})
+        for field in missing:
+            payment.pop(field, None)
         return APIClient().post(
             self.webhook,
-            {"id": "evt_test_1", "event": event,
-             "payment": {"id": payment_id, "value": str(value),
-                         "externalReference": f"rehard-order-{self.order.pk}"}},
+            {"id": "evt_test_1", "event": event, "payment": payment},
             format="json", HTTP_ASAAS_ACCESS_TOKEN=token,
         )
 
@@ -101,6 +111,32 @@ class AsaasPixTests(TestCase):
         self.order.refresh_from_db()
         self.assertEqual(self.order.status, OrderStatus.AWAITING_PAYMENT)
         self.assertEqual(Payment.objects.get().status, PaymentStatus.PENDING)
+
+    def test_webhook_incompleto_ou_de_outra_cobranca_nao_confirma(self):
+        self.generate()
+        for field in ("value", "externalReference", "billingType", "status", "customer"):
+            with self.subTest(missing=field):
+                response = self.send(missing=(field,))
+                self.assertEqual(response.status_code, 400)
+        for changes in (
+            {"value": "NaN"},
+            {"value": "350.00"},
+            {"externalReference": "rehard-order-999999"},
+            {"billingType": "BOLETO"},
+            {"status": "CONFIRMED"},
+            {"customer": "cus_outra_conta"},
+        ):
+            with self.subTest(changes=changes):
+                response = self.send(changes=changes)
+                self.assertEqual(response.status_code, 400)
+
+        self.order.refresh_from_db()
+        self.item.refresh_from_db()
+        self.assertEqual(self.order.status, OrderStatus.AWAITING_PAYMENT)
+        self.assertEqual(self.item.status, ItemStatus.RESERVED)
+        self.assertEqual(Payment.objects.get().status, PaymentStatus.PENDING)
+        self.assertEqual(Wallet.objects.get(user=self.buyer).balance, 500)
+        self.assertFalse(PointTransaction.objects.filter(order=self.order).exists())
 
     def test_pix_tardio_nao_vende_nem_debita(self):
         self.generate()
