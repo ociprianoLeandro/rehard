@@ -118,6 +118,23 @@ class AsaasPixTests(TestCase):
         self.assertFalse(PointTransaction.objects.filter(order=self.order).exists())
         self.assertEqual(Wallet.objects.get(user=self.buyer).balance, 500)
 
+    def test_pix_apos_cancelamento_exige_conciliacao_sem_venda(self):
+        self.generate()
+        cancelled = self.client.post(reverse("orders:cancel", args=[self.order.pk]))
+        self.assertEqual(cancelled.status_code, 200)
+
+        response = self.send()
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["result"], "manual_review")
+        self.order.refresh_from_db()
+        self.item.refresh_from_db()
+        self.assertEqual(self.order.status, OrderStatus.CANCELLED)
+        self.assertEqual(self.item.status, ItemStatus.LISTED)
+        self.assertEqual(Payment.objects.get().status, PaymentStatus.CONFIRMED)
+        self.assertEqual(Wallet.objects.get(user=self.buyer).balance, 500)
+        self.assertFalse(PointTransaction.objects.filter(order=self.order).exists())
+        self.assertEqual(self.send().data["result"], "duplicate")
+
     def test_evento_nao_pago_ou_desconhecido_ignorado(self):
         self.generate()
         self.assertEqual(self.send(event="PAYMENT_CREATED").data["result"], "ignored")
