@@ -77,3 +77,26 @@ class ProductionSecretValidationTests(SimpleTestCase):
             with self.subTest(key=key, value=value):
                 with self.assertRaises(ValueError):
                     self.validate({**self.good, key: value})
+
+
+class ReadinessEndpointTests(TestCase):
+    """Liveness não deve ser confundido com disponibilidade do banco."""
+
+    def test_health_e_ready_respondem_sem_autenticacao(self):
+        self.assertEqual(self.client.get("/api/health/").status_code, 200)
+        ready = self.client.get("/api/ready/")
+        self.assertEqual(ready.status_code, 200)
+        self.assertEqual(ready.json()["status"], "ok")
+
+    def test_ready_indica_503_se_postgresql_indisponivel(self):
+        from unittest.mock import patch
+        from django.db import OperationalError
+
+        with patch("config.urls.connections") as connections:
+            connections.__getitem__.return_value.cursor.side_effect = OperationalError(
+                "banco de testes indisponível"
+            )
+            response = self.client.get("/api/ready/")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["status"], "unavailable")
+        self.assertNotIn("banco de testes", response.content.decode())
