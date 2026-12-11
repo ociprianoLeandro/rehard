@@ -6,6 +6,8 @@ from .models import Order
 
 
 class CheckoutItemSerializer(serializers.ModelSerializer):
+    # Nunca expor a descrição livre e interna da triagem ao comprador (RNF09).
+    description = serializers.SerializerMethodField()
     category_name = serializers.CharField(source="category.name", read_only=True)
     condition_level_label = serializers.CharField(
         source="get_condition_level_display", read_only=True
@@ -19,6 +21,9 @@ class CheckoutItemSerializer(serializers.ModelSerializer):
             "condition_level_label", "sale_price", "available",
         )
         read_only_fields = fields
+
+    def get_description(self, item):
+        return item.public_description or f"{item.category.name} recondicionado."
 
     def get_available(self, item):
         return item.status == "LISTED"
