@@ -8,6 +8,16 @@ on:
     branches: [main, develop]
 
 jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate development and homologation Compose
+        run: |
+          cp .env.production.example .env
+          docker compose -f compose.yaml --env-file .env config --quiet
+          docker compose -f compose.prod.yaml --env-file .env config --quiet
+
   backend:
     runs-on: ubuntu-latest
 
@@ -77,6 +87,10 @@ jobs:
       - name: Install dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Audit production dependencies
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Lint
         working-directory: frontend
