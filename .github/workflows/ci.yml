@@ -18,6 +18,7 @@ jobs:
           docker compose -f compose.yaml --env-file .env config --quiet
           docker compose -f compose.prod.yaml --env-file .env config --quiet
           python3 -m py_compile scripts/check_catalog_p95.py
+          bash -n scripts/backup_homologacao.sh
 
   backend:
     runs-on: ubuntu-latest
