@@ -245,7 +245,7 @@ function ItemPanel({ itemId, onChanged }: { itemId: number; onChanged: () => voi
   const canRecycle = item.status === "IDENTIFIED" && item.condition_level === "D";
   const needsWipe =
     item.requires_data_wipe && !item.data_wiped_at && WIPE_STATUSES.includes(item.status);
-  const clearNote = () => setNote("");
+  const clearNote = () => setNote((current) => current === note ? "" : current);
 
   return (
     <div className="space-y-5 rounded-md border border-line p-4">

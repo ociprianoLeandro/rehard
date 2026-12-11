@@ -37,6 +37,7 @@ function Queue() {
   }, [requestUrl, attempt]);
 
   function load(url: string) {
+    if (url === requestUrl) return;
     setPage(null);
     setError("");
     setRequestUrl(url);
