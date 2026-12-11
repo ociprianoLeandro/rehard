@@ -13,6 +13,12 @@ export type CheckoutItem = {
 export type Order = {
   id: number;
   item: CheckoutItem;
+  payment: {
+    status: string;
+    pix_copy_paste: string;
+    pix_qr_code: string;
+    expires_at: string | null;
+  } | null;
   status: "AWAITING_PAYMENT" | "PAID" | "EXPIRED" | "CANCELLED";
   status_label: string;
   item_price: string;
