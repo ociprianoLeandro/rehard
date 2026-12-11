@@ -17,6 +17,7 @@ jobs:
           cp .env.production.example .env
           docker compose -f compose.yaml --env-file .env config --quiet
           docker compose -f compose.prod.yaml --env-file .env config --quiet
+          python3 -m py_compile scripts/check_catalog_p95.py
 
   backend:
     runs-on: ubuntu-latest
