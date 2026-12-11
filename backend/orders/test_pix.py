@@ -63,6 +63,32 @@ class AsaasPixTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Payment.objects.count(), 1)
 
+    def test_qr_pix_nao_e_exibido_depois_de_cancelar(self):
+        response = self.generate()
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["payment"]["pix_copy_paste"], "pix-copia-cola")
+        cancelled = self.client.post(reverse("orders:cancel", args=[self.order.pk]))
+        self.assertEqual(cancelled.status_code, 200)
+        self.assertEqual(cancelled.data["payment"]["status"], PaymentStatus.PENDING)
+        self.assertEqual(cancelled.data["payment"]["pix_copy_paste"], "")
+        self.assertEqual(cancelled.data["payment"]["pix_qr_code"], "")
+        detail = self.client.get(reverse("orders:detail", args=[self.order.pk]))
+        self.assertEqual(detail.status_code, 200)
+        self.assertEqual(detail.data["payment"]["pix_copy_paste"], "")
+
+    def test_qr_pix_nao_e_exibido_depois_de_expirar(self):
+        self.generate()
+        Order.objects.filter(pk=self.order.pk).update(
+            expires_at=timezone.now() - timedelta(seconds=1)
+        )
+        detail = self.client.get(reverse("orders:detail", args=[self.order.pk]))
+        self.assertEqual(detail.status_code, 200)
+        self.assertEqual(detail.data["status"], OrderStatus.EXPIRED)
+        self.assertEqual(detail.data["payment"]["pix_copy_paste"], "")
+        self.assertEqual(detail.data["payment"]["pix_qr_code"], "")
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, OrderStatus.EXPIRED)
+
     def test_falta_de_credenciais_recusa_geracao(self):
         with patch.dict(os.environ, {"ASAAS_SANDBOX_API_KEY": ""}):
             response = self.client.post(reverse("orders:pix", args=[self.order.pk]))
