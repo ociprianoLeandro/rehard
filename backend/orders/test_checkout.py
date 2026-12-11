@@ -88,6 +88,45 @@ class CheckoutPreviewTests(CheckoutTestCase):
         missing = self.client.get(reverse("orders:checkout", args=[in_stock.pk]))
         self.assertEqual(missing.status_code, 404)
 
+    def test_checkout_e_pedidos_nao_expõem_descricao_interna(self):
+        # A descrição interna pode conter informações do laboratório/doação.
+        private_note = "CONTATO-INTERNO-83999998888"
+        public_note = "Placa de vídeo revisada e aprovada."
+        self.item.description = private_note
+        self.item.public_description = public_note
+        self.item.save(update_fields=["description", "public_description", "updated_at"])
+
+        urls = [reverse("orders:checkout", args=[self.item.pk])]
+        for url in urls:
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.data["item"]["description"], public_note)
+            self.assertNotIn(private_note, str(response.data))
+
+        created = self.order()
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertEqual(created.data["item"]["description"], public_note)
+        self.assertNotIn(private_note, str(created.data))
+        order_id = created.data["id"]
+
+        for url in (reverse("orders:list"), reverse("orders:detail", args=[order_id])):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(public_note, str(response.data))
+            self.assertNotIn(private_note, str(response.data))
+
+    def test_checkout_legado_sem_resumo_publico_tem_fallback_neutro(self):
+        self.item.description = "DADO INTERNO: ana@example.com"
+        self.item.public_description = ""
+        self.item.save(update_fields=["description", "public_description", "updated_at"])
+        response = self.client.get(reverse("orders:checkout", args=[self.item.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["item"]["description"],
+            f"{self.item.category.name} recondicionado.",
+        )
+        self.assertNotIn("ana@example.com", str(response.data))
+
     def test_exige_login(self):
         response = APIClient().get(reverse("orders:checkout", args=[self.item.pk]))
         self.assertEqual(response.status_code, 403)
