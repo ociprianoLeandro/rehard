@@ -29,7 +29,15 @@ class WalletView(APIView):
     def get(self, request):
         # Sem criar a carteira em uma requisição GET: quem ainda não tem tem saldo 0.
         wallet = Wallet.objects.filter(user=request.user).first() or Wallet(user=request.user)
-        return Response(WalletSerializer(wallet).data)
+        # Reserva compromete pontos sem debitá-los do saldo total.
+        from orders.services import committed_points
+        total = wallet.balance
+        committed = committed_points(request.user)
+        return Response({
+            **WalletSerializer(wallet).data,
+            "committed": committed,
+            "available": max(total - committed, 0),
+        })
 
 
 @method_decorator(never_cache, name="dispatch")

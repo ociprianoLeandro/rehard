@@ -32,7 +32,7 @@ class WalletStatementTests(TestCase):
         statement = self.client.get(self.url)
 
         self.assertEqual(balance.status_code, 200)
-        self.assertEqual(balance.data, {"balance": 0, "updated_at": None})
+        self.assertEqual(balance.data, {"balance": 0, "updated_at": None, "committed": 0, "available": 0})
         self.assertEqual(statement.status_code, 200)
         self.assertEqual(statement.data, {
             "count": 0, "next": None, "previous": None, "results": [],
@@ -71,6 +71,25 @@ class WalletStatementTests(TestCase):
         self.assertEqual(filtered.data["count"], 1)
         self.assertEqual([row["id"] for row in filtered.data["results"]], [credit.id])
         self.assertEqual(self.client.get(self.url, {"kind": "INVALID"}).status_code, 400)
+
+    def test_reserva_compromete_pontos_sem_debitar_saldo(self):
+        from orders import services
+        self.client.force_login(self.user)
+        Wallet.for_user(self.user).credit_donation(make_donation(self.user), 500)
+        another = make_user("vendedor-carteira@example.com")
+        item = make_listed_item(another, make_technician(), make_admin())
+
+        order, _ = services.create_order(self.user, item.pk, points=200)
+        balance = self.client.get(self.balance_url).data
+        self.assertEqual(balance["balance"], 500)
+        self.assertEqual(balance["committed"], 200)
+        self.assertEqual(balance["available"], 300)
+        services.cancel_order(order, by=self.user)
+        after = self.client.get(self.balance_url).data
+        self.assertEqual(after["balance"], 500)
+        self.assertEqual(after["committed"], 0)
+        self.assertEqual(after["available"], 500)
+        self.assertEqual(self.client.get(self.url).data["count"], 1)
 
     def test_pagina_extrato_em_ordem_decrescente(self):
         self.client.force_login(self.user)

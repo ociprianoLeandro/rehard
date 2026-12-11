@@ -85,7 +85,7 @@ function MovementRow({ movement }: { movement: Movement }) {
 
 export default function WalletPage() {
   const router = useRouter();
-  const [balance, setBalance] = useState<number | null>();
+  const [balance, setBalance] = useState<{ balance: number; committed: number; available: number } | null>();
   const [balanceAttempt, setBalanceAttempt] = useState(0);
   const [selection, setSelection] = useState<Selection>({ kind: "", page: 1 });
   const [result, setResult] = useState<Result | null>(null);
@@ -96,8 +96,8 @@ export default function WalletPage() {
   useEffect(() => {
     let active = true;
 
-    apiFetch<{ balance: number }>("/api/wallet/").then((wallet) => {
-      if (active) setBalance(wallet.balance);
+    apiFetch<{ balance: number; committed: number; available: number }>("/api/wallet/").then((wallet) => {
+      if (active) setBalance(wallet);
     }).catch((error) => {
       if (!active) return;
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
@@ -135,11 +135,19 @@ export default function WalletPage() {
         <div className="container-page flex flex-wrap items-end justify-between gap-6">
           <PageTitle title="Carteira de pontos" dark />
           <div className="w-full min-w-0 sm:w-auto" aria-live="polite">
-            <p className="font-mono text-xs text-mist">Saldo disponível</p>
+            <p className="font-mono text-xs text-mist">Saldo total de pontos</p>
             <p className="display mt-2 flex flex-wrap items-baseline gap-x-2 text-6xl text-lime sm:text-7xl">
-              <span className="min-w-0 wrap-anywhere">{typeof balance === "number" ? pointFormat.format(balance) : "—"}</span>
+              <span className="min-w-0 wrap-anywhere">{typeof balance?.balance === "number" ? pointFormat.format(balance.balance) : "—"}</span>
               <span className="text-2xl text-bone">pts</span>
             </p>
+            {balance && (
+              <p className="mt-2 text-sm text-mist">
+                {pointFormat.format(balance.available)} disponíveis para compras
+                {balance.committed > 0 && (
+                  <span> · {pointFormat.format(balance.committed)} comprometidos em reserva</span>
+                )}
+              </p>
+            )}
             {balance === undefined && <p className="sr-only">Carregando saldo…</p>}
             {balance === null && (
               <div className="mt-3">
