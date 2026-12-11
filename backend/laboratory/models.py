@@ -93,6 +93,14 @@ class Item(TimeStampedModel):
         verbose_name="categoria",
     )
     description = models.TextField("descrição")
+    public_description = models.TextField(
+        "descrição pública revisada", blank=True,
+        help_text="Texto aprovado pelo administrador, separado da descrição interna.",
+    )
+    public_report = models.TextField(
+        "resumo técnico público revisado", blank=True,
+        help_text="Não incluir nome, contato ou dados pessoais do doador.",
+    )
     condition_level = models.CharField(
         "nível de conservação", max_length=1, choices=ConditionLevel.choices
     )

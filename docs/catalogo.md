@@ -83,3 +83,7 @@ docker compose exec api python manage.py test laboratory.test_catalog
 ```
 
 Para ver a tela, rode `docker compose exec api python manage.py seed_dev`, publique itens pelo `/admin/` (ver `precos-publicacao.md`) e abra `http://localhost:3000/catalogo/`.
+
+## Privacidade do conteúdo público (RH-13)
+
+A API pública de catálogo **nunca envia** a descrição interna da peça nem o texto livre do laudo da doação. Os campos `Item.public_description` e `Item.public_report` são textos separados e aprovados pelo administrador na ação de publicação. Itens legados sem revisão recebem descrição/resumo neutros. A busca textual usa somente descrição pública e categoria. A API de fotos reprojeta a imagem com Pillow e remove metadados EXIF antes da resposta. O administrador deve revisar visualmente se a imagem contém nomes, rostos, etiquetas ou documentos pessoais: remover EXIF não elimina dados visíveis na imagem.

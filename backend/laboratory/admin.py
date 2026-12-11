@@ -5,7 +5,7 @@ from django import forms
 from django.contrib import admin, messages
 from django.contrib.admin import helpers
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.template.response import TemplateResponse
 
 from accounts.models import Role
@@ -75,6 +75,17 @@ class RepairUpdateInline(ReadOnlyInline):
     readonly_fields = fields
 
 class PublishItemForm(forms.Form):
+    public_description = forms.CharField(
+        label="Descrição pública aprovada (sem dados pessoais)",
+        max_length=2000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+    public_report = forms.CharField(
+        label="Resumo técnico público aprovado (sem dados pessoais)",
+        max_length=5000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
     sale_price = forms.DecimalField(
         label="Preço de venda (R$)",
         max_digits=10,
@@ -181,12 +192,16 @@ class ItemAdmin(admin.ModelAdmin):
             form = PublishItemForm(request.POST)
             if form.is_valid():
                 try:
-                    item.change_status(
-                        ItemStatus.LISTED,
-                        by=request.user,
-                        sale_price=form.cleaned_data["sale_price"],
-                        note=form.cleaned_data["justification"],
-                    )
+                    with transaction.atomic():
+                        item.public_description = form.cleaned_data["public_description"].strip()
+                        item.public_report = form.cleaned_data["public_report"].strip()
+                        item.save(update_fields=["public_description", "public_report", "updated_at"])
+                        item.change_status(
+                            ItemStatus.LISTED,
+                            by=request.user,
+                            sale_price=form.cleaned_data["sale_price"],
+                            note=form.cleaned_data["justification"],
+                        )
                 except ValidationError as error:
                     form.add_error(None, error)
                 else:
