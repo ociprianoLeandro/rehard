@@ -22,6 +22,7 @@ services:
       POSTGRES_PORT: "5432"
       DJANGO_DEBUG: "0"
       DJANGO_TRUST_PROXY_TLS: "1"
+      DJANGO_MANIFEST_STATIC: "1"
     volumes:
       - private_media:/app/private_media
       - legacy_media:/app/media
