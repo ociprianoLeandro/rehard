@@ -1,8 +1,9 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from laboratory.models import Item
 
-from .models import Order
+from .models import Order, OrderStatus
 
 
 class CheckoutItemSerializer(serializers.ModelSerializer):
@@ -41,7 +42,15 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def get_payment(self, order):
         payment = order.payments.order_by("-created_at").first()
-        return PaymentPublicSerializer(payment).data if payment else None
+        if payment is None:
+            return None
+        data = PaymentPublicSerializer(payment).data
+        # Um QR Pix do provedor pode continuar válido mesmo depois que a
+        # reserva local termina: não reexibir código pagável em pedido inativo.
+        if order.status != OrderStatus.AWAITING_PAYMENT or order.expires_at <= timezone.now():
+            data["pix_copy_paste"] = ""
+            data["pix_qr_code"] = ""
+        return data
 
     status_label = serializers.CharField(source="get_status_display", read_only=True)
     item = CheckoutItemSerializer(read_only=True)
