@@ -24,12 +24,34 @@ from .models import (
 
 @admin.register(TechnicalReport)
 class TechnicalReportAdmin(admin.ModelAdmin):
+    """Laudos só podem ser modificados pelo fluxo de triagem do técnico."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = ("donation", "technician", "created_at", "completed_at")
     search_fields = ("donation__id", "description")
     raw_id_fields = ("donation", "technician")
 
 
 class ItemPhotoInline(admin.TabularInline):
+    """Fotos imutáveis no Admin; criação/correção somente pela API do laboratório."""
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     model = ItemPhoto
     extra = 0
     # O widget padrão tenta obter uma URL pública, que não existe para fotos privadas.
@@ -67,6 +89,21 @@ class PublishItemForm(forms.Form):
 
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
+    """Edição individual bloqueada; apenas ação de publicação auditada."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        # A action "publish_item" usa a permissão geral no changelist.
+        # Formulário de um item existente não pode burlar change_status().
+        if obj is not None:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = (
         "id",
         "category",
@@ -171,5 +208,14 @@ class ItemAdmin(admin.ModelAdmin):
 
 @admin.register(RecyclingRecord)
 class RecyclingRecordAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = ("donation", "item", "technician", "recycled_at")
     raw_id_fields = ("donation", "item", "technician")
