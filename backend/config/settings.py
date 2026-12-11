@@ -19,6 +19,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
+# Falhar cedo se a configuração de homologação ainda contém segredos de exemplo.
+# Não habilitar em ambientes de desenvolvimento ou testes automatizados.
+if os.getenv("DJANGO_REQUIRE_SECURE_SETTINGS", "0") == "1":
+    from django.core.exceptions import ImproperlyConfigured
+    from .production_checks import validate_environment
+
+    try:
+        validate_environment(os.environ)
+    except ValueError as exc:
+        raise ImproperlyConfigured(str(exc)) from exc
 
 ALLOWED_HOSTS = os.getenv(
     "DJANGO_ALLOWED_HOSTS",

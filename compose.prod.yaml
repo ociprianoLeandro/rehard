@@ -21,6 +21,7 @@ services:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       DJANGO_DEBUG: "0"
+      DJANGO_REQUIRE_SECURE_SETTINGS: "1"
       DJANGO_TRUST_PROXY_TLS: "1"
       DJANGO_MANIFEST_STATIC: "1"
     volumes:
@@ -55,6 +56,7 @@ services:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       DJANGO_DEBUG: "0"
+      DJANGO_REQUIRE_SECURE_SETTINGS: "1"
     command: sh -c "while true; do python manage.py expire_orders; sleep 60; done"
     depends_on:
       db:

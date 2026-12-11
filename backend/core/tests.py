@@ -46,3 +46,34 @@ class AdminSmokeTests(TestCase):
         request = RequestFactory().get("/")
         request.user = User.objects.get(email="root@example.com")
         return request
+
+
+class ProductionSecretValidationTests(SimpleTestCase):
+    """Um compose de homologação não deve aceitar chaves de exemplo."""
+
+    def setUp(self):
+        from config.production_checks import validate_environment
+        self.validate = validate_environment
+        self.good = {
+            "DJANGO_DEBUG": "0",
+            "DJANGO_SECRET_KEY": "mvp_secure_key_P6v*9w!e@2L#5T-rH7s=0x+3Q!8y?X5kA_fZ4mR",
+            "POSTGRES_PASSWORD": "strong-password-Q7w2-random",
+            "DJANGO_ALLOWED_HOSTS": "api,rehard.example.org",
+            "DJANGO_CSRF_TRUSTED_ORIGINS": "https://rehard.example.org",
+        }
+
+    def test_rejeita_valores_de_exemplo_e_configuracao_insegura(self):
+        self.validate(self.good)
+        invalid = [
+            ("DJANGO_DEBUG", "1"),
+            ("DJANGO_SECRET_KEY", "SUBSTITUIR_COM_CHAVE_ALEATORIA_FORTE"),
+            ("POSTGRES_PASSWORD", "SUBSTITUIR_COM_SEGREDO_FORTE"),
+            ("DJANGO_ALLOWED_HOSTS", "api,SEU_DOMINIO_PUBLICO"),
+            ("DJANGO_ALLOWED_HOSTS", "*"),
+            ("DJANGO_CSRF_TRUSTED_ORIGINS", "http://rehard.example.org"),
+            ("DJANGO_CSRF_TRUSTED_ORIGINS", "https://SEU_DOMINIO_PUBLICO"),
+        ]
+        for key, value in invalid:
+            with self.subTest(key=key, value=value):
+                with self.assertRaises(ValueError):
+                    self.validate({**self.good, key: value})

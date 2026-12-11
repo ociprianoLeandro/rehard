@@ -22,6 +22,13 @@ Em homologação, o backend usa Gunicorn e WhiteNoise para servir estáticos do 
 
 A definição do SSL e redirecionamento deve considerar o proxy. O reHard exige cookies Secure com DEBUG=0; \`DJANGO_FORCE_HTTPS=1\` pode ser ativado somente após validar cabeçalhos do proxy para evitar loops. \`DJANGO_HSTS_SECONDS\` deve começar em 0 na homologação e ser habilitado progressivamente depois da validação HTTPS. Configuração de domínios incorreta impede login/CSRF.
 
+
+## Verificação preventiva de segredos
+
+O `compose.prod.yaml` habilita `DJANGO_REQUIRE_SECURE_SETTINGS=1` na API e no agendador. Com esta opção o Django **não inicia** enquanto houver valores de exemplo ou configuração insegura: `DJANGO_DEBUG` deve ser `0`; `DJANGO_SECRET_KEY` precisa ter pelo menos 50 caracteres; `POSTGRES_PASSWORD`, pelo menos 16 caracteres; `DJANGO_ALLOWED_HOSTS` precisa incluir o domínio público real (não apenas `api`) e `DJANGO_CSRF_TRUSTED_ORIGINS` precisa usar HTTPS e domínio verdadeiro.
+
+Os exemplos em `.env.production.example` são intencionalmente **inválidos** para iniciar os contêineres de homologação. Gere segredos próprios e substitua os domínios antes de executar. A verificação não equivale a auditoria de produção: mantenha o `.env` privado, controle privilégios, use TLS corretamente e faça backups.
+
 ## Testes necessários
 
 1. \`docker compose -f compose.prod.yaml exec api python manage.py check --deploy\` e analisar warnings pertinentes.
