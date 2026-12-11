@@ -386,6 +386,9 @@ test.describe("Responsividade e acessibilidade básica do site e painel doador",
         await search.press("Tab");
         await expect(searchButton).toBeFocused();
         await searchButton.press("Enter");
+        // O item mais recente já aparece sem filtro; esperar a busca entrar na URL evita
+        // abrir os filtros antes de o formulário ser remontado com a nova consulta.
+        await expect(page).toHaveURL(new RegExp(`[?&]q=${catalog.token}`));
         const details = main.getByRole("link", { name: catalog.gpu.name });
         await expect(details).toBeVisible();
         await main.getByText("Filtros", { exact: true }).click();
