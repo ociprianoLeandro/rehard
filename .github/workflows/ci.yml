@@ -101,3 +101,38 @@ jobs:
       - name: Build
         working-directory: frontend
         run: npm run build
+      - name: TypeScript
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start isolated Compose
+        run: npm run qa:up
+      - name: Run Playwright
+        run: npm run test:e2e -- --trace on
+      - name: Save test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-e2e
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+      - name: Remove isolated Compose
+        if: always()
+        run: npm run qa:down
