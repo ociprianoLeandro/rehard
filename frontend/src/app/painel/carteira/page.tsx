@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, PageTitle, cn } from "@/components/ui";
+import { Button, Loading, Notice, PageTitle, cn } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 
 const TYPES = [
@@ -131,7 +131,7 @@ export default function WalletPage() {
 
   return (
     <main className="flex-1 bg-paper pb-12">
-      <section className="bg-ink py-9 text-bone sm:py-12">
+      <section className="tech-grid border-b border-ink-line bg-ink py-9 text-bone sm:py-12">
         <div className="container-page flex flex-wrap items-end justify-between gap-6">
           <PageTitle title="Carteira de pontos" dark />
           <div className="w-full min-w-0 sm:w-auto" aria-live="polite">
@@ -196,10 +196,10 @@ export default function WalletPage() {
             </div>
           </header>
 
-          {!current && <p role="status" className="border-t border-line px-4 py-6 text-slate sm:px-6">Carregando extrato…</p>}
+          {!current && <Loading className="border-t border-line px-4 py-6 sm:px-6">Carregando extrato…</Loading>}
           {current && !statement && (
             <div className="border-t border-line px-4 py-6 sm:px-6">
-              <p role="alert" className="text-red-700">Não foi possível carregar o extrato.</p>
+              <Notice tone="error" role="alert">Não foi possível carregar o extrato.</Notice>
               <Button className="mt-4" size="sm" variant="outline" onClick={() => setSelection({ ...selection })}>
                 Tentar novamente
               </Button>

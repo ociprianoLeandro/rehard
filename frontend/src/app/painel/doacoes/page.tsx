@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, ButtonLink, PageTitle, StatusPill, cn } from "@/components/ui";
+import { Button, ButtonLink, Loading, Notice, PageTitle, StatusPill, cn } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDonationDate, type DonationList } from "@/lib/donations";
 
@@ -67,7 +67,7 @@ export default function DonationsPage() {
 
   return (
     <main className="flex-1 bg-paper">
-      <section className="bg-ink">
+      <section className="tech-grid border-b border-ink-line bg-ink">
         <div className="container-page pt-8 sm:pt-12">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <PageTitle title="Minhas doações" dark />
@@ -98,7 +98,7 @@ export default function DonationsPage() {
       <div className="container-page py-8 sm:py-10" aria-busy={!page && !error}>
         {error && (
           <div className="card-white p-5 sm:p-6">
-            <p role="alert">Não foi possível carregar suas doações.</p>
+            <Notice tone="error" role="alert">Não foi possível carregar suas doações.</Notice>
             <Button
               type="button"
               variant="outline"
@@ -112,7 +112,7 @@ export default function DonationsPage() {
             </Button>
           </div>
         )}
-        {!page && !error && <p role="status" className="text-sm text-slate">Carregando doações…</p>}
+        {!page && !error && <Loading>Carregando doações…</Loading>}
 
         {page && page.results.length === 0 && (
           <section className="card-white p-5 sm:p-8">
