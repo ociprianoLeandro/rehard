@@ -1,0 +1,7 @@
+# Modelo Caddy v2 para um proxy instalado NO HOST.
+# Substitua o domínio e aponte o DNS A/AAAA para o servidor.
+# Caddy obterá certificados HTTPS automaticamente quando o domínio estiver acessível.
+SEU_DOMINIO_PUBLICO {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}
