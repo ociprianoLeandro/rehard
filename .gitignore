@@ -9,6 +9,9 @@ __pycache__/
 
 node_modules/
 .next/
+playwright-report/
+test-results/
+qa-evidence/
 
 media/
 private_media/

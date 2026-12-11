@@ -38,18 +38,29 @@ function OrderSummary({ id }: { id: string }) {
   }, [waiting]);
 
   useEffect(() => {
-    if (!waiting) return;
-    const timer = window.setInterval(() => {
-      apiFetch<Order>(url).then(setOrder).catch(() => undefined);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [waiting, url]);
+    if (!waiting || busy) return;
+    let active = true;
+    let timer: number | undefined;
 
-  useEffect(() => {
-    // Ao fim do prazo, recarrega: a API marca o pedido como expirado.
-    if (!expired) return;
-    apiFetch<Order>(url).then(setOrder).catch(() => undefined);
-  }, [expired, url]);
+    async function refreshOrder() {
+      try {
+        const latest = await apiFetch<Order>(url);
+        if (active) setOrder(latest);
+      } catch {
+        // O próximo ciclo tenta novamente se o pedido ainda estiver aguardando.
+      }
+      if (active) timer = window.setTimeout(refreshOrder, 5000);
+    }
+
+    // Ao fim do prazo, consulte a API imediatamente para liberar a reserva.
+    if (expired) void refreshOrder();
+    else timer = window.setTimeout(refreshOrder, 5000);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [busy, expired, waiting, url]);
 
   async function generatePix() {
     setBusy(true);

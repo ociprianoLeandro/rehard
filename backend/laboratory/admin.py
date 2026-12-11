@@ -5,7 +5,7 @@ from django import forms
 from django.contrib import admin, messages
 from django.contrib.admin import helpers
 from django.core.exceptions import ValidationError
-from django.db import models, transaction
+from django.db import transaction
 from django.template.response import TemplateResponse
 
 from accounts.models import Role
@@ -54,9 +54,9 @@ class ItemPhotoInline(admin.TabularInline):
 
     model = ItemPhoto
     extra = 0
-    # O widget padrão tenta obter uma URL pública, que não existe para fotos privadas.
-    formfield_overrides = {models.ImageField: {"widget": forms.FileInput}}
-    readonly_fields = ("stored_file",)
+    # O Admin tenta abrir a URL pública de um ImageField somente leitura.
+    fields = ("stored_file", "created_at")
+    readonly_fields = fields
 
     @admin.display(description="Arquivo armazenado")
     def stored_file(self, photo):
