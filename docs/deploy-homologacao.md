@@ -54,3 +54,29 @@ python3 scripts/check_catalog_p95.py --url https://SEU_DOMINIO_PUBLICO/api/catal
 ~~~
 
 O script retorna 0 quando a amostra atende à meta, 1 se o p95 ultrapassar a meta e 2 se ocorrer erro de requisição/validação. **Essa amostragem sequencial não equivale a teste de carga**: guarde também informações de horário, cenário, latência de rede e resultados de testes concorrentes antes de concluir RNF01.
+
+
+## Backup de banco e imagens
+
+A persistência dos volumes Docker não equivale a backup. Para uma cópia **pontual** em host Linux com os contêineres de homologação ativos, execute na raiz:
+
+~~~bash
+bash scripts/backup_homologacao.sh
+# ou escolha um diretório novo:
+bash scripts/backup_homologacao.sh backups/meu-backup
+~~~
+
+O script recusa sobrescrever destinos, cria `database.dump` (PostgreSQL em formato `pg_restore`), `media.tar.gz` (fotos privadas e itens) e `SHA256SUMS`. O diretório `backups/` é ignorado pelo Git. Em caso de falha, o marcador `.incomplete` permanece; **não use cópias incompletas**.
+
+**Restauração deve ser validada em um ambiente de testes isolado, nunca diretamente na produção**. Procedimento de referência, após inicializar uma instalação separada com serviços parados para escrita:
+
+~~~bash
+# Primeiro verifique os checksums na pasta do backup:
+(cd backups/meu-backup && sha256sum -c SHA256SUMS)
+# Use credenciais de um banco de testes limpo; exemplo da ferramenta:
+pg_restore --list backups/meu-backup/database.dump
+# Restaurar arquivos requer volume de testes montado no caminho /app:
+# cat backups/meu-backup/media.tar.gz | docker compose -f compose.prod.yaml --env-file .env exec -T api tar -xzf - -C /app
+~~~
+
+Antes de executar `pg_restore`, crie uma base vazia **exclusiva de testes** e siga o manual PostgreSQL da versão usada; uma restauração em banco existente pode sobrescrever ou duplicar registros. Considere o dump e as fotos como **dados sensíveis**, com criptografia, controle de acesso, retenção curta, cópia externa protegida e teste periódico de restauração. Automatizar cadência/armazenamento externo depende da infraestrutura; este script não configura backup periódico.
