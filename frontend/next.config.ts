@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  allowedDevOrigins: ["127.0.0.1"],
   experimental: {
     // Até cinco fotos de 5 MiB, mais os demais campos e cabeçalhos multipart.
     proxyClientMaxBodySize: "27mb",
