@@ -12,7 +12,7 @@ export default defineConfig({
     ["json", { outputFile: process.env.PLAYWRIGHT_JSON_OUTPUT_FILE ?? "test-results/results.json" }],
   ],
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: "http://127.0.0.1:3000",
     locale: "pt-BR",
     screenshot: "only-on-failure",
     trace: "retain-on-failure",

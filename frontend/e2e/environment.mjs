@@ -28,7 +28,6 @@ function loadEnvironment() {
     );
   }
   if (!existsSync(envFile)) {
-    if (operation === "down") return;
     throw new Error("Inicie o ambiente com npm run qa:up.");
   }
   const variables = parseEnv(readFileSync(envFile, "utf8"));
@@ -43,6 +42,20 @@ function execute(command, args, { cwd = root, env } = {}) {
   const result = spawnSync(command, args, { cwd, env, stdio: "inherit" });
   if (result.error) throw result.error;
   return result.status ?? 1;
+}
+
+function requireLocalDocker() {
+  const context = spawnSync("docker", ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  if (context.error) throw context.error;
+  const configuredHost = process.env.DOCKER_CONTEXT ? undefined : process.env.DOCKER_HOST;
+  const endpoint = configuredHost || context.stdout?.trim() || "";
+  if (!/^(unix|npipe):\/\//.test(endpoint) &&
+      !/^tcp:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(endpoint)) {
+    throw new Error("O Compose de QA precisa de um Docker local para as portas 3000 e 8000.");
+  }
 }
 
 async function waitFor(url) {
@@ -63,8 +76,9 @@ async function main() {
   if (!["up", "down", "test"].includes(operation)) {
     throw new Error("Use npm run qa:up, npm run test:e2e ou npm run qa:down.");
   }
+  if (operation === "down" && !existsSync(envFile)) return 0;
+  requireLocalDocker();
   const env = loadEnvironment();
-  if (!env) return 0;
   const composeArgs = [
     "compose", "--env-file", envFile, "-f", "compose.qa-e2e.yaml",
     "-p", env.QA_E2E_PROJECT,
@@ -72,7 +86,7 @@ async function main() {
   const compose = (...command) => execute("docker", [...composeArgs, ...command], { env });
 
   if (operation === "down") {
-    const status = compose("down", "--volumes");
+    const status = compose("down", "--volumes", "--rmi", "local");
     if (status === 0) unlinkSync(envFile);
     return status;
   }

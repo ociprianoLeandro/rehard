@@ -33,7 +33,7 @@ export async function login(page: Page, account: Account) {
 }
 
 export function adminURL(path: string) {
-  return new URL(path, "http://localhost:8000/admin/").toString();
+  return new URL(path, "http://127.0.0.1:8000/admin/").toString();
 }
 
 export function uploadPNG(name = "equipamento.png") {

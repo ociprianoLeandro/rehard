@@ -20,7 +20,7 @@ services:
       QA_E2E: "1"
       DJANGO_DEBUG: "1"
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run npm run qa:up in frontend}
-      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:3000
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
       POSTGRES_DB: ${POSTGRES_DB:?Run npm run qa:up in frontend}
       POSTGRES_USER: qa_e2e
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run qa:up in frontend}
