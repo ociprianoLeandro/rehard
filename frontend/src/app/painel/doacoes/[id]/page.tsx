@@ -13,6 +13,8 @@ function DonationDetails({ id }: { id: string }) {
   const router = useRouter();
   const [result, setResult] = useState<Result | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -36,6 +38,25 @@ function DonationDetails({ id }: { id: string }) {
   }, [attempt, id, router]);
 
   const donation = result && "donation" in result ? result.donation : null;
+
+  async function cancelDonation() {
+    if (!donation) return;
+    if (!window.confirm("Cancelar esta doação? Depois de cancelada, ela não poderá ser reativada.")) return;
+    setCancelling(true);
+    setCancelError("");
+    try {
+      const updated = await apiFetch<DonationDetail>(
+        `/api/donations/${donation.id}/cancel/`,
+        { method: "POST" },
+      );
+      setResult({ donation: updated });
+    } catch (reason) {
+      const detail = reason instanceof ApiError ? reason.body?.detail : null;
+      setCancelError(typeof detail === "string" ? detail : "Não foi possível cancelar a doação. Tente novamente.");
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   return (
     <main className="flex-1 bg-paper">
@@ -151,6 +172,25 @@ function DonationDetails({ id }: { id: string }) {
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">
                   {donation.delivery_instructions}
                 </p>
+              </section>
+            )}
+
+            {donation.status === "REGISTERED" && (
+              <section className="card p-5 sm:p-6">
+                <h2 className="display text-3xl">Desistiu de doar?</h2>
+                <p className="mt-3 text-sm leading-relaxed text-slate">
+                  Você pode cancelar enquanto o equipamento não for entregue ao laboratório.
+                </p>
+                {cancelError && <p role="alert" className="mt-3 text-sm text-red-800">{cancelError}</p>}
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-4 w-full"
+                  disabled={cancelling}
+                  onClick={cancelDonation}
+                >
+                  {cancelling ? "Cancelando…" : "Cancelar doação"}
+                </Button>
               </section>
             )}
 
