@@ -83,6 +83,9 @@ def make_listed_item(donor, technician, admin, sale_price=Decimal("350.00")):
         description="Laudo de teste.",
     )
     item = make_item(donation, technician, level="A")
+    item.public_description = "Item nível A"
+    item.public_report = "Laudo de teste."
+    item.save(update_fields=["public_description", "public_report", "updated_at"])
     item.change_status(FIRST_DESTINATION["A"], by=technician)
     item.change_status(
         ItemStatus.LISTED,

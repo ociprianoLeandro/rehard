@@ -7,6 +7,8 @@ armazenamento privado e só são entregues por esta API, para itens publicados.
 """
 
 from pathlib import Path
+from io import BytesIO
+from PIL import Image, ImageOps
 
 from django.db.models import Count, Q
 from django.http import FileResponse, Http404
@@ -100,7 +102,7 @@ class CatalogItemDetailView(RetrieveAPIView):
     def get_queryset(self):
         return (
             Item.objects.filter(status__in=DETAIL_VISIBLE_STATUSES)
-            .select_related("category", "donation__technical_report")
+            .select_related("category")
             .prefetch_related("photos")
         )
 
@@ -126,8 +128,20 @@ class CatalogItemPhotoView(APIView):
         suffix = Path(photo.image.name).suffix.lower()
         _, content_type = PHOTO_TYPES.get(suffix, (None, "application/octet-stream"))
         download_suffix = suffix if suffix in PHOTO_TYPES else ""
+        # Nunca devolver EXIF/metadados brutos de imagens privadas ao visitante.
+        fmt = PHOTO_TYPES.get(suffix, ("JPEG", "image/jpeg"))[0]
+        try:
+            with file, Image.open(file) as image:
+                clean = ImageOps.exif_transpose(image)
+                if fmt == "JPEG" and clean.mode not in ("RGB", "L"):
+                    clean = clean.convert("RGB")
+                safe_file = BytesIO()
+                clean.save(safe_file, format=fmt)
+                safe_file.seek(0)
+        except (OSError, ValueError) as exc:
+            raise Http404 from exc
         response = FileResponse(
-            file,
+            safe_file,
             as_attachment=False,
             filename=f"item-{item_id}-foto-{photo_id}{download_suffix}",
             content_type=content_type,
