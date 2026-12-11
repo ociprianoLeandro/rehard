@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, Loading } from "@/components/ui";
 import { ApiError, apiFetch, type ApiErrorBody } from "@/lib/api";
 import {
   CATALOG_URL,
@@ -123,7 +123,7 @@ export function CatalogList() {
           </div>
         )}
 
-        {!page && !error && <p role="status" className="text-sm text-slate">Carregando catálogo…</p>}
+        {!page && !error && <Loading>Carregando catálogo…</Loading>}
 
         {page && page.results.length === 0 && (
           <section className="card-white p-5 sm:p-8">

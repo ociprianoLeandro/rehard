@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CatalogList } from "@/components/catalog/catalog-list";
-import { SiteHeader } from "@/components/site-header";
-import { PageTitle } from "@/components/ui";
+import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { Loading, PageTitle } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Catálogo",
@@ -14,7 +14,7 @@ export default function CatalogPage() {
     <>
       <SiteHeader />
       <main className="flex-1 bg-paper">
-        <section className="bg-ink">
+        <section className="tech-grid border-b border-ink-line bg-ink">
           <div className="container-page py-8 sm:py-12">
             <PageTitle eyebrow="Hardware recondicionado em João Pessoa" title="Catálogo" dark />
             <p className="mt-6 max-w-xl leading-relaxed text-bone/85">
@@ -27,13 +27,14 @@ export default function CatalogPage() {
         <Suspense
           fallback={
             <div className="container-page py-8 sm:py-10">
-              <p role="status" className="text-sm text-slate">Carregando catálogo…</p>
+              <Loading>Carregando catálogo…</Loading>
             </div>
           }
         >
           <CatalogList />
         </Suspense>
       </main>
+      <SiteFooter />
     </>
   );
 }
