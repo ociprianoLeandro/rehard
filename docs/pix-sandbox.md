@@ -22,3 +22,10 @@ Se a criação remota completar mas a resposta da API se perder antes do ID ser 
 Referências: https://docs.asaas.com/docs/cobrancas-via-pix e https://docs.asaas.com/docs/receba-eventos-do-asaas-no-seu-endpoint-de-webhook .
 
 Na interface de pedidos, um webhook tardio confirmado depois do cancelamento ou expiração mostra um **alerta de conciliação/estorno**, sem afirmar que não ocorreu pagamento. O estado do pedido continua Cancelado/Expirado; a venda não é finalizada automaticamente.
+
+
+## Validação adicional de eventos
+
+A confirmação de compra só aceita `PAYMENT_RECEIVED` com token de webhook correto e payload de cobrança contendo obrigatoriamente `payment.id`, `value`, `externalReference`, `billingType=PIX`, `status=RECEIVED` e `customer` correspondente ao identificador Sandbox configurado. Os valores são confrontados com o pedido local, e um evento incompleto ou divergente é rejeitado com HTTP 400 (o provedor poderá tentar reenviá-lo).
+
+O objetivo é impedir a conclusão de uma venda com dados insuficientes; não substitui conciliação externa nem tratamento operacional de pagamentos tardios.
