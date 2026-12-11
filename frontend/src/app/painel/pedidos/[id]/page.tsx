@@ -35,10 +35,39 @@ function OrderSummary({ id }: { id: string }) {
   }, [waiting]);
 
   useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setInterval(() => {
+      apiFetch<Order>(url).then(setOrder).catch(() => undefined);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [waiting, url]);
+
+  useEffect(() => {
     // Ao fim do prazo, recarrega: a API marca o pedido como expirado.
     if (!expired) return;
     apiFetch<Order>(url).then(setOrder).catch(() => undefined);
   }, [expired, url]);
+
+  async function generatePix() {
+    setBusy(true);
+    setError("");
+    try {
+      setOrder(await apiFetch<Order>(url + "pix/", { method: "POST" }));
+    } catch (reason) {
+      setError(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyPix() {
+    if (!order?.payment?.pix_copy_paste) return;
+    try {
+      await navigator.clipboard.writeText(order.payment.pix_copy_paste);
+    } catch {
+      setError("Não foi possível copiar. Selecione o código e copie manualmente.");
+    }
+  }
 
   async function cancel() {
     if (!window.confirm("Cancelar o pedido? O item volta ao catálogo e os pontos ficam livres.")) return;
@@ -92,9 +121,37 @@ function OrderSummary({ id }: { id: string }) {
               <>
                 <h2 className="font-mono text-xs text-mist">Reserva expira em</h2>
                 <p className="mt-2 font-display text-5xl font-bold text-lime" aria-live="polite">{remainingLabel(order.expires_at, now)}</p>
-                <p className="mt-3 text-sm text-mist">
-                  O pagamento via Pix será liberado na próxima etapa. Os pontos só são debitados após a confirmação do pagamento.
-                </p>
+                <div className="mt-4 space-y-3">
+                  <p className="text-xs text-lime">Pix de homologação — Asaas Sandbox. Não envie dinheiro real.</p>
+                  {order.payment?.pix_copy_paste ? (
+                    <div className="space-y-3">
+                      {order.payment.pix_qr_code && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={"data:image/png;base64," + order.payment.pix_qr_code}
+                          alt="QR Code Pix de teste"
+                          className="h-48 w-48 bg-white p-2"
+                        />
+                      )}
+                      <label htmlFor="pix-code" className="block text-sm">Pix copia e cola (Sandbox)</label>
+                      <textarea
+                        id="pix-code" readOnly value={order.payment.pix_copy_paste}
+                        className="w-full rounded border border-line bg-white p-3 text-xs text-ink"
+                        rows={4}
+                        onFocus={(event) => event.target.select()}
+                      />
+                      <Button variant="outline-dark" className="w-full" disabled={busy} onClick={copyPix}>
+                        Copiar código Pix
+                      </Button>
+                      <p className="text-xs text-mist">Aguardando confirmação pelo webhook do Asaas. Esta página atualiza o status automaticamente.</p>
+                    </div>
+                  ) : (
+                    <Button variant="outline-dark" className="w-full" disabled={busy} onClick={generatePix}>
+                      {busy ? "Consultando…" : order.payment ? "Consultar QR Code" : "Gerar Pix Sandbox"}
+                    </Button>
+                  )}
+                  <p className="text-xs text-mist">Os pontos são debitados somente após a confirmação do pagamento.</p>
+                </div>
                 <Button variant="outline-dark" className="mt-4 w-full" disabled={busy} onClick={cancel}>Cancelar pedido</Button>
               </>
             )}

@@ -24,14 +24,27 @@ class CheckoutItemSerializer(serializers.ModelSerializer):
         return item.status == "LISTED"
 
 
+class PaymentPublicSerializer(serializers.Serializer):
+    status = serializers.CharField(read_only=True)
+    pix_copy_paste = serializers.CharField(read_only=True)
+    pix_qr_code = serializers.CharField(read_only=True)
+    expires_at = serializers.DateTimeField(read_only=True)
+
+
 class OrderSerializer(serializers.ModelSerializer):
+    payment = serializers.SerializerMethodField()
+
+    def get_payment(self, order):
+        payment = order.payments.order_by("-created_at").first()
+        return PaymentPublicSerializer(payment).data if payment else None
+
     status_label = serializers.CharField(source="get_status_display", read_only=True)
     item = CheckoutItemSerializer(read_only=True)
 
     class Meta:
         model = Order
         fields = (
-            "id", "item", "status", "status_label", "item_price", "points_used",
+            "id", "item", "payment", "status", "status_label", "item_price", "points_used",
             "discount_amount", "total", "expires_at", "paid_at", "created_at",
         )
         read_only_fields = fields
