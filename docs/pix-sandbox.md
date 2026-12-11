@@ -20,3 +20,5 @@ Integração exclusiva para testes. **Não usar para vendas reais.**
 Se a criação remota completar mas a resposta da API se perder antes do ID ser salvo, pode surgir cobrança órfã: reconciliar por referência externa no Asaas antes de retentar em produção. A aplicação não deve ser tratada como financeiramente pronta para produção.
 
 Referências: https://docs.asaas.com/docs/cobrancas-via-pix e https://docs.asaas.com/docs/receba-eventos-do-asaas-no-seu-endpoint-de-webhook .
+
+Na interface de pedidos, um webhook tardio confirmado depois do cancelamento ou expiração mostra um **alerta de conciliação/estorno**, sem afirmar que não ocorreu pagamento. O estado do pedido continua Cancelado/Expirado; a venda não é finalizada automaticamente.
