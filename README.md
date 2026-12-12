@@ -61,6 +61,7 @@ Permissões são validadas no backend. Fotos de doações ficam privadas. Antes 
 ## Homologação e documentação
 
 - [Deploy e segurança operacional](docs/deploy-homologacao.md)
+- [Homologação Railway](docs/deploy-railway.md)
 - [Asaas Sandbox, configuração Pix e conciliação](docs/pix-sandbox.md)
 - [Modelo de dados](docs/modelo-dados.md)
 - [Autenticação](docs/autenticacao.md)
