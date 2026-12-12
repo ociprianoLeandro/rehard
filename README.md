@@ -225,6 +225,7 @@ npm run qa:down
 | Implantação | [Railway](docs/deploy-railway.md) · [Docker de homologação](docs/deploy-homologacao.md) |
 | Testes | [E2E](docs/QA-E2E-REPORT.md) · [Homologação online](docs/QA-RAILWAY-REPORT.md) |
 | Interface | [Revisão UI/UX](docs/UI-UX-IMPROVEMENTS.md) |
+| Entrega | [Checklist de aceite e release](docs/RELEASE-CHECKLIST.md) |
 
 ## Roadmap da entrega
 
