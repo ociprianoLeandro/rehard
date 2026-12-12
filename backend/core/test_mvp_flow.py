@@ -146,6 +146,7 @@ class MVPFlowTests(TestCase):
         with patch.dict(os.environ, SANDBOX_TEST), patch(
             "orders.pix.asaas_api",
             side_effect=[
+                {"object": "list", "hasMore": False, "data": []},  # consulta antes do POST (RH-15)
                 {"id": "pay_integracao_1"},
                 {"payload": "pix-dinamico-sandbox", "encodedImage": "YWJj"},
             ],

@@ -1,5 +1,6 @@
 """Integração de homologação Pix com Asaas; sem suporte a cobranças reais."""
 import json
+import logging
 import os
 import urllib.error
 import urllib.parse
@@ -18,9 +19,126 @@ from .models import OrderStatus, Payment, PaymentStatus
 
 BASE_URL = "https://api-sandbox.asaas.com/v3"
 
+logger = logging.getLogger(__name__)
+
 
 class AsaasUnavailable(Exception):
     pass
+
+
+class PixReconciliationRequired(Exception):
+    """O Asaas tem cobrança(s) para o pedido que não podem ser adotadas com segurança.
+
+    Nenhuma cobrança nova é criada: duplicá-la permitiria dois Pix pagáveis
+    para o mesmo pedido. Exige conferência manual no painel Sandbox.
+    """
+
+
+def external_reference(order):
+    return f"rehard-order-{order.pk}"
+
+
+def find_remote_charge(order, customer):
+    """Procura no Asaas a cobrança deste pedido pela referência externa (RH-15).
+
+    Cobre o POST que criou a cobrança no provedor mas cuja resposta se perdeu
+    (timeout, conexão caída, worker reiniciado). Devolve o identificador de uma
+    única cobrança adotável, ou None se não houver nenhuma. A documentação do
+    Asaas não garante que o filtro `externalReference` seja exato nem diz se
+    cobranças removidas aparecem, por isso as duas coisas são conferidas aqui.
+    Qualquer resultado ambíguo levanta PixReconciliationRequired.
+    """
+    reference = external_reference(order)
+    query = urllib.parse.urlencode({"externalReference": reference, "limit": 100})
+    result = asaas_api("GET", f"/payments?{query}")
+    charges = result.get("data") if isinstance(result, dict) else None
+    if not isinstance(charges, list) or result.get("hasMore") is True:
+        raise PixReconciliationRequired(
+            "A consulta de cobranças no Asaas veio incompleta; confira o pedido manualmente."
+        )
+
+    matches = [
+        charge for charge in charges
+        if isinstance(charge, dict)
+        and charge.get("externalReference") == reference
+        and charge.get("deleted") is not True
+    ]
+    if not matches:
+        return None
+    if len(matches) > 1:
+        logger.warning(
+            "Pedido %s tem %s cobranças Asaas com a mesma referência: %s",
+            order.pk, len(matches), [charge.get("id") for charge in matches],
+        )
+        raise PixReconciliationRequired(
+            "Há mais de uma cobrança Pix para este pedido no Asaas; confira manualmente."
+        )
+
+    charge = matches[0]
+    problems = []
+    if not (isinstance(charge.get("id"), str) and charge["id"].startswith("pay_")):
+        problems.append("identificador")
+    if charge.get("customer") != customer:
+        problems.append("cliente")
+    if charge.get("billingType") != "PIX":
+        problems.append("tipo")
+    try:
+        if Decimal(str(charge.get("value"))) != order.total:
+            problems.append("valor")
+    except (ValueError, ArithmeticError):
+        problems.append("valor")
+    if charge.get("status") != "PENDING":
+        # Já paga, vencida ou estornada: adotar mudaria o estado financeiro
+        # sem o webhook; quem decide é a conciliação.
+        problems.append("status")
+    if problems:
+        logger.warning(
+            "Cobrança Asaas %s do pedido %s não pode ser adotada: %s",
+            charge.get("id"), order.pk, ", ".join(problems),
+        )
+        raise PixReconciliationRequired(
+            "A cobrança Pix encontrada no Asaas não corresponde a este pedido; confira manualmente."
+        )
+    return charge["id"]
+
+
+def create_remote_charge(order, customer):
+    """Cria a cobrança Pix no Asaas, sem nunca duplicar uma já existente.
+
+    1. Antes do POST, procura a cobrança pela referência externa.
+    2. Se o POST falhar (inclusive por timeout depois de o Asaas criar a
+       cobrança), procura de novo e adota a cobrança, se ela apareceu.
+    3. Sem cobrança encontrada, propaga AsaasUnavailable: a próxima tentativa
+       recomeça pelo passo 1, então nunca há um segundo POST às cegas.
+    """
+    remote_id = find_remote_charge(order, customer)
+    if remote_id is not None:
+        logger.info("Cobrança Asaas %s recuperada para o pedido %s.", remote_id, order.pk)
+        return remote_id
+
+    data = {
+        "customer": customer, "billingType": "PIX",
+        "value": float(order.total),
+        "dueDate": timezone.localdate().isoformat(),
+        "description": f"reHard pedido {order.pk} (Sandbox)",
+        "externalReference": external_reference(order),
+    }
+    try:
+        result = asaas_api("POST", "/payments", data=data)
+        remote_id = result.get("id") if isinstance(result, dict) else None
+        if not isinstance(remote_id, str) or not remote_id.startswith("pay_"):
+            raise AsaasUnavailable("Asaas não retornou identificador de cobrança válido.")
+        return remote_id
+    except AsaasUnavailable:
+        # A resposta pode ter se perdido depois de a cobrança ser criada.
+        recovered = find_remote_charge(order, customer)
+        if recovered is None:
+            raise
+        logger.info(
+            "Cobrança Asaas %s recuperada após falha na criação do pedido %s.",
+            recovered, order.pk,
+        )
+        return recovered
 
 
 def configuration():
@@ -59,17 +177,7 @@ def create_pix_for_order(order_id):
 
         payment = order.payments.order_by("-created_at").first()
         if payment is None:
-            data = {
-                "customer": customer, "billingType": "PIX",
-                "value": float(order.total),
-                "dueDate": timezone.localdate().isoformat(),
-                "description": f"reHard pedido {order.pk} (Sandbox)",
-                "externalReference": f"rehard-order-{order.pk}",
-            }
-            result = asaas_api("POST", "/payments", data=data)
-            remote_id = result.get("id")
-            if not isinstance(remote_id, str) or not remote_id.startswith("pay_"):
-                raise AsaasUnavailable("Asaas não retornou identificador de cobrança válido.")
+            remote_id = create_remote_charge(order, customer)
             payment = Payment.objects.create(
                 order=order, provider="asaas", external_id=remote_id,
                 amount=order.total, expires_at=order.expires_at,
@@ -136,7 +244,7 @@ def receive_webhook(event):
                 raise ValidationError("Valor de cobrança divergente.")
         except (ValueError, ArithmeticError) as exc:
             raise ValidationError("Valor de cobrança inválido.") from exc
-        if remote["externalReference"] != f"rehard-order-{order.pk}":
+        if remote["externalReference"] != external_reference(order):
             raise ValidationError("Referência externa incorreta.")
         if payment.amount != order.total:
             raise ValidationError("Valor local da cobrança divergente.")

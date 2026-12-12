@@ -134,6 +134,9 @@ class GeneratePixView(APIView):
             return Response(
                 {"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE
             )
+        except pix.PixReconciliationRequired as exc:
+            # Não é falha temporária: repetir não resolve e criar outra cobrança duplicaria o Pix.
+            return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
         return Response(OrderSerializer(own_orders(request.user).get(pk=pk)).data)
 
 
