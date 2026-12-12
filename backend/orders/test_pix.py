@@ -223,12 +223,13 @@ class AsaasPixTests(TestCase):
 
         url = reverse("orders:pix", args=[self.order.pk])
         with patch("orders.pix.asaas_api", side_effect=[
+            {"object": "list", "hasMore": False, "data": []},
             {"id": "pay_test_123"}, AsaasUnavailable("QR pendente")
         ]) as api:
             response = self.client.post(url)
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.data["payment"]["pix_copy_paste"], "")
-            self.assertEqual(api.call_count, 2)
+            self.assertEqual(api.call_count, 3)
         original = Payment.objects.get()
         with patch("orders.pix.asaas_api", return_value={
             "payload": "pix-copia-cola", "encodedImage": "YWJj"
