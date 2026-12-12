@@ -5,7 +5,27 @@ import subprocess
 import sys
 import time
 
+import psycopg
+
+def wait_for_database():
+    deadline = time.monotonic() + 90
+    while True:
+        try:
+            with psycopg.connect(
+                dbname=os.environ["POSTGRES_DB"], user=os.environ["POSTGRES_USER"],
+                password=os.environ["POSTGRES_PASSWORD"], host=os.environ["POSTGRES_HOST"],
+                port=os.environ["POSTGRES_PORT"], connect_timeout=3,
+            ) as connection:
+                connection.execute("SELECT 1")
+            return
+        except psycopg.OperationalError:
+            if time.monotonic() >= deadline:
+                raise RuntimeError("PostgreSQL indisponível na inicialização.") from None
+            time.sleep(2)
+
+
 def main():
+    wait_for_database()
     for command in ("migrate", "collectstatic"):
         subprocess.run([sys.executable, "manage.py", command, "--noinput"], check=True)
     stopping = False
@@ -41,7 +61,7 @@ def main():
                 expiry_deadline = now + 45
                 next_run = now + 60
             time.sleep(0.5)
-        return server.returncode or 0 if stopping else (server.returncode or 1)
+        return 0 if stopping else (server.returncode or 1)
     finally:
         for child in (expiry, server):
             if child is not None and child.poll() is None:
