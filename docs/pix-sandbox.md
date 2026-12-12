@@ -17,7 +17,22 @@ Integração exclusiva para testes. **Não usar para vendas reais.**
 
 **Limitação crítica:** o vencimento do QR dinâmico no Asaas não coincide necessariamente com a reserva local de 30 minutos. Após expirar a reserva, ainda pode ocorrer Pix pago. A integração registra esse recebimento sem concluir a compra, exigindo estorno/conciliação no Sandbox. Antes de operação real, desenvolver cancelamento de cobrança no provedor e processo de estorno, com monitoramento e controles operacionais.
 
-Se a criação remota completar mas a resposta da API se perder antes do ID ser salvo, pode surgir cobrança órfã: reconciliar por referência externa no Asaas antes de retentar em produção. A aplicação não deve ser tratada como financeiramente pronta para produção.
+### Recuperação de cobrança após resposta perdida (RH-15)
+
+O `POST /v3/payments` do Asaas não oferece chave de idempotência. Se a cobrança for criada mas a resposta se perder (timeout, conexão caída, worker reiniciado), a aplicação não sabe o ID e uma nova tentativa duplicaria o Pix. Por isso, antes de criar uma cobrança, `orders/pix.py` consulta `GET /v3/payments?externalReference=rehard-order-<id>`:
+
+| Resultado da consulta | Comportamento |
+| --- | --- |
+| Nenhuma cobrança | Cria com `POST /v3/payments` |
+| Uma cobrança com referência **exata**, cliente Sandbox configurado, `billingType=PIX`, valor igual ao total do pedido, `status=PENDING` e não removida | Adota a cobrança existente, sem novo POST |
+| Mais de uma correspondência, listagem paginada (`hasMore`) ou cobrança divergente (valor, cliente, tipo ou status diferente de `PENDING`) | Recusa com **409** e registra aviso no log; nada é criado. Exige conferência manual no painel Sandbox |
+| Falha ao consultar | Responde 503 sem criar nada |
+
+Se o próprio POST falhar, a consulta é repetida na hora: se a cobrança apareceu, é adotada; se não, a resposta é 503 e a próxima tentativa recomeça consultando, nunca com um POST às cegas. A documentação do Asaas não garante que o filtro `externalReference` seja exato nem informa se cobranças removidas são listadas, por isso a referência é comparada por igualdade e cobranças com `deleted=true` são ignoradas.
+
+A consulta, o POST e a gravação do `Payment` acontecem com item e pedido bloqueados (mesma ordem de locks do checkout), então duas tentativas simultâneas do mesmo pedido não criam duas cobranças. Testes em `backend/orders/test_pix_recovery.py`.
+
+A aplicação continua sem estorno ou cancelamento automático no provedor e não deve ser tratada como financeiramente pronta para produção.
 
 Referências: https://docs.asaas.com/docs/cobrancas-via-pix e https://docs.asaas.com/docs/receba-eventos-do-asaas-no-seu-endpoint-de-webhook .
 
