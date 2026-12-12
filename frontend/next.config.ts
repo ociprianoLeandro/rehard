@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
         source: "/api/:path*/",
         destination: `${apiUrl.replace(/\/$/, "")}/api/:path*/`,
       },
+      {
+        source: "/admin/:path*/",
+        destination: `${apiUrl.replace(/\/$/, "")}/admin/:path*/`,
+      },
+      {
+        source: "/static/:path*",
+        destination: `${apiUrl.replace(/\/$/, "")}/static/:path*`,
+      },
     ];
   },
 };
