@@ -16,7 +16,7 @@ Plataforma de economia circular para doação, triagem técnica, reaproveitament
 
 </div>
 
-> **Ambiente de homologação acadêmica.** A aplicação está implantada via HTTPS, com PostgreSQL persistente, armazenamento privado de imagens e integração Pix Asaas Sandbox. O fluxo financeiro foi validado no Sandbox antes da migração para o domínio atual; uma nova entrega do webhook nesse domínio ainda precisa ser confirmada. Utilize dados fictícios. Não envie dinheiro real nem doe equipamentos reais pelo ambiente de demonstração.
+> **Ambiente de homologação acadêmica.** A aplicação está implantada via HTTPS, com PostgreSQL persistente, armazenamento privado de imagens e integração Pix Asaas Sandbox. O fluxo financeiro foi validado no Sandbox antes da migração para o domínio atual; o webhook foi atualizado no painel pelo responsável, e uma nova entrega do provedor nesse domínio ainda precisa ser comprovada. Utilize dados fictícios. Não envie dinheiro real nem doe equipamentos reais pelo ambiente de demonstração.
 
 ## Visão do produto
 
@@ -225,6 +225,17 @@ npm run qa:down
 | Implantação | [Railway](docs/deploy-railway.md) · [Docker de homologação](docs/deploy-homologacao.md) |
 | Testes | [E2E](docs/QA-E2E-REPORT.md) · [Homologação online](docs/QA-RAILWAY-REPORT.md) |
 | Interface | [Revisão UI/UX](docs/UI-UX-IMPROVEMENTS.md) |
+
+## Roadmap da entrega
+
+| Frente | Status |
+| --- | --- |
+| MVP e deploy HTTPS | Implementado; evidências disponíveis |
+| Pix Sandbox | Homologado antes da migração; [revalidação e recuperação de cobrança](https://github.com/ociprianoLeandro/rehard/issues/62) |
+| Recuperação de dados | [Backup e restauração isolada](https://github.com/ociprianoLeandro/rehard/issues/63) |
+| Experiência de demonstração | [Catálogo fictício e aceite com usuários](https://github.com/ociprianoLeandro/rehard/issues/64) |
+| Acabamento | [PR de melhorias e regressões](https://github.com/ociprianoLeandro/rehard/pull/65) |
+| Release | v1.0.0 após os critérios de aceite e revisão |
 
 ## Desenvolvimento colaborativo
 
