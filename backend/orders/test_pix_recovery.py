@@ -17,7 +17,7 @@ from laboratory.models import ItemStatus
 from wallet.models import PointTransaction, Wallet
 
 from . import services
-from .models import OrderStatus, Payment
+from .models import Order, OrderStatus, Payment
 from .pix import AsaasUnavailable
 from .test_pix import SANDBOX
 
@@ -222,7 +222,7 @@ class PixRecoveryTests(TestCase):
         self.assertFalse(Payment.objects.exists())
         self.assert_reservation_untouched()
 
-    def test_falha_na_criacao_sem_cobranca_permite_nova_tentativa(self):
+    def test_falha_ambigua_sem_cobranca_visivel_bloqueia_novo_post(self):
         self.asaas.post_mode = "fail"
 
         failed = self.generate()
@@ -230,10 +230,45 @@ class PixRecoveryTests(TestCase):
         retried = self.generate()
 
         self.assertEqual(failed.status_code, 503)
-        self.assertEqual(retried.status_code, 200, retried.data)
-        self.assertEqual(self.asaas.posts, 2)
-        self.assertEqual(len(self.asaas.charges), 1)
+        self.assertEqual(retried.status_code, 409, retried.data)
+        self.assertEqual(self.asaas.posts, 1)
+        self.assertEqual(len(self.asaas.charges), 0)
+        self.assertFalse(Payment.objects.exists())
+        self.assertIsNotNone(Order.objects.get(pk=self.order.pk).pix_creation_started_at)
+        self.assert_reservation_untouched()
+
+    def test_visibilidade_prolongada_nao_permite_segundo_post(self):
+        self.asaas.post_mode = "lost_response"
+        self.asaas.hide_after_create = 4
+        self.assertEqual(self.generate().status_code, 503)
+        self.assertIsNotNone(Order.objects.get(pk=self.order.pk).pix_creation_started_at)
+        self.assertEqual(self.generate().status_code, 409)
+        self.assertEqual(self.generate().status_code, 409)
+        self.assertEqual(self.asaas.posts, 1)
+        self.assertEqual(self.generate().status_code, 200)
+        self.assertEqual(self.asaas.posts, 1)
         self.assertEqual(Payment.objects.count(), 1)
+
+    def test_intencao_persistida_antes_do_post_sobrevive_reinicio(self):
+        from django.utils import timezone
+
+        Order.objects.filter(pk=self.order.pk).update(pix_creation_started_at=timezone.now())
+        self.assertEqual(self.generate().status_code, 409)
+        self.assertEqual(self.asaas.posts, 0)
+        existing = self.asaas.charge(self.reference, value=self.order.total)
+        self.assertEqual(self.generate().status_code, 200)
+        self.assertEqual(Payment.objects.get().external_id, existing["id"])
+        self.assertEqual(self.asaas.posts, 0)
+
+    def test_listagem_malformada_nao_autoriza_post(self):
+        for result in ({"data": []}, {"hasMore": False, "data": [None]},
+                       {"hasMore": False, "data": [{}]}):
+            with self.subTest(result=result), patch("orders.pix.asaas_api", return_value=result) as api:
+                response = self.client.post(reverse("orders:pix", args=[self.order.pk]))
+                self.assertEqual(response.status_code, 409)
+                self.assertEqual(api.call_count, 1)
+        self.assertFalse(Payment.objects.exists())
+        self.assertIsNone(Order.objects.get(pk=self.order.pk).pix_creation_started_at)
 
     def test_timeout_e_falha_na_consulta_seguinte_nao_duplicam_na_retentativa(self):
         # O POST criou a cobrança, a resposta se perdeu e a consulta de
