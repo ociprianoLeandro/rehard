@@ -51,6 +51,9 @@ class Order(TimeStampedModel):
     total = models.DecimalField("total a pagar (R$)", max_digits=10, decimal_places=2)
     expires_at = models.DateTimeField("reserva expira em")
     paid_at = models.DateTimeField("pago em", null=True, blank=True)
+    pix_creation_started_at = models.DateTimeField(
+        "tentativa de criação Pix iniciada em", null=True, blank=True, editable=False
+    )
 
     class Meta:
         verbose_name = "pedido"
