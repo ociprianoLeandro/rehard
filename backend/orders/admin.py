@@ -15,7 +15,8 @@ class PaymentInline(ReadOnlyInline):
 class OrderAdmin(ReadOnlyAdmin):
     """Pedidos são criados e atualizados pelo fluxo de compra, não pelo painel."""
 
-    list_display = ("id", "buyer", "item", "status", "total", "points_used", "created_at")
+    list_display = ("id", "buyer", "item", "status", "total", "points_used", "pix_creation_started_at", "created_at")
+    readonly_fields = ("pix_creation_started_at",)
     list_filter = ("status",)
     search_fields = ("id", "buyer__email")
     inlines = [PaymentInline]
