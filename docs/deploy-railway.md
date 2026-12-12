@@ -46,7 +46,7 @@ O armazenamento local permanece padrão para desenvolvimento. Em um ambiente S3 
 5. Criar contas fictícias com senhas próprias; nunca rodar seed_dev no ambiente público.
 6. Testar upload de fotos, acesso autorizado, rejeição de acesso direto, reinício e persistência.
 7. Configurar webhook Asaas em https://DOMINIO/api/orders/webhooks/asaas/ para PAYMENT_RECEIVED; confirmar cobrança no Sandbox e repetir os cenários de expiração e duplicidade.
-8. Medir latência com scripts/check_catalog_p95.py, testar usabilidade, backups e restauração isolada. Para o bucket, exportar cópia protegida dos objetos; o backup do Compose local não copia objetos S3.
+8. Medir latência com scripts/check_catalog_p95.py, testar usabilidade, backups e restauração isolada. Para o bucket, exportar cópia protegida dos objetos; o backup do Compose local não copia objetos S3. Usar [scripts/backup_railway.py](backup-railway.md).
 9. Registrar evidências nas issues #15, #16 e #17. Só fechar e liberar main após homologação.
 
 ## Limitações
