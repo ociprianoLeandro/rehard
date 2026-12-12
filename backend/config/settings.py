@@ -173,6 +173,28 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DONATION_PHOTO_ROOT = Path(
     os.getenv("DONATION_PHOTO_ROOT") or BASE_DIR / "private_media"
 )
+# O armazenamento local segue como padrão; a homologação pode usar bucket privado.
+PRIVATE_PHOTO_STORAGE = os.getenv("PRIVATE_PHOTO_STORAGE", "filesystem")
+PRIVATE_PHOTO_S3_OPTIONS = {}
+if PRIVATE_PHOTO_STORAGE == "s3":
+    from django.core.exceptions import ImproperlyConfigured
+
+    PRIVATE_PHOTO_S3_OPTIONS = {
+        "bucket_name": os.getenv("PRIVATE_PHOTO_S3_BUCKET"),
+        "endpoint_url": os.getenv("PRIVATE_PHOTO_S3_ENDPOINT"),
+        "access_key": os.getenv("PRIVATE_PHOTO_S3_ACCESS_KEY"),
+        "secret_key": os.getenv("PRIVATE_PHOTO_S3_SECRET_KEY"),
+        "region_name": os.getenv("PRIVATE_PHOTO_S3_REGION", "auto"),
+        "addressing_style": os.getenv("PRIVATE_PHOTO_S3_ADDRESSING_STYLE", "virtual"),
+    }
+    if (not all(PRIVATE_PHOTO_S3_OPTIONS.values())
+            or not PRIVATE_PHOTO_S3_OPTIONS["endpoint_url"].startswith("https://")
+            or PRIVATE_PHOTO_S3_OPTIONS["addressing_style"] not in ("path", "virtual")):
+        raise ImproperlyConfigured("Configure o bucket privado S3 com endpoint HTTPS e credenciais.")
+elif PRIVATE_PHOTO_STORAGE != "filesystem":
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured("PRIVATE_PHOTO_STORAGE deve ser filesystem ou s3.")
+
 DONATION_DELIVERY_INSTRUCTIONS = os.getenv("DONATION_DELIVERY_INSTRUCTIONS") or (
     "Entregue o equipamento presencialmente em João Pessoa (PB). "
     "Combine com a equipe do reHard o ponto de entrega e o horário antes de se deslocar."
