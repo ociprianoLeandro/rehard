@@ -1,6 +1,6 @@
 # Homologação no Railway (RH-14)
 
-Proposta para o MVP acadêmico, exclusivamente com dados fictícios e Pix Asaas Sandbox. Não é evidência de um deploy concluído.
+Ambiente para o MVP acadêmico, exclusivamente com dados fictícios e Pix Asaas Sandbox. Acesse https://frontend-homologacao-23749a91.up.railway.app/ e confira o [relatório de homologação e pendências](QA-RAILWAY-REPORT.md).
 
 ## Arquitetura e configuração
 
