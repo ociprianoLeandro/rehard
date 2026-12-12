@@ -52,7 +52,11 @@ class DemoCatalogTests(TestCase):
             response = self.client.get(reverse("public_catalog:item-photo", args=[item.pk, photo.pk]))
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response["Content-Type"], "image/jpeg")
-            response.close()
+            # Consome a resposta pelo iterador do test client, que encerra o
+            # streaming sem fechar a conexão PostgreSQL da transação do TestCase.
+            image_bytes = b"".join(response.streaming_content)
+            self.assertTrue(image_bytes.startswith(b"\xff\xd8"))
+            self.assertTrue(image_bytes.endswith(b"\xff\xd9"))
         first_ids = list(Donation.objects.order_by("pk").values_list("pk", flat=True))
         call_command("seed_demo_catalog", apply=True, stdout=self.out)
         self.assertEqual(list(Donation.objects.order_by("pk").values_list("pk", flat=True)), first_ids)
