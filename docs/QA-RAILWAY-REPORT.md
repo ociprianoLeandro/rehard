@@ -77,4 +77,4 @@ A expiração foi acelerada somente no pedido de teste alterando seu prazo e exe
 
 ## Migração de domínio — 12/12/2026
 
-O Railway confirmou a renomeação para https://rehard-lab.up.railway.app/. O backend aceita a nova origem e a rota pública de webhook rejeitou chamada sem token com HTTP 403. A atualização do endereço no painel Asaas Sandbox e a nova confirmação autenticada ainda estão pendentes. A homologação Pix anterior ocorreu no endereço antigo.
+O Railway confirmou a renomeação para https://rehard-lab.up.railway.app/. O backend aceita a nova origem e a rota pública de webhook rejeitou chamada sem token com HTTP 403. O responsável informou ter atualizado o endereço no painel Asaas Sandbox. A entrega autenticada de um novo evento real no domínio atual ainda precisa ser comprovada (#62). A homologação Pix anterior ocorreu no endereço antigo.
