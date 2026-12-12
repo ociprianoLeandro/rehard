@@ -39,6 +39,7 @@ class AsaasPixTests(TestCase):
 
     def generate(self):
         with patch("orders.pix.asaas_api", side_effect=[
+            {"object": "list", "hasMore": False, "data": []},  # nenhuma cobrança anterior (RH-15)
             {"id": "pay_test_123"},
             {"payload": "pix-copia-cola", "encodedImage": "YWJj"},
         ]):

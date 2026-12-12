@@ -22,6 +22,12 @@ MOCK_QR_PNG = (
 
 
 def mock_asaas_api(method, endpoint, *, data=None):
+    # RH-15: antes de criar, a aplicação procura cobrança anterior pela referência.
+    # Neste simulador nenhuma resposta se perde, então a busca nunca encontra nada.
+    if method == "GET" and re.fullmatch(
+        r"/payments\?externalReference=rehard-order-\d+&limit=100", endpoint
+    ):
+        return {"object": "list", "hasMore": False, "totalCount": 0, "data": []}
     if method == "POST" and endpoint == "/payments" and data:
         reference = re.fullmatch(r"rehard-order-(\d+)", data.get("externalReference", ""))
         if reference and data.get("customer") == MOCK_CUSTOMER and data.get("billingType") == "PIX":
