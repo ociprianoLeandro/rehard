@@ -23,14 +23,15 @@ O `POST /v3/payments` do Asaas não oferece chave de idempotência. Se a cobran�
 
 | Resultado da consulta | Comportamento |
 | --- | --- |
-| Nenhuma cobrança | Cria com `POST /v3/payments` |
+| Nenhuma cobrança, sem tentativa anterior | Persiste intenção e cria com `POST /v3/payments` uma única vez |
+| Nenhuma cobrança, com tentativa anterior persistida | Recusa com 409; exige conciliação até localizar a cobrança |
 | Uma cobrança com referência **exata**, cliente Sandbox configurado, `billingType=PIX`, valor igual ao total do pedido, `status=PENDING` e não removida | Adota a cobrança existente, sem novo POST |
 | Mais de uma correspondência, listagem paginada (`hasMore`) ou cobrança divergente (valor, cliente, tipo ou status diferente de `PENDING`) | Recusa com **409** e registra aviso no log; nada é criado. Exige conferência manual no painel Sandbox |
 | Falha ao consultar | Responde 503 sem criar nada |
 
-Se o próprio POST falhar, a consulta é repetida na hora: se a cobrança apareceu, é adotada; se não, a resposta é 503 e a próxima tentativa recomeça consultando, nunca com um POST às cegas. A documentação do Asaas não garante que o filtro `externalReference` seja exato nem informa se cobranças removidas são listadas, por isso a referência é comparada por igualdade e cobranças com `deleted=true` são ignoradas.
+Se o próprio POST falhar, a consulta é repetida na hora: se a cobrança apareceu, é adotada; se não, a resposta é 503. A intenção fica persistida antes do POST, inclusive após reinício ou rollback. A próxima tentativa apenas consulta e, se a cobrança não estiver visível, responde 409, sem novo POST. Uma recusa de criação não comprovada é tratada conservadoramente como ambígua. A equipe deve conferir o pedido no Sandbox; não limpar a intenção ou criar nova cobrança sem conciliação conclusiva. A documentação do Asaas não garante que o filtro `externalReference` seja exato nem informa se cobranças removidas são listadas, por isso a referência é comparada por igualdade e cobranças com `deleted=true` são ignoradas.
 
-A consulta, o POST e a gravação do `Payment` acontecem com item e pedido bloqueados (mesma ordem de locks do checkout), então duas tentativas simultâneas do mesmo pedido não criam duas cobranças. Testes em `backend/orders/test_pix_recovery.py`.
+A consulta e a intenção ocorrem sob locks item → pedido em transação independente; apenas a requisição que gravou a intenção pode enviar POST. O POST e a gravação do `Payment` também usam os mesmos locks. Se o processo encerrar antes do POST, o pedido exige conciliação manual: prefere-se indisponibilidade a duplicidade. Cobranças ambíguas anteriores à migration exigem conferência manual. Testes em `backend/orders/test_pix_recovery.py`.
 
 A aplicação continua sem estorno ou cancelamento automático no provedor e não deve ser tratada como financeiramente pronta para produção.
 
