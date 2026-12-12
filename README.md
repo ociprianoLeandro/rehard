@@ -2,7 +2,7 @@
 
 Sistema web para registrar doações de equipamentos, triagem técnica, reparos, carteira de pontos, catálogo de itens recondicionados, pedidos e pagamento **Pix Asaas Sandbox**.
 
-> O MVP pode ser executado localmente. Integração com uma conta real do Asaas Sandbox, URL pública, testes de usabilidade/desempenho e implantação operacional requerem homologação externa. **Não utilizar para vendas reais.**
+> [Ambiente acadêmico de homologação no Railway](https://frontend-homologacao-23749a91.up.railway.app/). O fluxo até a reserva foi validado; Pix Asaas Sandbox, usabilidade e restauração de backup ainda requerem validação. **Use dados fictícios; não utilize para vendas ou doações reais.**
 
 ## Arquitetura
 
@@ -62,6 +62,7 @@ Permissões são validadas no backend. Fotos de doações ficam privadas. Antes 
 
 - [Deploy e segurança operacional](docs/deploy-homologacao.md)
 - [Homologação Railway](docs/deploy-railway.md)
+- [Relatório de testes no Railway](docs/QA-RAILWAY-REPORT.md)
 - [Asaas Sandbox, configuração Pix e conciliação](docs/pix-sandbox.md)
 - [Modelo de dados](docs/modelo-dados.md)
 - [Autenticação](docs/autenticacao.md)
