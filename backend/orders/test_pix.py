@@ -242,7 +242,11 @@ class AsaasPixTests(TestCase):
 
     def test_admin_filtro_conciliacao_somente_leitura(self):
         self.generate()
-        admin_user = make_admin("admin-conciliacao@example.com")
+        from accounts.models import User
+
+        admin_user = User.objects.create_superuser(
+            "admin-conciliacao@example.com", "senha-forte-de-teste-123!", name="Admin de teste"
+        )
         admin_client = APIClient()
         admin_client.force_login(admin_user)
         url = reverse("admin:orders_payment_changelist")
