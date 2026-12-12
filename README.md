@@ -2,7 +2,7 @@
 
 Sistema web para registrar doações de equipamentos, triagem técnica, reparos, carteira de pontos, catálogo de itens recondicionados, pedidos e pagamento **Pix Asaas Sandbox**.
 
-> [Ambiente acadêmico de homologação no Railway](https://frontend-homologacao-23749a91.up.railway.app/). O fluxo completo, incluindo confirmação Pix Asaas Sandbox e tratamento de evento tardio, foi validado. Usabilidade com usuários externos e restauração de backup ainda requerem validação. **Use dados fictícios; não utilize para vendas ou doações reais.**
+> [Ambiente acadêmico de homologação no Railway](https://rehard-lab.up.railway.app/). O fluxo completo, incluindo confirmação Pix Asaas Sandbox e tratamento de evento tardio, foi validado. Usabilidade com usuários externos e restauração de backup ainda requerem validação. **Use dados fictícios; não utilize para vendas ou doações reais.**
 
 ## Arquitetura
 
