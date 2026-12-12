@@ -12,6 +12,7 @@
 - Testes Django e Playwright, QA isolado, revisão visual responsiva e correções de regressão.
 - Ambiente Railway HTTPS com PostgreSQL persistente e bucket privado.
 - Evidências de homologação Sandbox no domínio anterior; revalidação no domínio atual pendente.
+- Auditoria Python revelou 42 apontamentos no Pillow 12.3.0; faixa atualizada para 13.x e nova auditoria aprovada. Os testes de regressão da versão final ainda devem passar.
 - Melhorias propostas neste PR: retentativas limitadas de QR, feedback de cópia, filtro administrativo de conciliação, metadados e páginas de erro.
 
 ### Antes da versão final
