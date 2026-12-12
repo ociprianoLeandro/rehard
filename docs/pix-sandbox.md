@@ -47,4 +47,4 @@ Logs de Railway: `0cfc8161-b4d1-4633-b8e6-1c4118b20287` (pagamento e duplicidade
 
 A expiração foi acelerada somente no pedido de teste alterando seu prazo e executando o serviço de expiração. A conciliação de recebimento tardio continua manual; não foi realizado estorno nem simulado dinheiro em produção. O teste não certifica a operação comercial.
 
-**Endereço atual do receptor:** `https://rehard-lab.up.railway.app/api/orders/webhooks/asaas/`. Atualizar o webhook existente no painel Sandbox, preservando token e evento PAYMENT_RECEIVED, e verificar a entrega antes de novas compras de demonstração.
+**Endereço atual do receptor:** `https://rehard-lab.up.railway.app/api/orders/webhooks/asaas/`. O responsável informou ter atualizado o webhook existente no painel Sandbox. Validar uma cobrança fictícia controlada e a entrega do evento PAYMENT_RECEIVED no novo domínio (#62) antes de liberar novas compras de demonstração.
