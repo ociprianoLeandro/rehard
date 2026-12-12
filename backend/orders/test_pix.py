@@ -217,3 +217,52 @@ class AsaasPixTests(TestCase):
         client = APIClient(enforce_csrf_checks=True)
         client.force_login(self.buyer)
         self.assertEqual(client.post(url).status_code, 403)
+
+
+    def test_qr_indisponivel_preserva_cobranca_e_reutiliza(self):
+        from .pix import AsaasUnavailable
+
+        url = reverse("orders:pix", args=[self.order.pk])
+        with patch("orders.pix.asaas_api", side_effect=[
+            {"object": "list", "hasMore": False, "data": []},
+            {"id": "pay_test_123"}, AsaasUnavailable("QR pendente")
+        ]) as api:
+            response = self.client.post(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.data["payment"]["pix_copy_paste"], "")
+            self.assertEqual(api.call_count, 3)
+        original = Payment.objects.get()
+        with patch("orders.pix.asaas_api", return_value={
+            "payload": "pix-copia-cola", "encodedImage": "YWJj"
+        }) as api:
+            response = self.client.post(url)
+            self.assertEqual(response.status_code, 200)
+            api.assert_called_once_with("GET", "/payments/pay_test_123/pixQrCode")
+        self.assertEqual(Payment.objects.count(), 1)
+        original.refresh_from_db()
+        self.assertEqual(original.pix_copy_paste, "pix-copia-cola")
+
+    def test_admin_filtro_conciliacao_somente_leitura(self):
+        self.generate()
+        from accounts.models import User
+
+        admin_user = User.objects.create_superuser(
+            "admin-conciliacao@example.com", "senha-forte-de-teste-123!", name="Admin de teste"
+        )
+        admin_client = APIClient()
+        admin_client.force_login(admin_user)
+        url = reverse("admin:orders_payment_changelist")
+        response = admin_client.get(url, {"reconciliation": "required"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["cl"].result_count, 0)
+
+        self.client.post(reverse("orders:cancel", args=[self.order.pk]))
+        self.assertEqual(self.send().data["result"], "manual_review")
+        response = admin_client.get(url, {"reconciliation": "required"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["cl"].result_count, 1)
+        self.assertContains(response, "Requer conciliação")
+        self.assertContains(response, "pay_test_123")
+        self.assertEqual(Payment.objects.get().status, PaymentStatus.CONFIRMED)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, OrderStatus.CANCELLED)

@@ -22,6 +22,11 @@ def readiness_check(request):
     return JsonResponse({"status": "ok", "service": "rehard-api"})
 
 
+admin.site.site_header = "reHard · Administração"
+admin.site.site_title = "reHard Lab"
+admin.site.index_title = "Gestão de equipamentos e operações"
+admin.site.site_url = "/"
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health_check),

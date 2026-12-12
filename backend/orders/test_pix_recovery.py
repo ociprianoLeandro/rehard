@@ -5,10 +5,13 @@ o caso real: o POST cria a cobrança, mas a resposta não chega à aplicação.
 """
 
 import os
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
-from django.test import TestCase
+from django.db import connection
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -16,7 +19,7 @@ from core.factories import make_admin, make_donation, make_listed_item, make_tec
 from laboratory.models import ItemStatus
 from wallet.models import PointTransaction, Wallet
 
-from . import services
+from . import pix, services
 from .models import Order, OrderStatus, Payment
 from .pix import AsaasUnavailable
 from .test_pix import SANDBOX
@@ -328,3 +331,51 @@ class PixRecoveryTests(TestCase):
         self.assertEqual(self.order.status, OrderStatus.PAID)
         self.assertEqual(self.item.status, ItemStatus.SOLD)
         self.assertEqual(PointTransaction.objects.filter(order=self.order).count(), 1)
+
+
+class PixDurabilityTests(TransactionTestCase):
+    """Conexões PostgreSQL reais; o estado incerto precisa sobreviver ao rollback."""
+    serialized_rollback = True
+
+    def setUp(self):
+        self.buyer = make_user("durability-buyer@example.com")
+        self.item = make_listed_item(make_user("durability-donor@example.com"),
+                                     make_technician(), make_admin())
+        self.order, _ = services.create_order(self.buyer, self.item.pk)
+        self.asaas = FakeAsaas(SANDBOX["ASAAS_SANDBOX_CUSTOMER_ID"])
+
+    def test_intencao_sobrevive_falha_e_nova_conexao(self):
+        self.asaas.post_mode = "lost_response"
+        self.asaas.hide_after_create = 4
+        with patch.dict(os.environ, SANDBOX), patch("orders.pix.asaas_api", side_effect=self.asaas):
+            with self.assertRaises(AsaasUnavailable):
+                pix.create_pix_for_order(self.order.pk)
+            connection.close()
+            self.assertIsNotNone(Order.objects.get(pk=self.order.pk).pix_creation_started_at)
+            self.assertFalse(Payment.objects.exists())
+            for _ in range(2):
+                with self.assertRaises(pix.PixReconciliationRequired):
+                    pix.create_pix_for_order(self.order.pk)
+            pix.create_pix_for_order(self.order.pk)
+        self.assertEqual(self.asaas.posts, 1)
+        self.assertEqual(Payment.objects.filter(order=self.order).count(), 1)
+
+    def test_duas_conexoes_nao_criam_duas_cobrancas(self):
+        barrier = threading.Barrier(2)
+
+        def attempt():
+            try:
+                barrier.wait(timeout=10)
+                return pix.create_pix_for_order(self.order.pk).pk
+            except pix.PixReconciliationRequired:
+                return None
+            finally:
+                connection.close()
+
+        with patch.dict(os.environ, SANDBOX), patch("orders.pix.asaas_api", side_effect=self.asaas):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [pool.submit(attempt) for _ in range(2)]
+                results = [future.result(timeout=30) for future in futures]
+        self.assertTrue(any(result is not None for result in results))
+        self.assertEqual(self.asaas.posts, 1)
+        self.assertEqual(Payment.objects.filter(order=self.order).count(), 1)

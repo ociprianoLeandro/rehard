@@ -411,3 +411,33 @@ for (const scenario of [
     await expect(page.getByText(/1\.500 disponíveis para compras/)).toBeVisible();
   });
 }
+
+
+test("QR pendente é consultado novamente sem duplicar a cobrança", async ({ page }) => {
+  const data = fixture();
+  await login(page, data.buyer);
+  await startCheckout(page, data);
+  await reserve(page, 100);
+  let requests = 0;
+  await page.route((url) => /\/api\/orders\/\d+\/pix\/$/.test(url.pathname), async (route) => {
+    if (route.request().method() !== "POST") {
+      await route.continue();
+      return;
+    }
+    requests++;
+    const response = await route.fetch();
+    if (requests === 1) {
+      const order = await response.json();
+      await route.fulfill({ response, json: { ...order, payment: {
+        ...order.payment, pix_copy_paste: "", pix_qr_code: "",
+      } } });
+    } else {
+      await route.fulfill({ response });
+    }
+  });
+  await page.getByRole("button", { name: "Gerar Pix Sandbox" }).click();
+  await expect(page.getByText("Preparando QR Code.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: copyCodeLabel })).toHaveValue("REHARD QA ONLY", { timeout: 15000 });
+  expect(requests).toBe(2);
+  expect(state(data).orders[0].paymentCount).toBe(1);
+});
