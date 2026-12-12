@@ -2,7 +2,7 @@
 
 O script `scripts/backup_railway.py` gera uma cópia criptografada do PostgreSQL e das fotos da homologação e testa a restauração em um ambiente descartável. Ele só lê a homologação: não cria proxy público do banco, não usa serviço pago e nunca restaura sobre o ambiente publicado.
 
-> **Situação em 12/12/2026:** ferramenta testada em ensaio local com dados fictícios. A exportação real do Railway **ainda não foi executada**. Veja [Pendência](#pendência).
+> **Situação em 12/12/2026:** backup da homologação exportado e restaurado com sucesso em ambiente isolado. Veja [Evidência](#evidência).
 
 ## Pré-requisitos
 
@@ -14,8 +14,11 @@ O script `scripts/backup_railway.py` gera uma cópia criptografada do PostgreSQL
 npm i -g @railway/cli
 railway login
 railway link          # escolher o projeto e o ambiente de homologação
-railway ssh keys add  # registrar a chave SSH, se ainda não houver uma
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_railway   # se ainda não houver chave
+railway ssh keys add  # registrar a chave pública na conta
 ```
+
+Na primeira vez, abra uma conexão com `railway ssh --service Postgres` para aceitar o servidor `ssh.railway.com` e depois saia com `exit`. Sem isso, o script para com `Host key verification failed`. A impressão digital vista em 12/12/2026 foi `SHA256:+S1xg92FrnHz6pY3bpkmh1OGtWQGNANXilPzlxA7B1g`. A Railway não a publica na página do comando; ela foi comparada com a chave fixada em projetos públicos independentes.
 
 ## Exportar
 
@@ -65,13 +68,29 @@ Qualquer diferença aparece como `FALHA` e o comando termina com código 1. A sa
 - A cópia é manual. Não há agendamento nem retenção automática.
 - O comando `restaurar` só testa a cópia. Recuperar a homologação de verdade exige decisão da equipe e um banco novo, nunca o atual.
 
-## Evidência do ensaio local
+## Evidência
 
-Em 12/12/2026, com dados fictícios, PostgreSQL 17, um emulador de S3 e o Railway CLI simulado:
+### Homologação real
+
+Executado em 12/12/2026, às 20:36 UTC, no ambiente `homologacao`, com PostgreSQL 18. A cópia tem 81 KB e está guardada fora do Railway, com a senha em arquivo separado.
+
+```
+[OK] 25 tabelas e 222 linhas com conteúdo igual ao da origem
+[OK] 38 chaves estrangeiras validadas
+[OK] 1 gatilho(s) do banco preservado(s)
+[OK] 2 carteiras conferidas com 3 movimentações e 6 fotos lidas com o mesmo nome e hash
+Objetos no bucket: 6, sem registro no banco: 0
+Restauração aprovada. O ambiente descartável foi removido.
+```
+
+A restauração do banco levou 0,6 s. Depois do teste, a página inicial e `/api/ready/` da homologação responderam HTTP 200. O plano atual permite `railway ssh` no serviço Postgres.
+
+### Cenários de falha
+
+Ensaio local em 12/12/2026, com dados fictícios, PostgreSQL 17, um emulador de S3 e o Railway CLI simulado:
 
 | Cenário | Resultado |
 | --- | --- |
-| Exportar e restaurar | 25 tabelas, 204 linhas, 38 chaves estrangeiras, 1 gatilho, 7 movimentações e 7 fotos conferidos |
 | Cópia alterada | Recusada pelo SHA-256; com o hash recalculado, recusada pelo gpg |
 | Senha errada | Recusada |
 | Tabela e foto diferentes da origem | Apontadas como `FALHA` |
@@ -79,16 +98,5 @@ Em 12/12/2026, com dados fictícios, PostgreSQL 17, um emulador de S3 e o Railwa
 | Banco inacessível | Exportação interrompida, sem gerar cópia |
 
 Nenhum contêiner, rede ou arquivo temporário sobrou depois dos testes.
-
-## Pendência
-
-Falta executar `exportar` e `restaurar` com a homologação real. O que impede hoje é o acesso: a exportação precisa de alguém com permissão no projeto do Railway e com o CLI conectado. Também falta confirmar dois pontos que a documentação do Railway não informa: se o plano atual permite `railway ssh` no serviço Postgres e se as variáveis `POSTGRES_*` ficam disponíveis nessa sessão. Se não ficarem, o script para com `unbound variable`, sem gerar cópia.
-
-Alternativas, sem custo e sem expor o banco:
-
-1. Quem administra o projeto executa os dois comandos acima e registra a saída.
-2. Se o `railway ssh` não estiver disponível no plano, registrar aqui a mensagem exata e usar o backup de volume do painel, se o plano oferecer. Esse backup cobre só o banco: as fotos do bucket continuam dependendo da exportação.
-
-Depois da execução real, registrar data, totais e resultado nesta página e na issue, sem anexar a cópia.
 
 Referências: https://docs.railway.com/cli/ssh ; https://docs.railway.com/storage-buckets ; https://docs.railway.com/volumes/backups .
