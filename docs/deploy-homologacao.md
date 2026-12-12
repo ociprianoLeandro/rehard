@@ -58,6 +58,8 @@ O script retorna 0 quando a amostra atende à meta, 1 se o p95 ultrapassar a met
 
 ## Backup de banco e imagens
 
+Para a homologação publicada no Railway, use [backup-railway.md](backup-railway.md). O script desta seção atende só o Compose local.
+
 A persistência dos volumes Docker não equivale a backup. Para uma cópia **pontual** em host Linux com os contêineres de homologação ativos, execute na raiz:
 
 ~~~bash
