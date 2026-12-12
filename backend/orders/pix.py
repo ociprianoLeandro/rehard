@@ -52,7 +52,9 @@ def find_remote_charge(order, customer):
     query = urllib.parse.urlencode({"externalReference": reference, "limit": 100})
     result = asaas_api("GET", f"/payments?{query}")
     charges = result.get("data") if isinstance(result, dict) else None
-    if not isinstance(charges, list) or result.get("hasMore") is True:
+    if (not isinstance(charges, list) or result.get("hasMore") is not False
+            or any(not isinstance(c, dict) or not isinstance(c.get("externalReference"), str)
+                   for c in charges)):
         raise PixReconciliationRequired(
             "A consulta de cobranças no Asaas veio incompleta; confira o pedido manualmente."
         )
@@ -103,19 +105,11 @@ def find_remote_charge(order, customer):
 
 
 def create_remote_charge(order, customer):
-    """Cria a cobrança Pix no Asaas, sem nunca duplicar uma já existente.
+    """Envia o único POST autorizado por uma intenção já persistida.
 
-    1. Antes do POST, procura a cobrança pela referência externa.
-    2. Se o POST falhar (inclusive por timeout depois de o Asaas criar a
-       cobrança), procura de novo e adota a cobrança, se ela apareceu.
-    3. Sem cobrança encontrada, propaga AsaasUnavailable: a próxima tentativa
-       recomeça pelo passo 1, então nunca há um segundo POST às cegas.
+    Se o resultado for ambíguo, tenta recuperar a cobrança. A intenção
+    sobrevive à falha e impede outro POST mesmo se a consulta ainda vier vazia.
     """
-    remote_id = find_remote_charge(order, customer)
-    if remote_id is not None:
-        logger.info("Cobrança Asaas %s recuperada para o pedido %s.", remote_id, order.pk)
-        return remote_id
-
     data = {
         "customer": customer, "billingType": "PIX",
         "value": float(order.total),
@@ -165,18 +159,47 @@ def asaas_api(method, endpoint, *, data=None):
         raise AsaasUnavailable("Não foi possível comunicar com o Asaas Sandbox.") from exc
 
 
+def _validate_reservation(order):
+    if order.status != OrderStatus.AWAITING_PAYMENT or order.expires_at <= timezone.now():
+        raise ValidationError("A reserva não está válida para gerar Pix.")
+    if order.item.status != ItemStatus.RESERVED:
+        raise ValidationError("O item não está reservado.")
+
+
 def create_pix_for_order(order_id):
     _, customer = configuration()
-    with transaction.atomic():
-        # A mesma ordem de locks usada no checkout e na expiração: item → pedido.
+    # Persistir a intenção ANTES da chamada externa. Em produção esta
+    # transação precisa ser independente; ATOMIC_REQUESTS não é utilizado.
+    claimed = False
+    with transaction.atomic(durable=True):
         order = services._lock(order_id)
-        if order.status != OrderStatus.AWAITING_PAYMENT or order.expires_at <= timezone.now():
-            raise ValidationError("A reserva não está válida para gerar Pix.")
-        if order.item.status != ItemStatus.RESERVED:
-            raise ValidationError("O item não está reservado.")
-
+        _validate_reservation(order)
         payment = order.payments.order_by("-created_at").first()
         if payment is None:
+            remote_id = find_remote_charge(order, customer)
+            if remote_id:
+                Payment.objects.create(
+                    order=order, provider="asaas", external_id=remote_id,
+                    amount=order.total, expires_at=order.expires_at,
+                )
+            elif order.pix_creation_started_at is not None:
+                raise PixReconciliationRequired(
+                    "Uma tentativa Pix anterior ainda está em conciliação. "
+                    "Aguarde a identificação da cobrança ou contate a equipe; "
+                    "uma segunda cobrança não será criada."
+                )
+            else:
+                order.pix_creation_started_at = timezone.now()
+                order.save(update_fields=["pix_creation_started_at", "updated_at"])
+                claimed = True
+
+    with transaction.atomic():
+        order = services._lock(order_id)
+        _validate_reservation(order)
+        payment = order.payments.order_by("-created_at").first()
+        if payment is None:
+            if not claimed:
+                raise PixReconciliationRequired("Cobrança Pix ainda em conciliação.")
             remote_id = create_remote_charge(order, customer)
             payment = Payment.objects.create(
                 order=order, provider="asaas", external_id=remote_id,
@@ -189,6 +212,8 @@ def create_pix_for_order(order_id):
                     "GET", "/payments/" +
                     urllib.parse.quote(payment.external_id, safe="") + "/pixQrCode"
                 )
+                if not isinstance(result, dict):
+                    raise AsaasUnavailable("Resposta de QR Code inválida.")
                 copy_paste, qr_code = result.get("payload"), result.get("encodedImage")
                 if not (isinstance(copy_paste, str) and copy_paste
                         and isinstance(qr_code, str) and qr_code):

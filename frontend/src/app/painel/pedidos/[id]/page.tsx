@@ -12,6 +12,8 @@ function OrderSummary({ id }: { id: string }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pixLoading, setPixLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const url = `/api/orders/${encodeURIComponent(id)}/`;
 
@@ -64,12 +66,25 @@ function OrderSummary({ id }: { id: string }) {
 
   async function generatePix() {
     setBusy(true);
+    setPixLoading(true);
     setError("");
     try {
-      setOrder(await apiFetch<Order>(url + "pix/", { method: "POST" }));
+      let latest = await apiFetch<Order>(url + "pix/", { method: "POST" });
+      setOrder(latest);
+      // Retry only an existing charge with a missing QR. Never automatically
+      // repeat a failed/ambiguous creation request.
+      for (const delay of [2000, 4000]) {
+        if (latest.status !== "AWAITING_PAYMENT" || !latest.payment
+            || (latest.payment.pix_copy_paste && latest.payment.pix_qr_code)) break;
+        if (new Date(latest.expires_at).getTime() <= Date.now() + delay) break;
+        await new Promise<void>((resolve) => window.setTimeout(resolve, delay));
+        latest = await apiFetch<Order>(url + "pix/", { method: "POST" });
+        setOrder(latest);
+      }
     } catch (reason) {
       setError(errorMessage(reason));
     } finally {
+      setPixLoading(false);
       setBusy(false);
     }
   }
@@ -78,6 +93,7 @@ function OrderSummary({ id }: { id: string }) {
     if (!order?.payment?.pix_copy_paste) return;
     try {
       await navigator.clipboard.writeText(order.payment.pix_copy_paste);
+      setCopied(true);
     } catch {
       setError("Não foi possível copiar. Selecione o código e copie manualmente.");
     }
@@ -137,7 +153,7 @@ function OrderSummary({ id }: { id: string }) {
                   <h2 className="font-mono text-xs uppercase tracking-wider text-mist">Reserva expira em</h2>
                   <span className="border border-lime/60 px-2 py-0.5 font-mono text-[11px] text-lime" aria-hidden="true">SANDBOX</span>
                 </div>
-                <p className="mt-2 font-display text-5xl font-bold text-lime" aria-live="polite">{remainingLabel(order.expires_at, now)}</p>
+                <p className="mt-2 font-display text-5xl font-bold text-lime">{remainingLabel(order.expires_at, now)}</p>
                 <div className="mt-4 space-y-3">
                   <p className="border-l-2 border-lime pl-3 text-xs text-lime">Pix de homologação — Asaas Sandbox. Não envie dinheiro real.</p>
                   {order.payment?.pix_copy_paste ? (
@@ -158,14 +174,19 @@ function OrderSummary({ id }: { id: string }) {
                         onFocus={(event) => event.target.select()}
                       />
                       <Button variant="outline-dark" className="w-full" disabled={busy} onClick={copyPix}>
-                        Copiar código Pix
+                        {copied ? "Código copiado" : "Copiar código Pix"}
                       </Button>
+                      {copied && <p role="status" className="text-xs text-lime">Código copiado para a área de transferência.</p>}
                       <p className="text-xs text-mist">Aguardando confirmação pelo webhook do Asaas. Esta página atualiza o status automaticamente.</p>
                     </div>
                   ) : (
-                    <Button variant="outline-dark" className="w-full" disabled={busy} onClick={generatePix}>
-                      {busy ? "Consultando…" : order.payment ? "Consultar QR Code" : "Gerar Pix Sandbox"}
-                    </Button>
+                    <div className="space-y-3">
+                      {pixLoading && <p role="status" className="text-sm text-mist">Preparando QR Code. A consulta é repetida automaticamente sem criar outra cobrança.</p>}
+                      {!pixLoading && order.payment && <p role="status" className="text-sm text-mist">Cobrança criada. O QR Code ainda não está disponível; consulte novamente.</p>}
+                      <Button variant="outline-dark" className="w-full" disabled={busy} onClick={generatePix}>
+                        {pixLoading ? "Consultando…" : order.payment ? "Consultar QR Code" : "Gerar Pix Sandbox"}
+                      </Button>
+                    </div>
                   )}
                   <p className="text-xs text-mist">Os pontos são debitados somente após a confirmação do pagamento.</p>
                 </div>
