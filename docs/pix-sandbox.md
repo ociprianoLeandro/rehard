@@ -46,3 +46,5 @@ Conta Sandbox autenticada, cliente fictício cadastrado e webhook PAYMENT_RECEIV
 Logs de Railway: `0cfc8161-b4d1-4633-b8e6-1c4118b20287` (pagamento e duplicidade), `7bfccd29-ec87-415a-ac2b-aaa0a3f4c907` (pagamento tardio), `65dc05be-33fb-400d-aa96-b0d2000c29c9` (persistência e primeira cobrança). O QR não estava imediatamente disponível na primeira tentativa; a repetição recuperou a cobrança existente. O modelo Payment armazena identificador do provedor, valor, estados e QR, não dados bancários do comprador.
 
 A expiração foi acelerada somente no pedido de teste alterando seu prazo e executando o serviço de expiração. A conciliação de recebimento tardio continua manual; não foi realizado estorno nem simulado dinheiro em produção. O teste não certifica a operação comercial.
+
+**Endereço atual do receptor:** `https://rehard-lab.up.railway.app/api/orders/webhooks/asaas/`. Atualizar o webhook existente no painel Sandbox, preservando token e evento PAYMENT_RECEIVED, e verificar a entrega antes de novas compras de demonstração.
