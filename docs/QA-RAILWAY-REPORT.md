@@ -2,7 +2,7 @@
 
 **Ambiente acadêmico com dados fictícios. Não utilizar para pagamentos ou doações reais.**
 
-- URL: https://frontend-homologacao-23749a91.up.railway.app/
+- URL: https://rehard-lab.up.railway.app/
 - Projeto: [Railway reHard](https://railway.com/project/1c5cff4d-0f73-47bd-8aec-f8b470fed7a1)
 - Código homologado: `c2e5d51817abb8890bb2d1b64219a347e0ddbbed`, PR #59 integrado à develop; [CI aprovada](https://github.com/ociprianoLeandro/rehard/actions/runs/48998308275).
 - Três serviços, uma réplica por serviço, um volume PostgreSQL e bucket S3 privado. Nenhuma contratação de plano pago.
@@ -74,3 +74,7 @@ Conta Sandbox autenticada, cliente fictício cadastrado e webhook PAYMENT_RECEIV
 Logs de Railway: `0cfc8161-b4d1-4633-b8e6-1c4118b20287` (pagamento e duplicidade), `7bfccd29-ec87-415a-ac2b-aaa0a3f4c907` (pagamento tardio), `65dc05be-33fb-400d-aa96-b0d2000c29c9` (persistência e primeira cobrança). O QR não estava imediatamente disponível na primeira tentativa; a repetição recuperou a cobrança existente. O modelo Payment armazena identificador do provedor, valor, estados e QR, não dados bancários do comprador.
 
 A expiração foi acelerada somente no pedido de teste alterando seu prazo e executando o serviço de expiração. A conciliação de recebimento tardio continua manual; não foi realizado estorno nem simulado dinheiro em produção. O teste não certifica a operação comercial.
+
+## Migração de domínio — 12/12/2026
+
+O Railway confirmou a renomeação para https://rehard-lab.up.railway.app/. O backend aceita a nova origem e a rota pública de webhook rejeitou chamada sem token com HTTP 403. A atualização do endereço no painel Asaas Sandbox e a nova confirmação autenticada ainda estão pendentes. A homologação Pix anterior ocorreu no endereço antigo.
