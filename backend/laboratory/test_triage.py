@@ -133,6 +133,17 @@ class QueueAndDetailTests(TriageApiTestCase):
         invalid = self.client.get(reverse("triage:queue"), {"status": "PERDIDA"})
         self.assertEqual(invalid.status_code, 400)
 
+    def test_busca_por_numero_exato_e_texto_na_fila(self):
+        similar = make_donation(self.other, description=f"Fonte associada ao protocolo #{self.donation.pk}")
+        queue = reverse("triage:queue")
+
+        exact = self.client.get(queue, {"search": f"#{self.donation.pk}"}).json()
+        self.assertEqual([row["id"] for row in exact["results"]], [self.donation.pk])
+        text = self.client.get(queue, {"search": "fonte associada"}).json()
+        self.assertEqual([row["id"] for row in text["results"]], [similar.pk])
+        received = self.client.get(queue, {"search": "fonte associada", "status": "RECEIVED"}).json()
+        self.assertEqual(received["count"], 0)
+
     def test_detalhe_traz_dados_e_fotos_do_doador(self):
         stored = ItemPhoto._meta.get_field("image").storage
         name = stored.save("donations/2026/12/equipamento.jpg", photo())

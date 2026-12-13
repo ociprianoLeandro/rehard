@@ -37,7 +37,7 @@ export function TechnicianOnly({ children }: { children: ReactNode }) {
   if (access === "allowed") return <>{children}</>;
 
   return (
-    <main className="container-page flex-1 py-12">
+    <main id="conteudo" tabIndex={-1} className="container-page flex-1 py-12">
       {access === "loading" && <Loading>Verificando acesso…</Loading>}
       {access === "error" && <Notice tone="error" role="alert">Não foi possível verificar o acesso. Recarregue a página.</Notice>}
       {access === "denied" && (

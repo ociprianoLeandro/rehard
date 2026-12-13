@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'core/rehard-admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name" class="rehard-admin-brand">
+  <a href="{% url 'admin:index' %}" aria-label="{{ site_header }}">re<span>Hard</span></a>
+  <span class="rehard-admin-area" aria-hidden="true">Administração</span>
+</div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}

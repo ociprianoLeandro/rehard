@@ -4,9 +4,13 @@ from pathlib import Path
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.admin import helpers
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.http import Http404, HttpResponseNotAllowed
+from django.shortcuts import redirect
 from django.template.response import TemplateResponse
+from django.urls import path, reverse
+from django.utils.html import format_html
 
 from accounts.models import Role
 from core.admin_mixins import ReadOnlyInline
@@ -178,7 +182,40 @@ class ItemAdmin(admin.ModelAdmin):
             actions.pop("publish_item", None)
         return actions
 
-    @admin.action(description="Definir preço e publicar no catálogo")
+    def get_list_display(self, request):
+        fields = super().get_list_display(request)
+        return (*fields, "publication_link") if "publish_item" in self.get_actions(request) else fields
+
+    @admin.display(description="Publicação")
+    def publication_link(self, item):
+        if item.status != ItemStatus.IN_STOCK:
+            return None
+        return format_html(
+            '<a class="rehard-table-action" href="{}">Revisar publicação</a>',
+            reverse("admin:laboratory_item_publish", args=[item.pk]),
+        )
+
+    def get_urls(self):
+        return [
+            path(
+                "<int:object_id>/publish/", self.admin_site.admin_view(self.publish_item_view),
+                name="laboratory_item_publish",
+            ),
+            *super().get_urls(),
+        ]
+
+    def publish_item_view(self, request, object_id):
+        if "publish_item" not in self.get_actions(request):
+            raise PermissionDenied
+        if request.method not in {"GET", "HEAD", "POST"}:
+            return HttpResponseNotAllowed(["GET", "HEAD", "POST"])
+        item = self.get_object(request, str(object_id))
+        if item is None:
+            raise Http404
+        response = self._publication_form(request, item, direct=True)
+        return response if response is not None else redirect("admin:laboratory_item_changelist")
+
+    @admin.action(permissions=["change"], description="Definir preço e publicar no catálogo")
     def publish_item(self, request, queryset):
         if request.user.role != Role.ADMIN:
             self.message_user(request, "Somente administradores publicam itens.", messages.ERROR)
@@ -187,8 +224,10 @@ class ItemAdmin(admin.ModelAdmin):
             self.message_user(request, "Selecione um único item por vez.", messages.WARNING)
             return None
 
-        item = queryset.get()
-        if "apply" in request.POST:
+        return self._publication_form(request, queryset.get())
+
+    def _publication_form(self, request, item, *, direct=False):
+        if request.method == "POST" and (direct or "apply" in request.POST):
             form = PublishItemForm(request.POST)
             if form.is_valid():
                 try:
@@ -216,6 +255,11 @@ class ItemAdmin(admin.ModelAdmin):
             **self.admin_site.each_context(request),
             "title": "Definir preço e publicar",
             "item": item,
+            "direct": direct,
+            "photo_urls": [
+                reverse("triage:item-photo", kwargs={"item_id": item.pk, "photo_id": photo_id})
+                for photo_id in item.photos.values_list("pk", flat=True)
+            ],
             "form": form,
             "action_checkbox_name": helpers.ACTION_CHECKBOX_NAME,
         }

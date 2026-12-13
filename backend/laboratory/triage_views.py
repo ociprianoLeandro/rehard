@@ -20,6 +20,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
+from rest_framework.filters import SearchFilter
 from rest_framework.generics import ListAPIView
 from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.response import Response
@@ -114,6 +115,15 @@ class TriageQueueView(ListAPIView):
     permission_classes = [IsTechnician]
     serializer_class = QueueDonationSerializer
     pagination_class = DonationPagination
+    filter_backends = [SearchFilter]
+    search_fields = ("=id", "description", "category__name", "donor__name")
+
+    def filter_queryset(self, queryset):
+        search = self.request.query_params.get("search", "").strip()
+        identifier = search[1:]
+        if search.startswith("#") and identifier.isascii() and identifier.isdecimal():
+            return queryset.filter(pk=identifier) if len(identifier) <= 19 else queryset.none()
+        return super().filter_queryset(queryset)
 
     def get_queryset(self):
         donations = Donation.objects.select_related("category", "donor").annotate(

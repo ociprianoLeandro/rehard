@@ -18,8 +18,10 @@ type LabSnapshot = {
 };
 
 async function finishTriage(page: Page) {
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Concluir triagem", exact: true }).click();
+  const confirmation = page.getByRole("dialog", { name: "Concluir a triagem?" });
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole("button", { name: "Confirmar conclusão", exact: true }).click();
 }
 
 async function openPublication(page: Page, itemId: number) {
@@ -99,8 +101,17 @@ test("técnico recebe, classifica, apaga dados, conclui a triagem e registra rep
       await next.click();
       await expect(donationCount).toBeVisible();
     }
+    await expect(donationRow).toBeVisible();
+    await page.getByRole("searchbox", { name: "Buscar doação" }).fill(`#${donationId}`);
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
+    await expect(donationRow).toBeVisible();
     await donationRow.click();
     await expect(page.getByRole("heading", { name: `Doação #${donationId}`, exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "Fila de triagem", exact: true }).click();
+    await expect(page.getByRole("searchbox", { name: "Buscar doação" })).toHaveValue(`#${donationId}`);
+    await expect(page.getByRole("button", { name: "Aguardando entrega" })).toHaveAttribute("aria-pressed", "true");
+    await expect(donationRow).toBeVisible();
+    await donationRow.click();
     await expect(page.getByRole("link", { name: "Foto 1", exact: true })).toHaveAttribute("download", "");
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -136,7 +147,7 @@ test("técnico recebe, classifica, apaga dados, conclui a triagem e registra rep
     const form = page.locator("form").filter({
       has: page.getByRole("heading", { name: "Registrar item aproveitável" }),
     });
-    for (const width of [360, 390, 768, 1024, 1440]) {
+    for (const width of [360, 390, 768, 1024, 1440, 1920]) {
       await test.step(`Confere os controles de triagem a ${width}px`, async () => {
         await page.setViewportSize({ width, height: 900 });
         await expect(form.getByLabel("Categoria", { exact: true })).toBeVisible();
@@ -145,6 +156,8 @@ test("técnico recebe, classifica, apaga dados, conclui a triagem e registra rep
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       });
     }
+    await form.getByLabel(/^Fotos/).setInputFiles({ name: "registro.txt", mimeType: "text/plain", buffer: Buffer.from("arquivo inválido") });
+    await expect(form.getByRole("alert")).toContainText("extensão inválida");
     for (const { category, level, label } of parts) {
       await form.getByLabel("Categoria", { exact: true }).selectOption({ label: category });
       await form.getByLabel("Nível de conservação").selectOption(level);
@@ -337,7 +350,15 @@ test("administrador consulta registros somente leitura e publica apenas item ele
   });
 
   await test.step("Exige revisão pública, preço positivo e justificativa para alteração do preço", async () => {
-    await openPublication(page, itemId);
+    await page.goto(adminURL(adminItems));
+    const stockRow = page.getByRole("row").filter({
+      has: page.getByRole("link", { name: String(itemId), exact: true }),
+    });
+    await stockRow.getByRole("link", { name: "Revisar publicação", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Definir preço e publicar", exact: true })).toBeVisible();
+    const preview = page.locator(".rehard-publication-photos img").first();
+    await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    expect(snapshot()).toEqual(prepared);
     const price = page.getByLabel(/Preço de venda/);
     const publicText = page.getByLabel(/Descrição pública aprovada/);
     const approvedReport = page.getByLabel(/Resumo técnico público aprovado/);

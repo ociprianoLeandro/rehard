@@ -1,238 +1,25 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
-import { TechnicianOnly } from "@/components/technician-only";
-import { Button, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { LaboratoryHeading } from "@/components/laboratory";
+import { ItemCard, NewItemForm, PhotoLinks, ReportForm, TaskFeedback, type Feedback, type Runner } from "@/components/laboratory/triage-fields";
+import { Button, Loading, Notice, StatusPill } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDonationDate } from "@/lib/donations";
-import {
-  LEVELS,
-  destinationFor,
-  errorMessage,
-  formatMoney,
-  type Category,
-  type Level,
-  type Photo,
-  type TriageDonation,
-  type TriageItem,
-} from "@/lib/triage";
-
-type Feedback = { kind: "error" | "success"; text: string } | null;
-
-function PhotoLinks({ photos, label }: { photos: Photo[]; label: string }) {
-  if (!photos.length) return <p className="mt-3 text-sm text-slate">Nenhuma foto.</p>;
-  return (
-    <ul className="mt-3 flex flex-wrap gap-2">
-      {photos.map((photo, index) => (
-        <li key={photo.id}>
-          <a href={photo.url} download className="inline-flex min-h-10 items-center border border-line bg-paper-2 px-3 text-sm hover:border-ink">
-            {label} {index + 1} <span aria-hidden="true" className="ml-2 text-slate">↓</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ReportForm({ donation, run }: { donation: TriageDonation; run: Runner }) {
-  const report = donation.technical_report;
-  const [description, setDescription] = useState(report?.description ?? "");
-  const [parts, setParts] = useState(report?.recycled_parts_notes ?? "");
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    void run(
-      () => apiFetch(`/api/laboratory/donations/${donation.id}/report/`, {
-        method: "PUT",
-        body: { description, recycled_parts_notes: parts },
-      }),
-      "Laudo salvo.",
-    );
-  }
-
-  return (
-    <form onSubmit={submit} className="mt-5 space-y-4">
-      <div>
-        <label htmlFor="report-description" className="label">Laudo técnico do equipamento</label>
-        <textarea id="report-description" className="input min-h-32" required maxLength={5000}
-          value={description} onChange={(e) => setDescription(e.target.value)} />
-      </div>
-      <div>
-        <label htmlFor="report-parts" className="label">Partes enviadas à reciclagem (opcional)</label>
-        <textarea id="report-parts" className="input min-h-20" maxLength={5000}
-          placeholder="Ex.: gabinete, cabos e placa-mãe sem conserto."
-          value={parts} onChange={(e) => setParts(e.target.value)} />
-      </div>
-      <Button type="submit" variant="dark">{report ? "Atualizar laudo" : "Salvar laudo"}</Button>
-    </form>
-  );
-}
-
-function LevelSelect({ id, value, onChange }: { id: string; value: string; onChange: (v: Level) => void }) {
-  return (
-    <select id={id} className="input" required value={value} onChange={(e) => onChange(e.target.value as Level)}>
-      <option value="" disabled>Selecione o nível</option>
-      {LEVELS.map((level) => (
-        <option key={level.value} value={level.value}>{level.label} → {level.destination}</option>
-      ))}
-    </select>
-  );
-}
-
-function NewItemForm({ donation, categories, run }: { donation: TriageDonation; categories: Category[]; run: Runner }) {
-  const [category, setCategory] = useState("");
-  const [description, setDescription] = useState("");
-  const [level, setLevel] = useState<Level | "">("");
-  const [wipeNotes, setWipeNotes] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
-  const [formKey, setFormKey] = useState(0);
-  const selected = categories.find((c) => String(c.id) === category);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    const data = new FormData();
-    data.append("category", category);
-    data.append("description", description);
-    data.append("condition_level", level);
-    if (wipeNotes) data.append("data_wipe_notes", wipeNotes);
-    for (const file of files) data.append("photos", file);
-    const ok = await run(
-      () => apiFetch(`/api/laboratory/donations/${donation.id}/items/`, { method: "POST", body: data }),
-      "Item registrado.",
-    );
-    if (ok) {
-      setCategory(""); setDescription(""); setLevel(""); setWipeNotes(""); setFiles([]);
-      setFormKey((n) => n + 1);
-    }
-  }
-
-  return (
-    <form key={formKey} onSubmit={submit} className="mt-5 grid gap-4 border border-dashed border-line p-4 sm:grid-cols-2">
-      <h3 className="font-medium sm:col-span-2">Registrar item aproveitável</h3>
-      <div>
-        <label htmlFor="item-category" className="label">Categoria</label>
-        <select id="item-category" className="input" required value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="" disabled>Selecione</option>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="item-level" className="label">Nível de conservação</label>
-        <LevelSelect id="item-level" value={level} onChange={setLevel} />
-      </div>
-      <div className="sm:col-span-2">
-        <label htmlFor="item-description" className="label">Descrição</label>
-        <textarea id="item-description" className="input min-h-20" required maxLength={2000}
-          value={description} onChange={(e) => setDescription(e.target.value)} />
-      </div>
-      <div className="sm:col-span-2">
-        <label htmlFor="item-photos" className="label">Fotos (1 a 5; JPG, PNG ou WebP até 5 MiB)</label>
-        <input id="item-photos" type="file" required multiple accept=".jpg,.jpeg,.png,.webp"
-          className="block w-full text-sm" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
-      </div>
-      {selected?.requires_data_wipe && (
-        <div className="sm:col-span-2">
-          <label htmlFor="item-wipe" className="label">Apagamento seguro de dados (RN13)</label>
-          <input id="item-wipe" className="input" maxLength={255} placeholder="Método usado, se já realizado"
-            value={wipeNotes} onChange={(e) => setWipeNotes(e.target.value)} />
-          <p className="mt-1 text-xs text-slate">Obrigatório antes de concluir a triagem se o item for nível D.</p>
-        </div>
-      )}
-      <div className="sm:col-span-2">
-        <Button type="submit">Adicionar item</Button>
-      </div>
-    </form>
-  );
-}
-
-function ItemCard({ donation, item, editable, run }: { donation: TriageDonation; item: TriageItem; editable: boolean; run: Runner }) {
-  const [editing, setEditing] = useState(false);
-  const [level, setLevel] = useState<Level>(item.condition_level);
-  const [description, setDescription] = useState(item.description);
-  const [wipeNotes, setWipeNotes] = useState("");
-  const needsWipe = item.requires_data_wipe && !item.data_wiped_at;
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    const body: Record<string, string> = { condition_level: level, description };
-    if (wipeNotes) body.data_wipe_notes = wipeNotes;
-    const ok = await run(
-      () => apiFetch(`/api/laboratory/donations/${donation.id}/items/${item.id}/`, { method: "PATCH", body }),
-      "Item atualizado.",
-    );
-    if (ok) setEditing(false);
-  }
-
-  return (
-    <li className="border border-line bg-white p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-medium">#{item.id} · {item.category_name}</p>
-          <p className="mt-1 whitespace-pre-wrap text-sm wrap-anywhere">{item.description}</p>
-        </div>
-        <StatusPill status={item.status_label} />
-      </div>
-      <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
-        <div><dt className="font-mono text-xs text-slate">Nível</dt><dd>{item.condition_level_label}</dd></div>
-        <div><dt className="font-mono text-xs text-slate">Destino</dt><dd>{item.status === "IDENTIFIED" ? destinationFor(item.condition_level) : item.status_label}</dd></div>
-        <div><dt className="font-mono text-xs text-slate">Preço sugerido</dt><dd>{formatMoney(item.suggested_price)}</dd></div>
-        {item.requires_data_wipe && (
-          <div className="sm:col-span-3">
-            <dt className="font-mono text-xs text-slate">Apagamento de dados</dt>
-            <dd className={needsWipe ? "text-red-800" : undefined}>
-              {item.data_wiped_at ? `${formatDonationDate(item.data_wiped_at, true)} · ${item.data_wipe_notes}` : "Não registrado"}
-            </dd>
-          </div>
-        )}
-      </dl>
-      <PhotoLinks photos={item.photos} label="Foto" />
-
-      {editable && !editing && (
-        <Button variant="ghost" size="sm" className="mt-3 px-0 underline" onClick={() => setEditing(true)}>Corrigir item</Button>
-      )}
-      {editable && editing && (
-        <form onSubmit={save} className="mt-4 space-y-3 border-t border-line pt-4">
-          <div>
-            <label htmlFor={`level-${item.id}`} className="label">Nível de conservação</label>
-            <LevelSelect id={`level-${item.id}`} value={level} onChange={setLevel} />
-          </div>
-          <div>
-            <label htmlFor={`desc-${item.id}`} className="label">Descrição</label>
-            <textarea id={`desc-${item.id}`} className="input min-h-20" required maxLength={2000}
-              value={description} onChange={(e) => setDescription(e.target.value)} />
-          </div>
-          {needsWipe && (
-            <div>
-              <label htmlFor={`wipe-${item.id}`} className="label">Apagamento seguro de dados</label>
-              <input id={`wipe-${item.id}`} className="input" maxLength={255} placeholder="Método usado"
-                value={wipeNotes} onChange={(e) => setWipeNotes(e.target.value)} />
-            </div>
-          )}
-          <div className="flex gap-2">
-            <Button type="submit" variant="dark" size="sm">Salvar</Button>
-            <Button variant="outline" size="sm" onClick={() => setEditing(false)}>Cancelar</Button>
-          </div>
-        </form>
-      )}
-    </li>
-  );
-}
-
-type Runner = (request: () => Promise<unknown>, success: string) => Promise<boolean>;
+import { errorMessage, type Category, type TriageDonation } from "@/lib/triage";
 
 function TriageDetail({ id }: { id: string }) {
   const [donation, setDonation] = useState<TriageDonation | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadError, setLoadError] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const submitting = useRef(false);
   const base = `/api/laboratory/donations/${encodeURIComponent(id)}/`;
-
-  async function reload() {
-    setDonation(await apiFetch<TriageDonation>(base));
-  }
 
   useEffect(() => {
     let active = true;
@@ -249,77 +36,108 @@ function TriageDetail({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [base]);
+  }, [base, loadAttempt]);
 
-  const run: Runner = async (request, success) => {
+  const run: Runner = async (request, success, target = "transition") => {
+    if (submitting.current) return false;
+    submitting.current = true;
     setBusy(true);
     setFeedback(null);
     try {
-      await request();
-      await reload();
-      setFeedback({ kind: "success", text: success });
+      const result = await request();
+      if ("technical_report" in result) {
+        setDonation(result);
+      } else {
+        setDonation((current) => current && {
+          ...current,
+          items: current.items.map((item) => item.id === result.id ? result : item),
+        });
+      }
+      setFeedback({ kind: "success", text: success, target });
       return true;
     } catch (reason) {
-      setFeedback({ kind: "error", text: errorMessage(reason) });
+      setFeedback({ kind: "error", text: errorMessage(reason), target });
       return false;
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
 
   async function complete() {
-    if (!donation) return;
-    const ok = window.confirm(
-      "Concluir a triagem? Os itens seguem para o destino do nível, os pontos são creditados ao doador e nada mais poderá ser alterado.",
-    );
-    if (!ok) return;
+    setConfirming(false);
+    if (!donation || submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setFeedback(null);
     try {
       const result = await apiFetch<TriageDonation>(`${base}complete/`, { method: "POST" });
       setDonation(result);
-      setFeedback({ kind: "success", text: `Triagem concluída. ${result.credited_points ?? 0} pontos creditados ao doador.` });
+      setFeedback({ kind: "success", text: `Triagem concluída. ${result.credited_points ?? 0} pontos creditados ao doador.`, target: "transition" });
     } catch (reason) {
-      setFeedback({ kind: "error", text: errorMessage(reason) });
+      setFeedback({ kind: "error", text: errorMessage(reason), target: "transition" });
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
 
   if (loadError) {
-    return <main className="container-page flex-1 py-12"><Notice tone="error" role="alert">{loadError}</Notice></main>;
+    return (
+      <main id="conteudo" tabIndex={-1} className="container-page flex-1 py-12">
+        <Notice tone="error" role="alert">{loadError}</Notice>
+        <Button variant="outline" className="mt-4" onClick={() => { setLoadError(""); setLoadAttempt((count) => count + 1); }}>Tentar novamente</Button>
+      </main>
+    );
   }
   if (!donation) {
-    return <main className="container-page flex-1 py-12"><Loading>Carregando doação…</Loading></main>;
+    return <main id="conteudo" tabIndex={-1} className="container-page flex-1 py-12"><Loading>Carregando doação…</Loading></main>;
   }
 
   const inTriage = donation.status === "IN_TRIAGE";
 
   return (
-    <main className="flex-1 bg-paper">
-      <section className="tech-grid border-b border-ink-line bg-ink">
-        <div className="container-page py-8 sm:py-10">
-          <Link href="/painel/laboratorio/triagem/" className="font-mono text-xs text-mist underline underline-offset-4 hover:text-bone">
-            ← Fila de triagem
-          </Link>
-          <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
-            <PageTitle eyebrow="Laboratório" title={`Doação #${donation.id}`} dark />
-            <StatusPill status={donation.status_label} />
-          </div>
+    <main id="conteudo" tabIndex={-1} className="container-page flex-1 py-7 sm:py-10">
+      <LaboratoryHeading title={`Doação #${donation.id}`} description={donation.category_name}
+        back={{ href: "/painel/laboratorio/triagem/", label: "Fila de triagem" }} action={<StatusPill status={donation.status_label} />} />
+
+      <section aria-labelledby="triage-next" className="mb-5 flex flex-wrap items-center gap-4 rounded-xl border border-line bg-white p-4 sm:p-5">
+        <div className="min-w-0 flex-1 basis-64">
+          <h2 id="triage-next" className="text-lg font-semibold">Próxima etapa</h2>
+          <p className="mt-1 text-sm text-slate">
+            {donation.status === "REGISTERED" && "Registre a entrega física do equipamento. O recebimento encerra a opção de cancelamento para o doador."}
+            {donation.status === "RECEIVED" && "O equipamento foi recebido. Inicie a classificação e o laudo."}
+            {inTriage && (donation.technical_report ? "Revise o laudo e os destinos dos itens antes de concluir." : "Salve o laudo técnico para habilitar a conclusão.")}
+            {!["REGISTERED", "RECEIVED", "IN_TRIAGE"].includes(donation.status) && "Nenhuma ação pendente."}
+          </p>
         </div>
+        {donation.status === "REGISTERED" && (
+          <Button disabled={busy} onClick={() => run(() => apiFetch<TriageDonation>(`${base}receive/`, { method: "POST" }), "Recebimento registrado.")}>
+            Registrar recebimento
+          </Button>
+        )}
+        {donation.status === "RECEIVED" && (
+          <Button disabled={busy} onClick={() => run(() => apiFetch<TriageDonation>(`${base}start-triage/`, { method: "POST" }), "Triagem iniciada.")}>
+            Iniciar triagem
+          </Button>
+        )}
+        {inTriage && <Button disabled={busy || !donation.technical_report} onClick={() => setConfirming(true)}>Concluir triagem</Button>}
+        <TaskFeedback feedback={feedback} target="transition" className="w-full" />
       </section>
 
-      <div className="container-page grid gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-        <div className="min-w-0 space-y-6">
-          {feedback && (
-            <p role={feedback.kind === "error" ? "alert" : "status"}
-              className={feedback.kind === "error" ? "border border-red-300 bg-red-50 p-4 text-red-800" : "border border-lime bg-lime-soft p-4 text-lime-dark"}>
-              {feedback.text}
-            </p>
-          )}
+      {inTriage && (
+        <nav aria-label="Seções da triagem" className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-lime-dark">
+          <a href="#intake" className="py-1.5 underline-offset-4 hover:underline">Dados da doação</a>
+          <a href="#technical-report" className="py-1.5 underline-offset-4 hover:underline">Laudo técnico</a>
+          <a href="#triage-items" className="py-1.5 underline-offset-4 hover:underline">Itens e destinos</a>
+          <a href="#triage-history" className="py-1.5 underline-offset-4 hover:underline">Histórico</a>
+        </nav>
+      )}
 
-          <section className="card-white p-5 sm:p-7">
-            <h2 className="display text-3xl">Dados do doador</h2>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,17rem)]">
+        <div className="min-w-0 space-y-6">
+          <section id="intake" className="card-white p-5 sm:p-6">
+            <h2 className="text-xl font-semibold tracking-tight">Dados da doação</h2>
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
               <div><dt className="font-mono text-xs text-slate">Doador</dt><dd className="wrap-anywhere">{donation.donor_name}</dd></div>
               <div><dt className="font-mono text-xs text-slate">Categoria</dt><dd>{donation.category_name}</dd></div>
@@ -327,7 +145,7 @@ function TriageDetail({ id }: { id: string }) {
               <div className="sm:col-span-2"><dt className="font-mono text-xs text-slate">Defeito relatado</dt><dd className="whitespace-pre-wrap wrap-anywhere">{donation.reported_defect}</dd></div>
               {donation.declared_condition && (
                 <div className="sm:col-span-2">
-                  <dt className="font-mono text-xs text-slate">Condição declarada (apenas informativa, RN05)</dt>
+                  <dt className="font-mono text-xs text-slate">Condição relatada pelo doador</dt>
                   <dd className="wrap-anywhere">{donation.declared_condition}</dd>
                 </div>
               )}
@@ -337,10 +155,10 @@ function TriageDetail({ id }: { id: string }) {
           </section>
 
           {(inTriage || donation.technical_report) && (
-            <section className="card-white p-5 sm:p-7">
-              <h2 className="display text-3xl">Laudo técnico</h2>
+            <section id="technical-report" className="card-white p-5 sm:p-6">
+              <h2 className="text-xl font-semibold tracking-tight">Laudo técnico</h2>
               {inTriage ? (
-                <ReportForm key={donation.technical_report?.description ?? "novo"} donation={donation} run={run} />
+                <ReportForm donation={donation} run={run} busy={busy} feedback={feedback} />
               ) : donation.technical_report && (
                 <div className="mt-4 space-y-3">
                   <p className="whitespace-pre-wrap wrap-anywhere">{donation.technical_report.description}</p>
@@ -366,63 +184,29 @@ function TriageDetail({ id }: { id: string }) {
           )}
 
           {(inTriage || donation.items.length > 0) && (
-            <section className="card-white p-5 sm:p-7">
-              <h2 className="display text-3xl">Itens aproveitáveis</h2>
+            <section id="triage-items" className="card-white p-5 sm:p-6">
+              <h2 className="text-xl font-semibold tracking-tight">Itens e destinos</h2>
               {donation.items.length ? (
                 <ul className="mt-5 space-y-3">
                   {donation.items.map((item) => (
                     <ItemCard key={`${item.id}-${item.condition_level}-${item.data_wiped_at}`} donation={donation}
-                      item={item} editable={inTriage && item.status === "IDENTIFIED"} run={run} />
+                      item={item} editable={inTriage && item.status === "IDENTIFIED"} run={run} busy={busy} feedback={feedback} />
                   ))}
                 </ul>
               ) : (
                 <p className="mt-3 text-sm text-slate">Nenhum item registrado.</p>
               )}
-              {inTriage && <NewItemForm donation={donation} categories={categories} run={run} />}
+              {inTriage && <NewItemForm donation={donation} categories={categories} run={run} busy={busy} feedback={feedback} />}
             </section>
           )}
         </div>
 
-        <aside className="min-w-0 space-y-6">
-          <section className="bg-ink p-5 text-bone sm:p-6">
-            <h2 className="font-mono text-xs text-mist">Próxima etapa</h2>
-            {donation.status === "REGISTERED" && (
-              <>
-                <p className="mt-3 text-sm">Registre quando o equipamento chegar ao laboratório. A partir daí a doação não pode mais ser cancelada.</p>
-                <Button className="mt-4 w-full" disabled={busy}
-                  onClick={() => run(() => apiFetch(`${base}receive/`, { method: "POST" }), "Recebimento registrado.")}>
-                  Registrar recebimento
-                </Button>
-              </>
-            )}
-            {donation.status === "RECEIVED" && (
-              <Button className="mt-4 w-full" disabled={busy}
-                onClick={() => run(() => apiFetch(`${base}start-triage/`, { method: "POST" }), "Triagem iniciada.")}>
-                Iniciar triagem
-              </Button>
-            )}
-            {inTriage && (
-              <>
-                <p className="mt-3 text-sm">
-                  Ao concluir, itens A e B vão para o estoque, C para reparo e D para reciclagem. Sem itens aproveitados, a doação termina como Reciclada.
-                </p>
-                <Button className="mt-4 w-full" disabled={busy || !donation.technical_report} onClick={complete}>
-                  Concluir triagem
-                </Button>
-                {!donation.technical_report && <p className="mt-2 text-xs text-mist">Salve o laudo para concluir.</p>}
-              </>
-            )}
-            {!["REGISTERED", "RECEIVED", "IN_TRIAGE"].includes(donation.status) && (
-              <p className="mt-3 text-sm">Nenhuma ação pendente. Doação {donation.status_label.toLowerCase()}.</p>
-            )}
-            <p className="mt-5 font-mono text-xs text-mist">Estimativa no cadastro: {donation.estimated_points.toLocaleString("pt-BR")} pontos</p>
-          </section>
-
-          <section className="card p-5 sm:p-6">
-            <h2 className="display text-3xl">Linha do tempo</h2>
+        <aside className="min-w-0">
+          <section id="triage-history" className="card-white p-5 sm:p-6">
+            <h2 className="text-xl font-semibold tracking-tight">Linha do tempo</h2>
             <ol className="mt-5 space-y-5 border-l border-line pl-5">
               {donation.status_history.map((entry) => (
-                <li key={entry.id} className="relative before:absolute before:-left-6 before:top-2 before:size-2 before:bg-lime-dark">
+                <li key={entry.id} className="relative before:absolute before:-left-6 before:top-2 before:size-2 before:rounded-full before:bg-lime-dark">
                   <p className="font-medium">{entry.status_label}</p>
                   <p className="font-mono text-xs text-slate">
                     {formatDonationDate(entry.created_at, true)}{entry.changed_by_name && ` · ${entry.changed_by_name}`}
@@ -431,18 +215,18 @@ function TriageDetail({ id }: { id: string }) {
                 </li>
               ))}
             </ol>
+            <p className="mt-5 border-t border-line pt-4 text-xs text-slate">Estimativa no cadastro: {donation.estimated_points.toLocaleString("pt-BR")} pontos</p>
           </section>
         </aside>
       </div>
+      <ConfirmDialog open={confirming} title="Concluir a triagem?" confirmLabel="Confirmar conclusão"
+        description="Itens A e B seguem para o estoque, C para reparo e D para reciclagem. A conclusão credita os pontos ao doador e encerra a edição da triagem. Sem itens aproveitados, a doação termina como reciclada."
+        onCancel={() => setConfirming(false)} onConfirm={() => void complete()} />
     </main>
   );
 }
 
 export default function TriageDetailPage() {
   const { id } = useParams<{ id: string }>();
-  return (
-    <TechnicianOnly>
-      <TriageDetail key={id} id={id} />
-    </TechnicianOnly>
-  );
+  return <TriageDetail key={id} id={id} />;
 }

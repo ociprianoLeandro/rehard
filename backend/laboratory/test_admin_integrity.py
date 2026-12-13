@@ -1,4 +1,5 @@
 """Impede alterar entidades auditadas diretamente pelo Django Admin."""
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 
@@ -45,3 +46,30 @@ class AdminIntegrityTests(TestCase):
         request = type("Request", (), {"user": self.admin})()
         self.assertTrue(view.has_change_permission(request))
         self.assertFalse(view.has_change_permission(request, self.item))
+
+    def test_atalho_de_publicacao_exige_funcao_administrativa(self):
+        self.tech.is_staff = True
+        self.tech.save(update_fields=["is_staff"])
+        self.tech.user_permissions.add(Permission.objects.get(
+            content_type__app_label="laboratory", codename="change_item",
+        ))
+        self.client.force_login(self.tech)
+        url = reverse("admin:laboratory_item_publish", args=[self.item.pk])
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, {
+            "sale_price": "175.00",
+            "public_description": "Descrição para o catálogo.",
+            "public_report": "Resumo para o catálogo.",
+        }).status_code, 403)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.public_description, "")
+
+    def test_atalho_de_publicacao_exige_permissao_de_alterar_itens(self):
+        self.admin.is_superuser = False
+        self.admin.save(update_fields=["is_superuser"])
+        self.admin.user_permissions.add(Permission.objects.get(
+            content_type__app_label="laboratory", codename="view_item",
+        ))
+        self.client.force_login(self.admin)
+        url = reverse("admin:laboratory_item_publish", args=[self.item.pk])
+        self.assertEqual(self.client.get(url).status_code, 403)

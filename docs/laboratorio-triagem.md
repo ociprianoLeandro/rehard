@@ -66,8 +66,9 @@ Erros de regra respondem 400 com `{"detail": [...]}` ou com o campo inválido, s
 
 ## 5. Interface
 
-- `/painel/laboratorio/triagem/`: fila com filtros por status.
-- `/painel/laboratorio/triagem/<id>/`: dados e fotos do doador, laudo, itens (cadastro e correção), ação da etapa atual e linha do tempo com o autor de cada mudança.
+- `/painel/laboratorio/triagem/` combina filtros por situação, busca por número da doação, equipamento ou doador e paginação. A fila mantém a ordem de chegada.
+- `/painel/laboratorio/triagem/<id>/` destaca a próxima ação acima dos dados da doação. As fotos privadas têm prévia e download. O cadastro dos itens mostra as fotos selecionadas e valida quantidade, formato e tamanho antes de enviar. A linha do tempo registra o autor de cada mudança.
+- `/painel/laboratorio/` reúne as filas de reparo, estoque e reciclagem. A busca aceita número do item, categoria ou número da doação, e a ficha liga à doação de origem.
 - O painel mostra o atalho **Fila de triagem** apenas para técnicos. As telas também verificam a função, mas a proteção real é a da API.
 
 ## 6. Como testar

@@ -1,5 +1,7 @@
 {% extends "admin/base_site.html" %}
 
+{% block content_title %}{% endblock %}
+
 {% block breadcrumbs %}
 <div class="breadcrumbs">
   <a href="{% url 'admin:index' %}">Início</a> &rsaquo;
@@ -9,17 +11,60 @@
 {% endblock %}
 
 {% block content %}
-<h1>Definir preço e publicar</h1>
-<p>Item #{{ item.pk }} · {{ item.category }} · nível {{ item.condition_level }}</p>
-<p>Preço sugerido: R$ {{ item.suggested_price }}</p>
+<div class="rehard-publication">
+  <header class="rehard-publication-heading">
+    <h1>Definir preço e publicar</h1>
+    <p>Revise o anúncio antes de disponibilizar o item no catálogo demonstrativo.</p>
+  </header>
+  <div class="rehard-publication-content">
+    <aside class="rehard-publication-summary" aria-labelledby="publication-summary">
+      <h2 id="publication-summary">Item #{{ item.pk }}</h2>
+      <dl>
+        <div><dt>Categoria</dt><dd>{{ item.category }}</dd></div>
+        <div><dt>Conservação</dt><dd>Nível {{ item.condition_level }}</dd></div>
+        <div><dt>Situação</dt><dd>{{ item.get_status_display }}</dd></div>
+        <div><dt>Preço sugerido</dt><dd>R$ {{ item.suggested_price }}</dd></div>
+      </dl>
+      <a href="{% url 'admin:laboratory_item_change' item.pk %}">Consultar o registro técnico <span aria-hidden="true">→</span></a>
+      {% if photo_urls %}
+        <h3>Fotografias do item</h3>
+        <p>Verifique se há nomes, etiquetas ou outros dados pessoais visíveis nas imagens.</p>
+        <ul class="rehard-publication-photos">
+          {% for url in photo_urls %}
+            <li><a href="{{ url }}" download><img src="{{ url }}" width="120" height="90" alt=""><span>Foto {{ forloop.counter }} <span aria-hidden="true">↓</span></span></a></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Nenhuma foto registrada para este item.</p>
+      {% endif %}
+    </aside>
+    <form method="post" class="rehard-publication-form" aria-label="Revisar anúncio">
+      {% csrf_token %}
+      {% if not direct %}
+        <input type="hidden" name="action" value="publish_item">
+        <input type="hidden" name="{{ action_checkbox_name }}" value="{{ item.pk }}">
+        <input type="hidden" name="apply" value="1">
+      {% endif %}
 
-<form method="post">
-  {% csrf_token %}
-  <input type="hidden" name="action" value="publish_item">
-  <input type="hidden" name="{{ action_checkbox_name }}" value="{{ item.pk }}">
-  <input type="hidden" name="apply" value="1">
-  {{ form.as_p }}
-  <input type="submit" class="default" value="Publicar">
-  <a href="{% url 'admin:laboratory_item_changelist' %}" class="button">Cancelar</a>
-</form>
+      {% if form.non_field_errors %}
+        <div role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <section aria-labelledby="publication-announcement">
+        <h2 id="publication-announcement">Informações públicas</h2>
+        <p>A primeira linha da descrição aparecerá como nome do produto.</p>
+        <div class="rehard-publication-field">{{ form.public_description.as_field_group }}</div>
+        <div class="rehard-publication-field">{{ form.public_report.as_field_group }}</div>
+      </section>
+      <section aria-labelledby="publication-price">
+        <h2 id="publication-price">Definição de preço</h2>
+        <div class="rehard-publication-field">{{ form.sale_price.as_field_group }}</div>
+        <div class="rehard-publication-field">{{ form.justification.as_field_group }}</div>
+      </section>
+      <div class="rehard-publication-actions">
+        <input type="submit" class="default" value="Publicar">
+        <a href="{% url 'admin:laboratory_item_changelist' %}" class="button">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}

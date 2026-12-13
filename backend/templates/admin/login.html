@@ -1,0 +1,10 @@
+{% extends "admin/login.html" %}
+
+{% block content %}
+<header class="rehard-login-heading">
+  <h1>Acesso administrativo</h1>
+  <p>Entre com suas credenciais administrativas.</p>
+</header>
+{{ block.super }}
+<p class="rehard-login-note">Ambiente acadêmico de homologação</p>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+{% if user.is_platform_admin and perms.laboratory.change_item or perms.donations.view_donation or perms.orders.view_order or perms.catalog.view_category %}
+<nav aria-label="Ações administrativas frequentes" class="rehard-admin-shortcuts">
+  {% if user.is_platform_admin and perms.laboratory.change_item %}
+    <a href="{% url 'admin:laboratory_item_changelist' %}?status__exact=IN_STOCK" class="rehard-featured">
+      <strong>Revisar estoque <span aria-hidden="true">→</span></strong>
+      <span>Precificação e publicação no catálogo</span>
+    </a>
+  {% endif %}
+  {% if perms.donations.view_donation %}
+    <a href="{% url 'admin:donations_donation_changelist' %}">
+      <strong>Consultar doações <span aria-hidden="true">→</span></strong>
+      <span>Equipamentos, recebimentos e histórico</span>
+    </a>
+  {% endif %}
+  {% if perms.orders.view_order %}
+    <a href="{% url 'admin:orders_order_changelist' %}">
+      <strong>Acompanhar pedidos <span aria-hidden="true">→</span></strong>
+      <span>Reservas e pagamentos demonstrativos</span>
+    </a>
+  {% endif %}
+  {% if perms.catalog.view_category %}
+    <a href="{% url 'admin:catalog_category_changelist' %}">
+      <strong>Valores de referência <span aria-hidden="true">→</span></strong>
+      <span>Categorias e vigência dos valores</span>
+    </a>
+  {% endif %}
+</nav>
+{% endif %}
+{% if perms.orders.view_order or perms.orders.view_payment %}
+<nav aria-labelledby="pix-operations-title" class="rehard-admin-pix">
+  <div>
+    <h2 id="pix-operations-title">Conciliação do Pix Sandbox</h2>
+    <p>Consulte as ocorrências que exigem revisão.</p>
+  </div>
+  <div class="rehard-admin-pix-actions">
+    {% if perms.orders.view_order %}
+    <a href="{% url 'admin:orders_order_changelist' %}?pix_creation=uncertain">Tentativas de criação incertas <span aria-hidden="true">→</span></a>
+    {% endif %}
+    {% if perms.orders.view_payment %}
+    <a href="{% url 'admin:orders_payment_changelist' %}?reconciliation=required">Pagamentos após a reserva <span aria-hidden="true">→</span></a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+{{ block.super }}
+{% endblock %}
