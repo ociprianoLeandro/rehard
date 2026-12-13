@@ -29,18 +29,27 @@ export function AuthScreen({ mode, next }: { mode: AuthMode; next?: string | str
   return (
     <>
       <SiteHeader />
-      <main className="grid flex-1 bg-paper lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)]">
-        <section className="flex justify-center px-5 py-10 sm:px-10 sm:py-14 lg:order-2" aria-labelledby="auth-heading">
-          <div className="w-full min-w-0 max-w-[29rem]">
-            <nav aria-label="Acesso à conta" className="grid grid-cols-2 border border-line bg-line-strong p-1">
+      <main id="conteudo" tabIndex={-1} className="grid flex-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <section className="flex min-w-0 items-center justify-center px-4 py-8 sm:px-8 sm:py-12" aria-labelledby="auth-heading">
+          <div className="w-full max-w-[29rem]">
+            <h1 id="auth-heading" className="display text-[clamp(1.9rem,3.7vw,3.25rem)]">
+              {isRegistration ? "Criar conta no reHard" : "Entrar no reHard"}
+            </h1>
+            <p className="mt-3 max-w-[40ch] text-sm leading-relaxed text-slate sm:text-base">
+              {isRegistration
+                ? "Acompanhe suas doações, compras e pontos em um só lugar."
+                : "Acesse suas doações, pedidos e carteira de pontos."}
+            </p>
+
+            <nav aria-label="Acesso à conta" className="mt-6 flex gap-6 border-b border-line">
               {AUTH_ROUTES.map((route) => (
                 <Link
                   key={route.mode}
                   href={destination === PANEL_PATH ? route.href : { pathname: route.href, query: { next: destination } }}
                   aria-current={mode === route.mode ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center justify-center px-2 text-center text-sm font-medium",
-                    mode === route.mode ? "bg-white text-ink" : "text-slate hover:text-ink",
+                    "inline-flex min-h-11 items-center border-b-2 pb-1 text-sm font-semibold transition-colors",
+                    mode === route.mode ? "border-lime-dark text-ink" : "border-transparent text-slate hover:text-ink",
                   )}
                 >
                   {route.label}
@@ -48,39 +57,26 @@ export function AuthScreen({ mode, next }: { mode: AuthMode; next?: string | str
               ))}
             </nav>
 
-            <h1 id="auth-heading" className="display mt-8 text-4xl sm:text-5xl">
-              {isRegistration ? "Criar conta no reHard" : "Entrar no reHard"}
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
-              {isRegistration
-                ? "Crie sua conta para doar equipamentos e acompanhar o recebimento."
-                : "Acesse sua conta para registrar e acompanhar doações."}
-            </p>
-
             <AuthForm mode={mode} destination={destination} />
           </div>
         </section>
 
-        <section
-          className="relative isolate flex min-h-[15rem] items-end bg-ink px-6 py-8 text-bone sm:px-10 lg:order-1 lg:min-h-[40rem] lg:px-12 lg:pb-14 xl:px-16"
-          aria-labelledby="auth-donation-heading"
-        >
-          <Image
-            src="/img/login-bg.jpg"
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 49vw, 100vw"
-            className="-z-20 object-cover object-top"
-          />
-          <div className="absolute inset-0 -z-10 bg-linear-to-b from-ink/15 via-ink/65 to-ink" />
-          <div className="max-w-lg">
-            <p className="font-mono text-xs text-lime">Doação de hardware em João Pessoa</p>
-            <h2 id="auth-donation-heading" className="display mt-4 text-4xl sm:text-5xl lg:text-6xl">
-              Acompanhe seu equipamento da entrega à triagem
-            </h2>
-            <span className="accent-bar" />
+        <figure className="hidden min-w-0 flex-col overflow-hidden bg-ink text-bone lg:flex">
+          <div className="relative min-h-[26rem] flex-1">
+            <Image
+              src="/art/workbench.webp"
+              alt="Componentes e ferramentas organizados em uma bancada de manutenção"
+              fill
+              loading="eager"
+              sizes="(min-width: 1024px) 55vw, 1px"
+              className="object-cover object-center"
+            />
           </div>
-        </section>
+          <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-line px-7 py-5">
+            <span className="font-semibold text-bone">Recuperação de hardware em João Pessoa</span>
+            <span className="text-xs text-mist">Imagem ilustrativa</span>
+          </figcaption>
+        </figure>
       </main>
     </>
   );

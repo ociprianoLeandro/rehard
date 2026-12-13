@@ -14,12 +14,18 @@ async function expectImageLoaded(image: Locator) {
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
 }
 
+async function showCatalogFilters(main: Locator) {
+  const toggle = main.getByRole("button", { name: /^Filtros/ });
+  if (await toggle.isVisible()) await toggle.click();
+  await expect(main.getByRole("combobox", { name: "Categoria", exact: true })).toBeVisible();
+}
+
 test("visitante navega, pesquisa, filtra e confere detalhes e galeria públicos", async ({ page }, testInfo) => {
   const { token, gpu, monitor } = qa<CatalogFixture>("donor_catalog");
   const main = page.getByRole("main");
   await page.goto("/");
-  await expect(main.getByRole("heading", { name: /Seu hardware.*ainda tem história/ })).toBeVisible();
-  await expectImageLoaded(main.getByRole("img", { name: "Placa de vídeo e placa-mãe sobre uma bancada técnica" }));
+  await expect(main.getByRole("heading", { name: "Tecnologia em circulação.", exact: true })).toBeVisible();
+  await expectImageLoaded(main.getByRole("img", { name: "Computador compacto, gabinete aberto e componentes em uma composição ilustrativa" }));
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Catálogo" }).click();
   await expect(main.getByRole("heading", { name: "Catálogo" })).toBeVisible();
 
@@ -31,8 +37,8 @@ test("visitante navega, pesquisa, filtra e confere detalhes e galeria públicos"
   await expect(main.getByRole("link", { name: monitor.name })).toBeVisible();
   await expect(main.getByText("2 produtos encontrados")).toBeVisible();
 
-  await main.getByText("Filtros", { exact: true }).click();
-  await main.getByLabel("Categoria").selectOption("placa-de-video");
+  await showCatalogFilters(main);
+  await main.getByRole("combobox", { name: "Categoria", exact: true }).selectOption("placa-de-video");
   await main.getByRole("checkbox", { name: "A: funcionando, pouco uso" }).check();
   await main.getByLabel("Mínimo").fill("240");
   await main.getByLabel("Máximo").fill("230");
@@ -65,6 +71,13 @@ test("visitante navega, pesquisa, filtra e confere detalhes e galeria públicos"
   await expect(productPhoto).not.toHaveAttribute("src", firstSource ?? "");
   await expectImageLoaded(productPhoto);
   await testInfo.attach("catálogo-detalhe-segunda-foto", { body: await page.screenshot(), contentType: "image/png" });
+  const zoom = main.getByRole("button", { name: "Ampliar foto" });
+  await zoom.click();
+  const photoDialog = main.getByRole("dialog", { name: `Foto de ${gpu.name}` });
+  await expect(photoDialog.getByRole("button", { name: "Fechar" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(photoDialog).toBeHidden();
+  await expect(zoom).toBeFocused();
 
   await page.goBack();
   await expect(main.getByText("1 produto encontrado")).toBeVisible();
@@ -211,7 +224,9 @@ test("doador valida fotos e versões do termo, acompanha e cancela a própria do
   await next.click();
   await expect(main.getByText("Selecione pelo menos uma foto.")).toBeVisible();
   await expect(main.getByLabel("Defeito relatado")).toHaveAttribute("aria-invalid", "true");
-  await main.getByLabel("Defeito relatado").fill("Sem defeito aparente");
+  await main.getByRole("button", { name: "Informar que não há defeito aparente" }).click();
+  await expect(main.getByLabel("Defeito relatado")).toHaveValue("Sem defeito aparente");
+  await main.getByLabel("Condição declarada").fill("Marcas superficiais no suporte do monitor.");
 
   await photos.setInputFiles({ name: "manual.txt", mimeType: "text/plain", buffer: Buffer.from("fixture") });
   await expect(main.getByText("O arquivo manual.txt tem uma extensão inválida.")).toBeVisible();
@@ -222,6 +237,17 @@ test("doador valida fotos e versões do termo, acompanha e cancela a própria do
   await photos.setInputFiles(Array.from({ length: 6 }, (_, index) => uploadPNG(`quantidade-${index}.png`)));
   await expect(main.getByText("Envie até 5 fotos.")).toBeVisible();
 
+  const dragged = uploadPNG("arrastada.png");
+  const dataTransfer = await page.evaluateHandle(({ name, mimeType, bytes }) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([Uint8Array.from(bytes)], name, { type: mimeType }));
+    return transfer;
+  }, { name: dragged.name, mimeType: dragged.mimeType, bytes: [...dragged.buffer] });
+  await photos.dispatchEvent("dragover", { dataTransfer });
+  await photos.dispatchEvent("drop", { dataTransfer });
+  await dataTransfer.dispose();
+  await expect(main.getByText("1 de 5")).toBeVisible();
+  await main.getByRole("button", { name: "Remover arrastada.png" }).click();
   await photos.setInputFiles([uploadPNG("frente.png"), uploadPNG("verso.png")]);
   await expect(main.getByText("2 de 5")).toBeVisible();
   await next.click();
@@ -259,6 +285,7 @@ test("doador valida fotos e versões do termo, acompanha e cancela a própria do
   await expect(main.getByRole("heading", { name: /Doação #\d+/ })).toBeVisible();
   const donationId = Number(new URL(page.url()).pathname.split("/").at(-2));
   await expect(main.getByText(description)).toBeVisible();
+  await expect(main.getByText("Marcas superficiais no suporte do monitor.", { exact: true })).toBeVisible();
   const timeline = main.getByRole("heading", { name: "Linha do tempo" }).locator("..");
   await expect(timeline.getByText("Cadastrada")).toBeVisible();
   const downloadLink = main.getByRole("link", { name: "Baixar foto 1" });
@@ -291,11 +318,16 @@ test("doador valida fotos e versões do termo, acompanha e cancela a própria do
   }
 
   const cancel = main.getByRole("button", { name: "Cancelar doação" });
-  page.once("dialog", (dialog) => dialog.dismiss());
+  const confirmation = page.getByRole("dialog", { name: "Cancelar esta doação?" });
   await cancel.click();
-  await expect(cancel).toBeVisible();
-  page.once("dialog", (dialog) => dialog.accept());
+  await expect(confirmation.getByRole("button", { name: "Manter doação" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(confirmation).toBeHidden();
+  await expect(cancel).toBeFocused();
+  expect(qa("donor_donation_state", { id: donationId })).toEqual(expectedState);
   await cancel.click();
+  await confirmation.getByRole("button", { name: "Confirmar cancelamento" }).click();
+  await expect(confirmation).toBeHidden();
   await expect(timeline.getByText("Cancelada")).toBeVisible();
   await expect(cancel).toHaveCount(0);
   expect(qa("donor_donation_state", { id: donationId })).toEqual({
@@ -311,8 +343,14 @@ test("doador confere saldo total, comprometido, disponível, extrato e históric
   const account = qa<Account>("account");
   const fixture = qa<WalletFixture>("donor_wallet_seed", { email: account.email });
   await login(page, account);
-  await page.getByRole("link", { name: "Carteira" }).click();
   const main = page.getByRole("main");
+  const dashboardWallet = main.getByRole("region", { name: "Carteira de pontos" });
+  await expect(dashboardWallet.getByText("80 pts", { exact: true })).toBeVisible();
+  await expect(dashboardWallet.getByText("120 pts", { exact: true })).toBeVisible();
+  await expect(dashboardWallet.getByText("40 pts", { exact: true })).toBeVisible();
+  await expect(main.getByRole("region", { name: "Próximas ações" }).getByRole("link", { name: "Ver pedido" })).toHaveAttribute("href", /\/painel\/pedidos\/\d+\//);
+  await expect(main.getByRole("region", { name: "Pedidos recentes" }).getByText("Aguardando pagamento", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Carteira" }).click();
   await expect(main.getByRole("heading", { name: "Carteira de pontos" })).toBeVisible();
   const balance = main.getByText("Saldo total de pontos", { exact: true }).locator("..");
   await expect(balance.getByText("120", { exact: true })).toBeVisible();
@@ -368,7 +406,7 @@ test.describe("Responsividade e acessibilidade básica do site e painel doador",
     catalog = qa<CatalogFixture>("donor_catalog");
   });
 
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
     test(`${width}px`, async ({ page }, testInfo) => {
       const account = qa<Account>("account");
       const main = page.getByRole("main");
@@ -376,6 +414,11 @@ test.describe("Responsividade e acessibilidade básica do site e painel doador",
 
       await test.step("Home, catálogo e detalhes", async () => {
         await page.goto("/");
+        const skip = page.getByRole("link", { name: "Ir para o conteúdo" });
+        await page.keyboard.press("Tab");
+        await expect(skip).toBeFocused();
+        await page.keyboard.press("Enter");
+        await expect(main).toBeFocused();
         const catalogLink = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Catálogo" });
         await expectFits(page, [catalogLink, main.getByRole("link", { name: "Quero doar" })]);
         await catalogLink.click();
@@ -391,8 +434,12 @@ test.describe("Responsividade e acessibilidade básica do site e painel doador",
         await expect(page).toHaveURL(new RegExp(`[?&]q=${catalog.token}`));
         const details = main.getByRole("link", { name: catalog.gpu.name });
         await expect(details).toBeVisible();
-        await main.getByText("Filtros", { exact: true }).click();
-        await expectFits(page, [main.getByLabel("Categoria"), main.getByLabel("Mínimo"), main.getByRole("button", { name: "Aplicar filtros" })]);
+        await showCatalogFilters(main);
+        await expectFits(page, [
+          main.getByRole("combobox", { name: "Categoria", exact: true }),
+          main.getByLabel("Mínimo"),
+          main.getByRole("button", { name: "Aplicar filtros" }),
+        ]);
         await details.click();
         const buy = main.getByRole("link", { name: "Comprar" });
         await expect(buy).toBeVisible();

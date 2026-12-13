@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, ButtonLink, Loading, Notice, PageTitle, StatusPill, cn } from "@/components/ui";
+import { DonationListRow } from "@/components/donations/donation-list-row";
+import { Button, ButtonLink, EmptyState, Loading, Notice, PageTitle, Pagination, cn } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
-import { formatDonationDate, type DonationList } from "@/lib/donations";
+import type { DonationList } from "@/lib/donations";
 
 const LIST_URL = "/api/donations/";
 
@@ -18,8 +18,6 @@ const statusFilters = [
   { value: "RECYCLED", label: "Recicladas" },
   { value: "CANCELLED", label: "Canceladas" },
 ];
-
-const rowGrid = "md:grid-cols-[5.5rem_minmax(0,1fr)_7.5rem_8rem_1.5rem]";
 
 export default function DonationsPage() {
   const router = useRouter();
@@ -66,36 +64,35 @@ export default function DonationsPage() {
   const nextPage = page?.next;
 
   return (
-    <main className="flex-1 bg-paper">
-      <section className="tech-grid border-b border-ink-line bg-ink">
-        <div className="container-page pt-8 sm:pt-12">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <PageTitle title="Minhas doações" dark />
-            <ButtonLink href="/painel/doacoes/nova/">Nova doação</ButtonLink>
-          </div>
-
-          <div role="group" aria-label="Filtrar por status" className="mt-8 flex flex-wrap gap-1 sm:gap-2">
-            {statusFilters.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={selectedStatus === value}
-                onClick={() => filterStatus(value)}
-                className={cn(
-                  "min-h-10 border-b-2 px-2 py-2 font-mono text-xs focus-visible:outline-lime sm:px-3",
-                  selectedStatus === value
-                    ? "border-lime text-bone"
-                    : "border-transparent text-mist hover:text-bone",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+    <main id="conteudo" tabIndex={-1} className="container-page flex-1 py-8 sm:py-12">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <PageTitle title="Minhas doações" size="md" />
+          <p className="mt-2 text-sm text-slate">Consulte o status de entrega e triagem dos seus equipamentos.</p>
         </div>
-      </section>
+        <ButtonLink href="/painel/doacoes/nova/">Nova doação <span aria-hidden="true">↗</span></ButtonLink>
+      </header>
 
-      <div className="container-page py-8 sm:py-10" aria-busy={!page && !error}>
+      <div role="group" aria-label="Filtrar por status" className="mt-7 flex flex-wrap gap-2 border-t border-line pt-5">
+        {statusFilters.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={selectedStatus === value}
+            onClick={() => filterStatus(value)}
+            className={cn(
+              "min-h-10 rounded-full border px-3 py-2 text-sm font-medium transition-colors",
+              selectedStatus === value
+                ? "border-lime-dark bg-lime-soft text-ink"
+                : "border-line bg-white text-slate hover:border-lime-dark hover:text-ink",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="pt-5" aria-busy={!page && !error}>
         {error && (
           <div className="card-white p-5 sm:p-6">
             <Notice tone="error" role="alert">Não foi possível carregar suas doações.</Notice>
@@ -112,71 +109,34 @@ export default function DonationsPage() {
             </Button>
           </div>
         )}
-        {!page && !error && <Loading>Carregando doações…</Loading>}
+        {!page && !error && <Loading skeleton>Carregando doações…</Loading>}
 
         {page && page.results.length === 0 && (
-          <section className="card-white p-5 sm:p-8">
-            <h2 className="display text-3xl">
-              {selectedStatus ? "Nenhuma doação com este status" : "Você ainda não cadastrou uma doação"}
-            </h2>
-            {selectedStatus ? (
-              <Button type="button" variant="outline" onClick={() => filterStatus("")} className="mt-4">
-                Ver todas as doações
-              </Button>
-            ) : (
-              <ButtonLink href="/painel/doacoes/nova/" className="mt-4">Cadastrar doação</ButtonLink>
-            )}
-          </section>
+          <EmptyState
+            title={selectedStatus ? "Nenhuma doação com este status" : "Você ainda não cadastrou uma doação"}
+            action={selectedStatus ? (
+              <Button variant="outline" onClick={() => filterStatus("")}>Ver todas as doações</Button>
+            ) : <ButtonLink href="/painel/doacoes/nova/">Cadastrar doação</ButtonLink>}
+          >
+            {!selectedStatus && "Depois de cadastrar um equipamento, acompanhe por aqui o recebimento e a triagem."}
+          </EmptyState>
         )}
 
         {page && page.results.length > 0 && (
           <>
-            <p role="status" className="mb-4 font-mono text-xs text-slate">
+            <p role="status" className="mb-3 text-sm text-slate">
               {page.count.toLocaleString("pt-BR")} {page.count === 1 ? "doação" : "doações"}
             </p>
-            <div className="card-white">
-              <div aria-hidden="true" className={cn("hidden gap-3 bg-line-strong px-5 py-3 font-mono text-xs text-slate md:grid", rowGrid)}>
-                <span>Doação</span>
-                <span>Equipamento</span>
-                <span>Cadastro</span>
-                <span>Status</span>
-              </div>
-              <ul className="divide-y divide-line" aria-label="Doações cadastradas">
-                {page.results.map((donation) => (
-                  <li key={donation.id}>
-                    <Link
-                      href={`/painel/doacoes/${donation.id}/`}
-                      className={cn(
-                        "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-4 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink sm:px-5",
-                        rowGrid,
-                      )}
-                    >
-                      <span className="break-all font-mono text-xs text-slate">#{donation.id}</span>
-                      <span className="col-span-2 row-start-2 min-w-0 md:col-span-1 md:row-auto">
-                        <span className="line-clamp-2 text-base font-medium [overflow-wrap:anywhere]">{donation.description}</span>
-                        <span className="mt-1 block font-mono text-xs text-slate [overflow-wrap:anywhere]">{donation.category_name}</span>
-                      </span>
-                      <time dateTime={donation.created_at} className="font-mono text-xs text-slate">
-                        {formatDonationDate(donation.created_at)}
-                      </time>
-                      <span className="col-start-2 row-start-1 justify-self-end md:col-start-auto md:row-auto md:justify-self-start">
-                        <StatusPill status={donation.status_label} />
-                      </span>
-                      <span aria-hidden="true" className="justify-self-end text-slate">→</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className="card-white divide-y divide-line" aria-label="Doações cadastradas">
+              {page.results.map((donation) => <DonationListRow key={donation.id} donation={donation} />)}
+            </ul>
             {(previousPage || nextPage) && (
-              <nav aria-label="Páginas de doações" className="mt-5 flex flex-wrap gap-3">
-                {previousPage && (
-                  <Button type="button" variant="outline" onClick={() => loadPage(previousPage)}>Anterior</Button>
-                )}
-                {nextPage && (
-                  <Button type="button" variant="outline" onClick={() => loadPage(nextPage)}>Próxima</Button>
-                )}
-              </nav>
+              <Pagination
+                label="Páginas de doações"
+                className="mt-5"
+                previous={previousPage ? () => loadPage(previousPage) : null}
+                next={nextPage ? () => loadPage(nextPage) : null}
+              />
             )}
           </>
         )}

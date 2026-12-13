@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, Loading, Notice, PageTitle, cn } from "@/components/ui";
+import { Button, ButtonLink, Loading, Notice, PageTitle, Pagination, cn } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 
 const TYPES = [
@@ -51,9 +51,9 @@ function MovementRow({ movement }: { movement: Movement }) {
     <li className="grid gap-4 border-t border-line px-4 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6">
       <div className="min-w-0">
         <p className="mt-1 font-medium wrap-anywhere">{movement.description || movement.kind_label}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-slate">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate">
           <span className={cn(
-            "border px-2 py-1",
+            "rounded-full border px-2 py-1 font-medium",
             credit ? "border-lime bg-lime-soft text-lime-dark" : "border-line bg-paper-2 text-slate",
           )}>
             {credit ? "Crédito" : "Débito"}
@@ -64,19 +64,23 @@ function MovementRow({ movement }: { movement: Movement }) {
               Doação #{movement.donation}
             </Link>
           )}
-          {movement.order !== null && <span>Pedido #{movement.order}</span>}
+          {movement.order !== null && (
+            <Link href={`/painel/pedidos/${movement.order}/`} className="underline underline-offset-2">
+              Pedido #{movement.order}
+            </Link>
+          )}
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-4 sm:min-w-52 sm:text-right">
         <div>
-          <dt className="font-mono text-xs text-slate">Pontos</dt>
-          <dd className={cn("mt-1 font-mono text-sm font-medium", credit && "text-lime-dark")}>
+          <dt className="text-xs text-slate">Pontos</dt>
+          <dd className={cn("mt-1 text-base font-semibold tabular-nums", credit && "text-lime-dark")}>
             {movement.signed_points > 0 ? "+" : "−"}{pointFormat.format(Math.abs(movement.signed_points))}
           </dd>
         </div>
         <div>
-          <dt className="font-mono text-xs text-slate">Saldo após</dt>
-          <dd className="mt-1 font-mono text-sm">{pointFormat.format(movement.balance_after)}</dd>
+          <dt className="text-xs text-slate">Saldo após</dt>
+          <dd className="mt-1 text-base tabular-nums">{pointFormat.format(movement.balance_after)}</dd>
         </div>
       </dl>
     </li>
@@ -130,55 +134,66 @@ export default function WalletPage() {
   }, [router, selection]);
 
   return (
-    <main className="flex-1 bg-paper pb-12">
-      <section className="tech-grid border-b border-ink-line bg-ink py-9 text-bone sm:py-12">
-        <div className="container-page flex flex-wrap items-end justify-between gap-6">
-          <PageTitle title="Carteira de pontos" dark />
-          <div className="w-full min-w-0 sm:w-auto" aria-live="polite">
-            <p className="font-mono text-xs text-mist">Saldo total de pontos</p>
-            <p className="display mt-2 flex flex-wrap items-baseline gap-x-2 text-6xl text-lime sm:text-7xl">
-              <span className="min-w-0 wrap-anywhere">{typeof balance?.balance === "number" ? pointFormat.format(balance.balance) : "—"}</span>
-              <span className="text-2xl text-bone">pts</span>
-            </p>
-            {balance && (
-              <p className="mt-2 text-sm text-mist">
-                {pointFormat.format(balance.available)} disponíveis para compras
-                {balance.committed > 0 && (
-                  <span> · {pointFormat.format(balance.committed)} comprometidos em reserva</span>
-                )}
-              </p>
-            )}
-            {balance === undefined && <p className="sr-only">Carregando saldo…</p>}
-            {balance === null && (
-              <div className="mt-3">
-                <p className="text-sm text-red-300">Não foi possível carregar o saldo.</p>
-                <Button
-                  className="mt-2"
-                  size="sm"
-                  variant="outline-dark"
-                  onClick={() => {
-                    setBalance(undefined);
-                    setBalanceAttempt((current) => current + 1);
-                  }}
-                >
-                  Recarregar saldo
-                </Button>
-              </div>
-            )}
-          </div>
+    <main id="conteudo" tabIndex={-1} className="container-page flex-1 py-8 sm:py-12">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <PageTitle title="Carteira de pontos" size="md" />
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate">
+            A triagem concluída gera créditos. Os pontos são pessoais e servem como desconto no catálogo.
+          </p>
         </div>
+        <ButtonLink href="/catalogo/" variant="outline">Explorar catálogo <span aria-hidden="true">↗</span></ButtonLink>
+      </header>
+
+      <section className="card-white mt-6 overflow-hidden" aria-label="Resumo da carteira" aria-live="polite">
+        {balance ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3">
+            <div className="col-span-2 min-w-0 bg-ink p-4 text-bone sm:col-span-1 sm:p-5">
+              <p className="wrap-anywhere text-sm text-mist">
+                <span className="mb-1 block text-4xl font-semibold tabular-nums tracking-tight text-white">{pointFormat.format(balance.available)}</span>{" "}
+                disponíveis para compras
+              </p>
+            </div>
+            <div className="min-w-0 p-4 sm:p-5">
+              <p className="wrap-anywhere text-3xl font-semibold tabular-nums tracking-tight">
+                {pointFormat.format(balance.balance)}
+              </p>
+              <p className="mt-1 text-sm text-slate">Saldo total de pontos</p>
+            </div>
+            <div className="min-w-0 border-l border-line p-4 sm:p-5">
+              <p className="wrap-anywhere text-sm text-slate">
+                <span className="mb-1 block text-3xl font-semibold tabular-nums tracking-tight text-ink">{pointFormat.format(balance.committed)}</span>{" "}
+                comprometidos em reserva
+              </p>
+            </div>
+          </div>
+        ) : balance === undefined ? (
+          <Loading className="p-5">Carregando saldo…</Loading>
+        ) : (
+          <div className="p-4 sm:p-5">
+            <Notice tone="error" role="alert">Não foi possível carregar o saldo.</Notice>
+            <Button
+              className="mt-3"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setBalance(undefined);
+                setBalanceAttempt((current) => current + 1);
+              }}
+            >
+              Recarregar saldo
+            </Button>
+          </div>
+        )}
       </section>
 
-      <div className="container-page pt-8">
+      <div className="pt-6">
         <section className="card-white" aria-labelledby="statement-heading" aria-busy={!current}>
           <header className="flex flex-wrap items-start justify-between gap-4 px-4 py-5 sm:px-6">
             <div>
-              <h2 id="statement-heading" className="display text-3xl">Extrato de movimentações</h2>
-              <p className="mt-2 max-w-md text-sm text-slate">
-                A triagem concluída gera créditos. O saldo é pessoal e serve exclusivamente como desconto nas compras do catálogo.
-              </p>
+              <h2 id="statement-heading" className="text-xl font-semibold tracking-tight">Extrato de movimentações</h2>
             </div>
-            <div role="group" aria-label="Tipo de movimentação" className="grid w-full grid-cols-3 border border-line bg-line-strong p-1 sm:w-auto">
+            <div role="group" aria-label="Tipo de movimentação" className="grid w-full grid-cols-3 gap-1 rounded-lg border border-line bg-paper p-1 sm:w-auto">
               {TYPES.map(({ label, value }) => (
                 <button
                   key={value}
@@ -186,8 +201,8 @@ export default function WalletPage() {
                   aria-pressed={selection.kind === value}
                   onClick={() => setSelection({ kind: value, page: 1 })}
                   className={cn(
-                    "min-h-10 px-2 text-sm font-medium sm:px-3",
-                    selection.kind === value ? "bg-white text-ink" : "text-slate hover:text-ink",
+                    "min-h-10 rounded-md px-2 text-sm font-medium transition-colors sm:px-3",
+                    selection.kind === value ? "bg-white text-ink ring-1 ring-line" : "text-slate hover:bg-white hover:text-ink",
                   )}
                 >
                   {label}
@@ -196,7 +211,7 @@ export default function WalletPage() {
             </div>
           </header>
 
-          {!current && <Loading className="border-t border-line px-4 py-6 sm:px-6">Carregando extrato…</Loading>}
+          {!current && <Loading skeleton className="border-t border-line px-4 py-6 sm:px-6">Carregando extrato…</Loading>}
           {current && !statement && (
             <div className="border-t border-line px-4 py-6 sm:px-6">
               <Notice tone="error" role="alert">Não foi possível carregar o extrato.</Notice>
@@ -217,27 +232,14 @@ export default function WalletPage() {
                 </p>
               )}
               {(statement.previous || statement.next) && (
-                <nav aria-label="Páginas do extrato" className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-4 sm:px-6">
-                  <span className="font-mono text-xs text-slate">Página {selection.page} de {totalPages}</span>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={!statement.previous}
-                      onClick={() => setSelection({ ...selection, page: selection.page - 1 })}
-                    >
-                      Anterior
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={!statement.next}
-                      onClick={() => setSelection({ ...selection, page: selection.page + 1 })}
-                    >
-                      Próxima
-                    </Button>
-                  </div>
-                </nav>
+                <Pagination
+                  label="Páginas do extrato"
+                  className="border-t border-line px-4 py-4 sm:px-6"
+                  previous={statement.previous ? () => setSelection({ ...selection, page: selection.page - 1 }) : null}
+                  next={statement.next ? () => setSelection({ ...selection, page: selection.page + 1 }) : null}
+                >
+                  Página {selection.page} de {totalPages}
+                </Pagination>
               )}
             </>
           )}
