@@ -1,34 +1,32 @@
 import Link from "next/link";
-import { ButtonLink, Logo } from "./ui";
+import { ButtonLink, Logo, cn } from "./ui";
 
 const links = [
+  { href: "/catalogo/", label: "Catálogo" },
   { href: "/#como-funciona", label: "Como funciona" },
   { href: "/#triagem", label: "Triagem" },
-  { href: "/catalogo/", label: "Catálogo" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ current }: { current?: "catalog" | "product" }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-ink-line bg-ink text-bone">
-      <div className="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+    <header className="border-b border-line bg-paper-2 text-ink">
+      <div className="container-page grid min-h-18 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 pt-2.5 md:grid-cols-[1fr_auto_1fr] md:gap-x-5 md:py-2.5">
         <Logo />
-        {/* No celular o menu desce para uma segunda linha, com os três destinos. */}
-        <nav
-          aria-label="Navegação principal"
-          className="order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto text-sm md:order-none md:mx-0 md:w-auto md:gap-2"
-        >
-          {links.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="shrink-0 border-b-2 border-transparent px-1 py-2 text-mist transition-colors hover:border-lime hover:text-bone md:px-2"
-            >
-              {label}
-            </Link>
-          ))}
+        <nav aria-label="Navegação principal" className="col-span-2 row-start-2 -mx-2 flex flex-wrap items-center gap-x-1 md:col-span-1 md:row-auto md:mx-0 md:gap-x-2">
+          {links.map(({ href, label }) => {
+            const active = href === "/catalogo/" && current;
+            return (
+              <Link key={href} href={href} aria-current={active ? (current === "catalog" ? "page" : "location") : undefined} className={cn(
+                "inline-flex min-h-11 items-center rounded-control px-2 text-sm font-bold transition-colors hover:bg-lime-soft hover:text-ink sm:px-3",
+                active ? "bg-lime-soft text-ink" : "text-slate",
+              )}>
+                {label}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="flex items-center gap-3 sm:gap-5">
-          <Link href="/login/" className="py-2 text-sm transition-colors hover:text-lime">Entrar</Link>
+        <div className="flex items-center justify-end gap-1.5 sm:gap-3">
+          <ButtonLink href="/login/" size="sm" variant="ghost">Entrar</ButtonLink>
           <ButtonLink href="/painel/doacoes/nova/" size="sm">Quero doar</ButtonLink>
         </div>
       </div>
@@ -38,34 +36,27 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="tech-grid border-t border-ink-line bg-ink text-bone">
-      <div className="container-page grid gap-8 py-10 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0">
-          <Logo />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">
-            Doação, triagem e reaproveitamento de hardware em João Pessoa, PB. O que volta a funcionar ganha nova casa; o
-            resto segue para reciclagem responsável.
-          </p>
+    <footer className="focus-on-dark border-t border-ink-line bg-ink text-bone">
+      <div className="container-page grid gap-7 py-8 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-6 sm:py-11">
+        <div>
+          <Logo dark />
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-mist">Projeto acadêmico de economia circular e recuperação de hardware em João Pessoa, PB.</p>
         </div>
-        <nav aria-label="Rodapé: plataforma" className="text-sm">
-          <p className="font-mono text-xs uppercase tracking-wider text-lime">Plataforma</p>
-          <ul className="mt-3 space-y-2">
-            <li><Link href="/catalogo/" className="text-mist transition-colors hover:text-bone">Ver o catálogo</Link></li>
-            <li><Link href="/#como-funciona" className="text-mist transition-colors hover:text-bone">Como funciona</Link></li>
-            <li><Link href="/#triagem" className="text-mist transition-colors hover:text-bone">Triagem no laboratório</Link></li>
+        <nav aria-label="Plataforma no rodapé" className="text-sm">
+          <h2 className="font-bold text-bone">Plataforma</h2>
+          <ul className="mt-2">
+            <li><Link href="/catalogo/" className="inline-flex min-h-9 items-center text-mist hover:text-lime">Explorar catálogo</Link></li>
+            <li><Link href="/#como-funciona" className="inline-flex min-h-9 items-center text-mist hover:text-lime">Como doar</Link></li>
+            <li><Link href="/#triagem" className="inline-flex min-h-9 items-center text-mist hover:text-lime">Triagem no laboratório</Link></li>
           </ul>
         </nav>
-        <nav aria-label="Rodapé: conta" className="text-sm">
-          <p className="font-mono text-xs uppercase tracking-wider text-lime">Conta</p>
-          <ul className="mt-3 space-y-2">
-            <li><Link href="/login/" className="text-mist transition-colors hover:text-bone">Acessar minha conta</Link></li>
-            <li><Link href="/cadastro/" className="text-mist transition-colors hover:text-bone">Cadastrar-se</Link></li>
-            <li><Link href="/painel/doacoes/nova/" className="text-mist transition-colors hover:text-bone">Doar um equipamento</Link></li>
+        <nav aria-label="Conta no rodapé" className="text-sm">
+          <h2 className="font-bold text-bone">Conta</h2>
+          <ul className="mt-2">
+            <li><Link href="/login/" className="inline-flex min-h-9 items-center text-mist hover:text-lime">Acessar minha conta</Link></li>
+            <li><Link href="/cadastro/" className="inline-flex min-h-9 items-center text-mist hover:text-lime">Cadastrar-se</Link></li>
           </ul>
         </nav>
-      </div>
-      <div className="border-t border-ink-line">
-        <p className="container-page py-4 font-mono text-xs text-mist">reHard · hardware com segunda vida</p>
       </div>
     </footer>
   );

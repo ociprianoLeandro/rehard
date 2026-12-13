@@ -1,20 +1,19 @@
 "use client";
 
-import Link from "next/link";
+import { Button, ButtonLink, PageTitle } from "@/components/ui";
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
+export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
-    <main className="container-page flex flex-1 flex-col justify-center py-16 sm:py-24">
-      <p className="font-mono text-xs uppercase tracking-wider text-slate">Falha temporária</p>
-      <h1 className="display mt-4 text-5xl">Não foi possível carregar esta página.</h1>
+    <main id="conteudo" tabIndex={-1} className="container-page flex flex-1 flex-col justify-center py-12 sm:py-20">
+      <PageTitle eyebrow="Falha temporária" title="Não foi possível carregar esta página." />
       <p role="alert" className="mt-5 max-w-xl text-slate">
         Tente novamente. Se uma operação de compra ou doação estava em andamento,
         consulte o histórico antes de repetir o envio.
       </p>
-      <div className="mt-8 flex flex-wrap gap-4">
-        <button type="button" onClick={reset} className="bg-lime px-5 py-3 font-medium text-ink">Tentar novamente</button>
-        <Link href="/painel/" className="border border-ink px-5 py-3 font-medium">Acessar painel</Link>
-        <Link href="/" className="px-5 py-3 font-medium underline">Voltar ao início</Link>
+      <div className="mt-6 flex flex-wrap gap-2.5">
+        <Button onClick={() => retry()}>Tentar novamente</Button>
+        <ButtonLink href="/painel/" variant="outline">Acessar painel</ButtonLink>
+        <ButtonLink href="/" variant="ghost">Voltar ao início</ButtonLink>
       </div>
     </main>
   );

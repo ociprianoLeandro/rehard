@@ -1,165 +1,127 @@
 import Image from "next/image";
 import Link from "next/link";
-import hero from "../../public/img/hero-gpu.jpg";
-import bench from "../../public/img/lab-bench.jpg";
+import cover from "../../public/art/circulation.webp";
+import repair from "../../public/art/workbench.webp";
+import { CatalogPreview } from "@/components/catalog/catalog-preview";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
-import { ButtonLink, PageTitle, StatusPill } from "@/components/ui";
+import { ButtonLink } from "@/components/ui";
 
-const steps = [
+const journey = [
   {
-    title: "Cadastre o equipamento",
-    description: "Escolha a categoria, descreva o equipamento e anexe fotos. Confira a estimativa de pontos e aceite o termo antes de confirmar.",
-    status: "Cadastrada",
-  },
-  {
-    title: "Entregue em João Pessoa",
-    description: "Combine a entrega com a equipe. Leve o equipamento e informe o número da doação para registrar o recebimento.",
-    status: "Recebida",
+    title: "Doe o que está parado",
+    body: "Cadastre o equipamento, inclua fotos e combine a entrega em João Pessoa. O painel mostra o status de cada doação.",
   },
   {
     title: "Acompanhe a avaliação",
-    description: "A equipe avalia o equipamento e decide o que pode ser reaproveitado. A triagem determina os pontos finais.",
-    status: "Em triagem",
+    body: "O laboratório testa os componentes e registra o laudo. Peças com reparo viável passam pela bancada antes de voltar ao uso.",
+  },
+  {
+    title: "Prolongue a vida útil",
+    body: "Itens recuperados podem chegar ao catálogo. O que não pode ser recuperado segue para a reciclagem com registro.",
   },
 ];
 
-const levels = [
-  { level: "A", title: "Funcionando, pouco uso", text: "Vai para o catálogo após a revisão.", tone: "border-lime bg-lime-soft text-lime-dark" },
-  { level: "B", title: "Funcionando, com marcas", text: "Marcas de uso descritas no laudo.", tone: "border-sky-300 bg-sky-50 text-sky-900" },
-  { level: "C", title: "Defeito com reparo viável", text: "Passa pela bancada de reparo antes do estoque.", tone: "border-amber-300 bg-amber-50 text-amber-900" },
-  { level: "D", title: "Irrecuperável", text: "Nunca é vendido. Segue para reciclagem registrada.", tone: "border-slate/45 bg-paper-2 text-slate" },
-];
-
-const commitments = [
-  { label: "Dados", text: "Discos e SSDs só saem do laboratório depois do apagamento seguro registrado." },
-  { label: "Pontos", text: "Cada doação concluída vira pontos na carteira, que podem virar desconto no catálogo." },
-  { label: "Descarte", text: "O que não tem conserto é enviado à reciclagem com registro de data e responsável." },
+const grades = [
+  ["A", "Funciona, com pouco uso", "Pode seguir para o catálogo após revisão."],
+  ["B", "Funciona, com marcas de uso", "O laudo descreve os sinais de uso."],
+  ["C", "Precisa de reparo", "Volta ao estoque se o reparo for concluído."],
+  ["D", "Irrecuperável", "Segue para reciclagem registrada."],
 ];
 
 export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1">
-        <section className="tech-grid relative overflow-hidden bg-ink text-bone">
-          <div className="container-page grid items-center gap-8 py-10 sm:py-16 lg:grid-cols-[1fr_minmax(0,1.1fr)] lg:gap-12">
-            <div className="min-w-0">
-              <PageTitle
-                dark
-                size="xl"
-                eyebrow="Doação e reaproveitamento em João Pessoa"
-                title={<>Seu hardware<br className="hidden sm:block" /> ainda tem história.</>}
-              />
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-bone/85">
-                Doe peças ou equipamentos ao reHard. A equipe do laboratório avalia o que pode ser reaproveitado, e você acompanha o status da doação pelo painel.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <ButtonLink href="/painel/doacoes/nova/" size="lg">Quero doar <span aria-hidden="true">→</span></ButtonLink>
-                <ButtonLink href="#como-funciona" variant="outline-dark" size="lg">Como funciona</ButtonLink>
-              </div>
-              <ul className="mt-9 grid max-w-lg grid-cols-3 border-t border-ink-line pt-5 font-mono text-xs text-mist">
-                <li><span className="display block text-3xl text-lime">A–D</span>níveis de triagem</li>
-                <li><span className="display block text-3xl text-lime">30 min</span>de reserva no Pix</li>
-                <li><span className="display block text-3xl text-lime">Pontos</span>viram desconto</li>
-              </ul>
-            </div>
-            <div className="relative min-w-0 bg-lime [clip-path:polygon(7%_0,100%_0,100%_100%,7%_100%,0_50%)]">
-              <Image
-                src={hero}
-                alt="Placa de vídeo e placa-mãe sobre uma bancada técnica"
-                preload
-                sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw"
-                className="h-56 w-full object-cover [clip-path:polygon(calc(7%_+_2px)_0,100%_0,100%_100%,calc(7%_+_2px)_100%,2px_50%)] sm:h-[380px] lg:h-[470px]"
-              />
-              <p className="absolute bottom-3 right-3 bg-ink/85 px-2 py-1 font-mono text-[11px] text-lime" aria-hidden="true">
-                LAB · JPA
-              </p>
+      <main id="conteudo" tabIndex={-1} className="flex-1">
+        <section className="focus-on-dark relative isolate overflow-hidden bg-ink text-bone lg:grid lg:min-h-[clamp(34rem,46vw,48rem)] lg:items-center">
+          <div className="container-page relative z-10 pt-10 pb-5 sm:py-12 lg:py-18">
+            <p className="mb-4 text-sm font-bold text-action sm:mb-6">Recuperação de hardware em João Pessoa</p>
+            <h1 className="display max-w-[9ch] text-[clamp(3rem,11vw,5.25rem)] leading-[0.98] tracking-[-0.055em] lg:text-[clamp(4.25rem,7.4vw,7.25rem)]">
+              Tecnologia em circulação<span className="text-action">.</span>
+            </h1>
+            <p className="mt-5 max-w-[38ch] text-base leading-relaxed text-bone sm:mt-7 sm:text-xl">
+              Doe equipamentos parados, acompanhe a recuperação e encontre peças revisadas que podem voltar ao uso.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-8">
+              <ButtonLink href="/painel/doacoes/nova/" size="lg">Quero doar <span aria-hidden="true">→</span></ButtonLink>
+              <ButtonLink href="/catalogo/" size="lg" variant="outline-dark">Ver catálogo</ButtonLink>
             </div>
           </div>
+          <figure className="relative mx-auto aspect-[16/8] w-full max-w-[1730px] lg:absolute lg:inset-0 lg:aspect-auto">
+            <Image
+              src={cover}
+              alt="Computador compacto, gabinete aberto e componentes em uma composição ilustrativa"
+              preload
+              fill
+              sizes="(min-width: 1730px) 1730px, 100vw"
+              className="object-cover object-right lg:object-[center_53%]"
+            />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-b from-ink/65 via-transparent to-transparent lg:bg-linear-to-r lg:from-ink/90 lg:via-ink/20 lg:to-transparent" />
+            <figcaption className="absolute right-4 bottom-3 rounded-control bg-ink/90 px-2 py-1 text-xs text-bone sm:right-6 sm:bottom-5">
+              Imagem ilustrativa
+            </figcaption>
+          </figure>
         </section>
 
-        <section id="como-funciona" className="container-page py-12 sm:py-20">
-          <p className="eyebrow">Passo a passo</p>
-          <h2 className="display mt-3 text-4xl sm:text-5xl">Do cadastro à triagem</h2>
-          <span className="accent-bar" aria-hidden="true" />
-          <ol className="mt-8 grid gap-3 sm:gap-4 lg:grid-cols-3">
-            {steps.map((step, index) => (
-              <li key={step.status} className="card-white relative overflow-hidden p-5 sm:p-6">
-                <span className="display pointer-events-none absolute -right-1 -top-3 text-8xl text-line" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div className="relative">
-                  <StatusPill status={step.status} />
-                  <h3 className="display mt-4 text-3xl">{step.title}</h3>
-                  <p className="mt-3 leading-relaxed text-slate">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <CatalogPreview />
 
-        <section id="triagem" className="border-y border-line bg-paper-2">
-          <div className="container-page grid items-center gap-7 py-12 sm:py-16 lg:grid-cols-2 lg:gap-12">
-            <div className="relative">
-              <Image
-                src={bench}
-                alt="Equipamentos de teste em uma bancada de manutenção"
-                sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw"
-                className="h-56 w-full border border-line object-cover sm:h-80"
-              />
-              <span className="absolute -bottom-2 -left-2 h-2 w-24 bg-lime" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <p className="eyebrow">Laboratório</p>
-              <h2 className="display mt-3 text-4xl sm:text-5xl">O que acontece na bancada</h2>
-              <span className="accent-bar" aria-hidden="true" />
-              <p className="mt-5 max-w-lg text-lg leading-relaxed text-slate">
-                Depois do recebimento, o laboratório avalia o estado dos equipamentos. Peças aproveitáveis podem ser recondicionadas. O material irrecuperável segue para reciclagem.
-              </p>
-              <Link href="/painel/doacoes/" className="link-underline mt-5 inline-block font-medium">Acompanhar minhas doações</Link>
-            </div>
-          </div>
-          <div className="container-page pb-12 sm:pb-16">
-            <h3 className="data-label">Níveis de conservação atribuídos no laudo</h3>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {levels.map(({ level, title, text, tone }) => (
-                <li key={level} className="card-white flex gap-4 p-4">
-                  <span className={`display grid size-12 shrink-0 place-items-center border text-3xl ${tone}`} aria-hidden="true">{level}</span>
-                  <div className="min-w-0">
-                    <p className="font-medium"><span className="sr-only">Nível {level}: </span>{title}</p>
-                    <p className="mt-1 text-sm text-slate">{text}</p>
+        <section id="como-funciona" className="border-y border-line bg-paper-2">
+          <div className="container-page py-10 sm:py-15 lg:py-18">
+            <h2 className="display mb-7 max-w-[22ch] text-3xl sm:text-5xl">Da doação ao próximo uso</h2>
+            <ol className="divide-y divide-line border-y border-line md:grid md:grid-cols-3 md:divide-x md:divide-y-0">
+              {journey.map(({ title, body }, index) => (
+                <li key={title} className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-3 py-5 md:block md:px-5 md:py-6 lg:px-8">
+                  <span aria-hidden="true" className="font-display text-3xl leading-none font-bold text-lime-dark">{index + 1}.</span>
+                  <div className="md:mt-4">
+                    <h3 className="text-lg font-bold sm:text-xl">{title}</h3>
+                    <p className="mt-1.5 leading-relaxed text-slate">{body}</p>
                   </div>
                 </li>
               ))}
-            </ul>
+            </ol>
+            <Link href="/painel/doacoes/" className="link-underline mt-5 inline-flex min-h-11 items-center gap-2 font-bold">
+              Acompanhar minhas doações <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </section>
 
-        <section className="container-page py-12 sm:py-20">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
-            <div>
-              <p className="eyebrow">Compromissos</p>
-              <h2 className="display mt-3 text-4xl sm:text-5xl">Reaproveitar com responsabilidade</h2>
-              <span className="accent-bar" aria-hidden="true" />
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-3">
-              {commitments.map(({ label, text }) => (
-                <li key={label} className="border-t-4 border-lime bg-white p-5">
-                  <p className="font-mono text-xs uppercase tracking-wider text-lime-dark">{label}</p>
-                  <p className="mt-3 leading-relaxed">{text}</p>
-                </li>
+        <section id="triagem" className="container-page grid items-start gap-6 py-10 sm:py-15 lg:grid-cols-[minmax(0,1.13fr)_minmax(0,0.87fr)] lg:gap-11 lg:py-18">
+          <figure className="relative min-w-0">
+            <Image
+              src={repair}
+              alt="Mãos encaixando um módulo de memória em um computador aberto"
+              sizes="(min-width: 1280px) 640px, (min-width: 1024px) 52vw, 100vw"
+              className="aspect-[16/10] w-full rounded-surface object-cover sm:aspect-video lg:aspect-[4/3]"
+            />
+            <figcaption className="mt-2 text-xs text-slate">Recuperação em bancada, imagem ilustrativa</figcaption>
+          </figure>
+          <div>
+            <h2 className="display text-3xl sm:text-[2.75rem]">O que a triagem decide</h2>
+            <p className="mt-3 max-w-lg leading-relaxed text-slate">A classificação de cada componente indica a condição e o próximo destino.</p>
+            <dl className="mt-5 divide-y divide-line border-y border-line">
+              {grades.map(([grade, condition, destination]) => (
+                <div key={grade} className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-3 py-2.5">
+                  <dt className="contents">
+                    <span className="row-span-2 grid size-8 place-items-center rounded-control bg-lime-soft font-mono text-sm font-bold text-lime-dark"><span className="sr-only">Nível </span>{grade}</span>
+                    <span className="font-bold">{condition}</span>
+                  </dt>
+                  <dd className="text-sm leading-relaxed text-slate">{destination}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
+            <p className="mt-4 text-sm leading-relaxed text-slate">Discos e SSDs exigem registro de apagamento seguro antes da publicação ou reciclagem.</p>
           </div>
-          <div className="tech-grid mt-12 flex flex-wrap items-center justify-between gap-5 bg-ink p-6 text-bone sm:p-10">
-            <div className="min-w-0">
-              <h2 className="display text-4xl sm:text-5xl">Tem um equipamento parado?</h2>
-              <p className="mt-3 max-w-xl text-bone/85">Cadastre em poucos minutos e acompanhe a triagem pelo painel.</p>
+        </section>
+
+        <section className="border-t border-line bg-lime-soft">
+          <div className="container-page flex flex-wrap items-center justify-between gap-5 py-8 sm:py-10">
+            <div>
+              <h2 className="display text-2xl sm:text-3xl">Sua doação pode virar pontos</h2>
+              <p className="mt-2 max-w-[58ch] text-slate">
+                A avaliação determina o crédito na carteira. Consulte o extrato e use os pontos disponíveis como desconto no checkout demonstrativo.
+              </p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/painel/doacoes/nova/" size="lg">Começar doação <span aria-hidden="true">→</span></ButtonLink>
-              <ButtonLink href="/catalogo/" variant="outline-dark" size="lg">Explorar catálogo</ButtonLink>
-            </div>
+            <ButtonLink href="/painel/carteira/" variant="outline">Ver minha carteira</ButtonLink>
           </div>
         </section>
       </main>

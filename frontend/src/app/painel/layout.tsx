@@ -1,10 +1,5 @@
-import { PanelHeader } from "@/components/panel-header";
+import { PanelShell } from "@/components/panel-header";
 
 export default function PainelLayout({ children }: LayoutProps<"/painel">) {
-  return (
-    <>
-      <PanelHeader />
-      {children}
-    </>
-  );
+  return <PanelShell>{children}</PanelShell>;
 }

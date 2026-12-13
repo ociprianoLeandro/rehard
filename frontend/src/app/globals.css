@@ -1,22 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #08110d;
-  --color-ink-2: #0d1712;
-  --color-ink-line: #212925;
-  --color-paper: #f0f1e9;
-  --color-paper-2: #f7f8f2;
-  --color-line: #dddfd5;
-  --color-line-strong: #e3e5d8;
-  --color-bone: #e9ebe1;
-  --color-mist: #a7aba3;
-  --color-slate: #5b615c;
-  --color-lime: #a4c83a;
-  --color-lime-soft: #ecf4d7;
-  --color-lime-dark: #4e6613;
-  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #102b2e;
+  --color-ink-2: #193c3f;
+  --color-ink-line: #385459;
+  --color-paper: #f7f6f1;
+  --color-paper-2: #fcfbf8;
+  --color-line: #dcdfd8;
+  --color-line-strong: #a6b4af;
+  --color-control-line: #798b85;
+  --color-bone: #f9faf3;
+  --color-mist: #bbcfca;
+  --color-slate: #465d5d;
+  --color-action: #ffc184;
+  --color-action-hover: #ffad64;
+  --color-lime: #a5d8bf;
+  --color-lime-soft: #e4f1e9;
+  --color-lime-dark: #235c50;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-control: 0.5rem;
+  --radius-surface: 0.875rem;
+  --spacing-page: 1rem;
 }
 
 @layer base {
@@ -25,20 +31,15 @@
   }
 
   [id] {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: 1rem;
   }
 
   ::selection {
-    @apply bg-lime text-ink;
+    @apply bg-action text-ink;
   }
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-lime-dark;
-  }
-
-  .bg-ink :focus-visible,
-  .bg-ink:focus-visible {
-    @apply outline-lime;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -57,27 +58,23 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-[1264px] px-4 sm:px-6;
+    @apply mx-auto w-full max-w-[1280px] px-page sm:px-6 xl:px-8;
   }
 
   .eyebrow {
-    @apply font-mono text-xs tracking-wide text-slate;
+    @apply text-sm font-bold tracking-wide text-slate;
   }
 
   .display {
-    @apply font-display font-bold leading-none tracking-tight;
-  }
-
-  .accent-bar {
-    @apply mt-5 block h-1 w-14 bg-lime;
+    @apply font-display font-bold leading-[1.08] tracking-[-0.035em];
   }
 
   .card {
-    @apply border border-line bg-paper-2;
+    @apply rounded-surface border border-line bg-paper-2;
   }
 
   .card-white {
-    @apply border border-line bg-white;
+    @apply rounded-surface border border-line bg-white;
   }
 
   .link-underline {
@@ -85,34 +82,22 @@
   }
 
   .input {
-    @apply min-h-12 w-full min-w-0 border border-[#9ba198] bg-white px-3 py-2 text-base text-ink placeholder:text-slate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-dark;
+    @apply min-h-12 w-full min-w-0 rounded-control border border-control-line bg-white px-3 py-2 text-base text-ink placeholder:text-slate focus-visible:border-lime-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-dark disabled:bg-paper disabled:text-slate aria-invalid:border-red-700;
   }
 
   .label {
-    @apply mb-2 block font-mono text-sm font-medium text-ink;
-  }
-
-  /* Grade técnica discreta usada nos cabeçalhos escuros (identidade de laboratório). */
-  .tech-grid {
-    background-image:
-      linear-gradient(to right, rgb(164 200 58 / 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(164 200 58 / 0.07) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-
-  .card-interactive {
-    @apply border border-line bg-white transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-ink/40 hover:shadow-[4px_4px_0_0_var(--color-lime)];
+    @apply mb-2 block text-sm font-bold text-ink;
   }
 
   .section-title {
-    @apply font-display text-3xl font-bold leading-none tracking-tight;
+    @apply font-display text-2xl font-bold leading-tight tracking-[-0.025em];
   }
 
   .data-label {
-    @apply font-mono text-xs uppercase tracking-wider text-slate;
+    @apply text-sm font-bold text-slate;
   }
 
-  .dashed-box {
-    @apply border border-dashed border-current;
+  .focus-on-dark :focus-visible {
+    @apply outline-action;
   }
 }
