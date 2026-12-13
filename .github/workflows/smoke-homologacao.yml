@@ -1,0 +1,51 @@
+name: Smoke externo de homologacao
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [develop]
+    paths:
+      - ".github/workflows/smoke-homologacao.yml"
+  push:
+    branches: [develop]
+    paths:
+      - ".github/workflows/smoke-homologacao.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  public-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Smoke HTTPS sem credenciais
+        run: |
+          python - <<'PY'
+          import json
+          import time
+          from urllib.parse import urlsplit
+          from urllib.request import Request, urlopen
+
+          origin = "https://rehard-lab.up.railway.app"
+          for path in ("/", "/api/health/", "/api/ready/", "/api/catalog/items/", "/admin/"):
+              request = Request(origin + path, headers={"User-Agent": "reHard-external-smoke/1.0"})
+              start = time.perf_counter()
+              with urlopen(request, timeout=45) as response:
+                  assert response.status == 200, (path, response.status)
+                  assert urlsplit(response.url).netloc == urlsplit(origin).netloc
+                  if path in ("/api/health/", "/api/ready/"):
+                      assert json.load(response)["status"] == "ok"
+                  elif path == "/api/catalog/items/":
+                      body = json.load(response)
+                      assert isinstance(body.get("results"), list)
+                      print("Catálogo: quantidade publicada =", body["count"])
+                  print(path, "HTTP", response.status, "tempo =", round(time.perf_counter()-start, 3), "s")
+          PY
+      - name: RNF01 - p95 observado externamente
+        run: |
+          python scripts/check_catalog_p95.py --url https://rehard-lab.up.railway.app/api/catalog/items/ --samples 40 --timeout 20 --target 2

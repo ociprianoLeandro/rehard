@@ -7,13 +7,17 @@
 | Frente | Evidência exigida | Responsáveis |
 | --- | --- | --- |
 | Documentação | PR consolidado sucessor do #61, links para o domínio atual e CI aprovada | Equipe |
-| Acabamento | PR #65 revisado; CI (Django, Compose, frontend, Chromium) e auditoria Python aprovadas | Equipe |
-| Pix | #62 e #68: confirmação real Sandbox pelo novo webhook; recuperação segura de cobrança ambígua; testes de regressão | Ryan |
+| Acabamento | PR #70 integrado; CI e auditorias aprovadas; capturas da próxima revisão em artefato de QA | Equipe |
+| Pix | #70 integrou proteção e regressões; #62: confirmação real Sandbox pelo novo webhook e smoke do deploy | Ryan |
 | Recuperação | #63/#67: backup protegido, manifesto e restauração isolada registrados pelo responsável | Luiz |
 | Aceite | #64: catálogo fictício, teste humano, desempenho e acessibilidade | Ryan e Luiz |
 | Segurança | Conferir segredo/credenciais fora do Git, fotos privadas, HTTPS, CSRF, dependências e permissões | Equipe |
 
 Não marque uma linha como aprovada sem evidência. Não feche #15, #16 e #17 até seus critérios estarem atendidos. Registrar riscos remanescentes no relatório de homologação, inclusive estorno manual, limites do Railway e disponibilidade mensal não comprovada.
+
+## Dados de demonstração
+
+O comando [seed_demo_catalog](demo-catalog.md) cria apenas cenários fictícios mediante execução explícita; não roda no startup, não cria cobranças e não altera usuários ou registros existentes. As imagens novas são ilustrações identificadas, não fotografias de equipamentos reais. Confira o catálogo e a lista de doações antes de iniciar o teste humano.
 
 ## Roteiro de aceite com pessoas
 

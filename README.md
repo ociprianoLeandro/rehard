@@ -234,9 +234,10 @@ npm run qa:down
 | --- | --- |
 | MVP e deploy HTTPS | Implementado; evidências disponíveis |
 | Pix Sandbox | Homologado antes da migração; [correção de tentativa ambígua](https://github.com/ociprianoLeandro/rehard/pull/68) e [revalidação no novo domínio](https://github.com/ociprianoLeandro/rehard/issues/62) pendentes |
+| Dados fictícios | [Comando de demonstração reproduzível](docs/demo-catalog.md); executar apenas em ambiente autorizado |
 | Recuperação de dados | [Backup e restauração isolada concluídos conforme evidência do PR #67](docs/backup-railway.md) |
 | Experiência de demonstração | [Catálogo fictício e aceite com usuários](https://github.com/ociprianoLeandro/rehard/issues/64) |
-| Acabamento | [PR de melhorias e regressões](https://github.com/ociprianoLeandro/rehard/pull/65); validação integrada em andamento |
+| Acabamento | [PR #70 integrado](https://github.com/ociprianoLeandro/rehard/pull/70): 328 testes Django e 25 cenários Chromium aprovados; auditorias sem alertas |
 | Release | v1.0.0 após os critérios de aceite e revisão |
 
 ## Desenvolvimento colaborativo

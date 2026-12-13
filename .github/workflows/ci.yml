@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main, develop]
 
@@ -124,6 +125,8 @@ jobs:
       - name: Start isolated Compose
         run: npm run qa:up
       - name: Run Playwright
+        env:
+          UI_SNAPSHOTS: ../qa-evidence/ui-snapshots
         run: npm run test:e2e -- --trace on
       - name: Save test evidence
         if: always()
@@ -133,6 +136,7 @@ jobs:
           path: |
             frontend/playwright-report/
             frontend/test-results/
+            qa-evidence/ui-snapshots/
       - name: Remove isolated Compose
         if: always()
         run: npm run qa:down
