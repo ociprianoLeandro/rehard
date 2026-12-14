@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, ButtonLink, PageTitle } from "@/components/ui";
+import { Button, ButtonLink, Loading, Notice, PageTitle } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { CATALOG_URL, conditionDescription, type CatalogItemDetail } from "@/lib/catalog";
 import { formatMoney } from "@/lib/orders";
@@ -54,7 +54,7 @@ function wipeText(item: CatalogItemDetail) {
 function Detail({ item }: { item: CatalogItemDetail }) {
   return (
     <>
-      <section className="bg-ink">
+      <section className="tech-grid border-b border-ink-line bg-ink">
         <div className="container-page py-8 sm:py-12">
           <Link href="/catalogo/" className="inline-flex min-h-11 items-center font-mono text-xs text-mist hover:text-bone">← Voltar ao catálogo</Link>
           <PageTitle className="mt-5" eyebrow={item.category} title={item.name} dark size="md" />
@@ -151,7 +151,7 @@ function ProductDetailLoader({ id }: { id: string }) {
     return (
       <main className="container-page flex-1 py-12">
         <div className="card-white p-5 sm:p-6">
-          <p role="alert">Não foi possível carregar o produto.</p>
+          <Notice tone="error" role="alert">Não foi possível carregar o produto.</Notice>
           <Button
             variant="outline"
             className="mt-4"
@@ -170,7 +170,7 @@ function ProductDetailLoader({ id }: { id: string }) {
   if (!item) {
     return (
       <main className="container-page flex-1 py-12" aria-busy="true">
-        <p role="status" className="text-sm text-slate">Carregando produto…</p>
+        <Loading>Carregando produto…</Loading>
       </main>
     );
   }

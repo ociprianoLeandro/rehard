@@ -19,6 +19,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
+# Falhar cedo se a configuração de homologação ainda contém segredos de exemplo.
+# Não habilitar em ambientes de desenvolvimento ou testes automatizados.
+if os.getenv("DJANGO_REQUIRE_SECURE_SETTINGS", "0") == "1":
+    from django.core.exceptions import ImproperlyConfigured
+    from .production_checks import validate_environment
+
+    try:
+        validate_environment(os.environ)
+    except ValueError as exc:
+        raise ImproperlyConfigured(str(exc)) from exc
 
 ALLOWED_HOSTS = os.getenv(
     "DJANGO_ALLOWED_HOSTS",
@@ -51,6 +61,7 @@ AUTH_USER_MODEL = 'accounts.User'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -131,6 +142,28 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": (
+        "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        if os.getenv("DJANGO_MANIFEST_STATIC", "0") == "1"
+        else "django.contrib.staticfiles.storage.StaticFilesStorage"
+    )},
+}
+
+# Em URLs públicas, o proxy TLS deve ser o único emissor confiável de X-Forwarded-Proto.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+if os.getenv("DJANGO_TRUST_PROXY_TLS", "0") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = os.getenv("DJANGO_FORCE_HTTPS", "0") == "1"
+SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "0"))
 
 # Arquivos enviados pelos usuários (fotos de doações e itens)
 MEDIA_URL = 'media/'
@@ -140,6 +173,28 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DONATION_PHOTO_ROOT = Path(
     os.getenv("DONATION_PHOTO_ROOT") or BASE_DIR / "private_media"
 )
+# O armazenamento local segue como padrão; a homologação pode usar bucket privado.
+PRIVATE_PHOTO_STORAGE = os.getenv("PRIVATE_PHOTO_STORAGE", "filesystem")
+PRIVATE_PHOTO_S3_OPTIONS = {}
+if PRIVATE_PHOTO_STORAGE == "s3":
+    from django.core.exceptions import ImproperlyConfigured
+
+    PRIVATE_PHOTO_S3_OPTIONS = {
+        "bucket_name": os.getenv("PRIVATE_PHOTO_S3_BUCKET"),
+        "endpoint_url": os.getenv("PRIVATE_PHOTO_S3_ENDPOINT"),
+        "access_key": os.getenv("PRIVATE_PHOTO_S3_ACCESS_KEY"),
+        "secret_key": os.getenv("PRIVATE_PHOTO_S3_SECRET_KEY"),
+        "region_name": os.getenv("PRIVATE_PHOTO_S3_REGION", "auto"),
+        "addressing_style": os.getenv("PRIVATE_PHOTO_S3_ADDRESSING_STYLE", "virtual"),
+    }
+    if (not all(PRIVATE_PHOTO_S3_OPTIONS.values())
+            or not PRIVATE_PHOTO_S3_OPTIONS["endpoint_url"].startswith("https://")
+            or PRIVATE_PHOTO_S3_OPTIONS["addressing_style"] not in ("path", "virtual")):
+        raise ImproperlyConfigured("Configure o bucket privado S3 com endpoint HTTPS e credenciais.")
+elif PRIVATE_PHOTO_STORAGE != "filesystem":
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured("PRIVATE_PHOTO_STORAGE deve ser filesystem ou s3.")
+
 DONATION_DELIVERY_INSTRUCTIONS = os.getenv("DONATION_DELIVERY_INSTRUCTIONS") or (
     "Entregue o equipamento presencialmente em João Pessoa (PB). "
     "Combine com a equipe do reHard o ponto de entrega e o horário antes de se deslocar."

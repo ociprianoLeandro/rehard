@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui";
+import { Button, Notice } from "@/components/ui";
 import {
   CONDITION_OPTIONS,
   activeFilterCount,
@@ -137,7 +137,7 @@ export function CatalogFilterForm({ filters, categories, onApply, onClear }: Pro
           </fieldset>
         </div>
 
-        {error && <p role="alert" className="mt-4 text-sm text-red-800">{error}</p>}
+        {error && <Notice tone="error" role="alert" className="mt-4">{error}</Notice>}
 
         <div className="mt-5 flex flex-wrap gap-3">
           <Button type="submit" variant="dark">Aplicar filtros</Button>

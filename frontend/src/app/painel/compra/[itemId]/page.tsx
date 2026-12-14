@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { Button, ButtonLink, PageTitle } from "@/components/ui";
+import { Button, ButtonLink, Loading, Notice, PageTitle } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { discountCents, errorMessage, formatMoney, type Checkout, type Order } from "@/lib/orders";
 
@@ -28,8 +28,8 @@ function CheckoutForm({ itemId }: { itemId: string }) {
     };
   }, [itemId]);
 
-  if (loadError) return <main className="container-page flex-1 py-12"><p role="alert">{loadError}</p></main>;
-  if (!checkout) return <main className="container-page flex-1 py-12"><p role="status">Carregando resumo…</p></main>;
+  if (loadError) return <main className="container-page flex-1 py-12"><Notice tone="error" role="alert">{loadError}</Notice></main>;
+  if (!checkout) return <main className="container-page flex-1 py-12"><Loading>Carregando resumo…</Loading></main>;
 
   const { item, points: wallet } = checkout;
   const priceCents = Math.round(Number(item.sale_price) * 100);
@@ -54,7 +54,7 @@ function CheckoutForm({ itemId }: { itemId: string }) {
 
   return (
     <main className="flex-1 bg-paper">
-      <section className="bg-ink">
+      <section className="tech-grid border-b border-ink-line bg-ink">
         <div className="container-page py-8 sm:py-10">
           <PageTitle eyebrow="Compra" title="Resumo da compra" dark />
         </div>
@@ -83,7 +83,7 @@ function CheckoutForm({ itemId }: { itemId: string }) {
 
           {!item.available && !pending ? (
             <div className="card-white p-5">
-              <p role="alert">Este item está reservado ou já foi vendido.</p>
+              <Notice tone="error" role="alert">Este item está reservado ou já foi vendido.</Notice>
             </div>
           ) : !pending && (
             <form onSubmit={submit} className="bg-ink p-5 text-bone sm:p-6">

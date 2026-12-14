@@ -59,6 +59,8 @@ class CatalogApiTestCase(TestCase):
         item = make_item(
             donation, self.technician, level=level, category_slug=category_slug,
             description=description,
+            public_description=description,
+            public_report="Laudo de teste.",
         )
         if level == "C":
             item.change_status(ItemStatus.IN_REPAIR, by=self.technician)
@@ -95,7 +97,8 @@ class CatalogListTests(CatalogApiTestCase):
     def test_cartao_traz_foto_nome_categoria_preco_e_conservacao(self):  # critério de aceite
         item = self.listed(Decimal("350.00"))
         item.description = "Placa de vídeo GTX 1060 6 GB\nFunciona em qualquer slot PCIe."
-        item.save(update_fields=["description"])
+        item.public_description = item.description
+        item.save(update_fields=["description", "public_description"])
         stored = ItemPhoto.objects.create(item=item, image=photo())
 
         entry = self.client.get(self.list_url()).json()["results"][0]
@@ -415,10 +418,13 @@ class CatalogDetailTests(CatalogApiTestCase):
     def test_visitante_ve_laudo_conservacao_e_informacoes_do_produto(self):  # critério de aceite
         item = self.listed(Decimal("350.00"))
         item.description = "Placa de vídeo GTX 1060\nVentoinha trocada."
-        item.save(update_fields=["description"])
+        item.public_description = item.description
+        item.save(update_fields=["description", "public_description"])
         TechnicalReport.objects.filter(donation=item.donation).update(
             description="Testada por 2 h sem artefatos."
         )
+        item.public_report = "Testada por 2 h sem artefatos."
+        item.save(update_fields=["public_report"])
         first = ItemPhoto.objects.create(item=item, image=photo("a.jpg"))
         second = ItemPhoto.objects.create(item=item, image=photo("b.jpg"))
 
@@ -444,6 +450,32 @@ class CatalogDetailTests(CatalogApiTestCase):
             "requires_data_wipe": False,
             "data_wiped": False,
         })
+
+    def test_texto_interno_nao_sai_no_catalogo_publico_nem_na_busca(self):
+        item = self.listed()
+        item.description = "Doadora Exemplo - telefone 83999999999"
+        item.public_description = "Placa de vídeo verificada."
+        item.public_report = "Funcionamento testado."
+        item.save(update_fields=["description", "public_description", "public_report"])
+        TechnicalReport.objects.filter(donation=item.donation).update(
+            description="CPF fictício 000.000.000-00"
+        )
+        detail = self.client.get(self.detail_url(item)).json()
+        self.assertEqual(detail["description"], "Placa de vídeo verificada.")
+        self.assertEqual(detail["report"], "Funcionamento testado.")
+        self.assertNotIn("83999999999", str(detail))
+        self.assertNotIn("000.000.000-00", str(detail))
+        search = self.client.get(reverse("public_catalog:item-list"), {"q": "83999999999"}).json()
+        self.assertEqual(search["count"], 0)
+
+    def test_registro_antigo_sem_texto_aprovado_recebe_fallback_neutro(self):
+        item = self.listed()
+        item.public_description = ""
+        item.public_report = ""
+        item.save(update_fields=["public_description", "public_report"])
+        detail = self.client.get(self.detail_url(item)).json()
+        self.assertNotIn(item.description, detail["description"])
+        self.assertNotIn("Laudo de teste.", detail["report"])
 
     def test_item_reservado_aparece_como_indisponivel(self):
         item = self.listed()

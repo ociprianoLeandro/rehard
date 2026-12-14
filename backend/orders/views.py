@@ -6,6 +6,7 @@ RH-12. As regras estão em `orders.services`.
 """
 
 from django.core.exceptions import ValidationError as DomainValidationError
+from rest_framework.permissions import AllowAny
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -19,7 +20,7 @@ from rest_framework.views import APIView
 from donations.views import DonationPagination
 from laboratory.models import Item
 
-from . import services
+from . import services, pix
 from .models import Order, OrderStatus
 from .serializers import CheckoutItemSerializer, OrderInputSerializer, OrderSerializer
 
@@ -118,3 +119,38 @@ class OrderCancelView(APIView):
         except DomainValidationError as exc:
             raise domain_error(exc)
         return Response(OrderSerializer(own_orders(request.user).get(pk=pk)).data)
+
+
+class GeneratePixView(APIView):
+    """POST: cria ou reutiliza QR Pix Sandbox do pedido autenticado."""
+
+    def post(self, request, pk):
+        order = get_object_or_404(own_orders(request.user), pk=pk)
+        try:
+            pix.create_pix_for_order(order.pk)
+        except DomainValidationError as exc:
+            raise domain_error(exc)
+        except pix.AsaasUnavailable as exc:
+            return Response(
+                {"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+        except pix.PixReconciliationRequired as exc:
+            # Não é falha temporária: repetir não resolve e criar outra cobrança duplicaria o Pix.
+            return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
+        return Response(OrderSerializer(own_orders(request.user).get(pk=pk)).data)
+
+
+class AsaasWebhookView(APIView):
+    """Token em header enviado pelo Asaas; independente de sessão/cookie."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        if not pix.valid_webhook_token(request.headers.get("asaas-access-token", "")):
+            return Response({"detail": "Não autorizado."}, status=status.HTTP_403_FORBIDDEN)
+        try:
+            outcome = pix.receive_webhook(request.data)
+        except (DomainValidationError, ValueError):
+            return Response({"detail": "Evento inválido."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"result": outcome})

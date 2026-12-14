@@ -5,7 +5,7 @@ from django import forms
 from django.contrib import admin, messages
 from django.contrib.admin import helpers
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import transaction
 from django.template.response import TemplateResponse
 
 from accounts.models import Role
@@ -24,17 +24,39 @@ from .models import (
 
 @admin.register(TechnicalReport)
 class TechnicalReportAdmin(admin.ModelAdmin):
+    """Laudos só podem ser modificados pelo fluxo de triagem do técnico."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = ("donation", "technician", "created_at", "completed_at")
     search_fields = ("donation__id", "description")
     raw_id_fields = ("donation", "technician")
 
 
 class ItemPhotoInline(admin.TabularInline):
+    """Fotos imutáveis no Admin; criação/correção somente pela API do laboratório."""
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     model = ItemPhoto
     extra = 0
-    # O widget padrão tenta obter uma URL pública, que não existe para fotos privadas.
-    formfield_overrides = {models.ImageField: {"widget": forms.FileInput}}
-    readonly_fields = ("stored_file",)
+    # O Admin tenta abrir a URL pública de um ImageField somente leitura.
+    fields = ("stored_file", "created_at")
+    readonly_fields = fields
 
     @admin.display(description="Arquivo armazenado")
     def stored_file(self, photo):
@@ -53,6 +75,17 @@ class RepairUpdateInline(ReadOnlyInline):
     readonly_fields = fields
 
 class PublishItemForm(forms.Form):
+    public_description = forms.CharField(
+        label="Descrição pública aprovada (sem dados pessoais)",
+        max_length=2000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+    public_report = forms.CharField(
+        label="Resumo técnico público aprovado (sem dados pessoais)",
+        max_length=5000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
     sale_price = forms.DecimalField(
         label="Preço de venda (R$)",
         max_digits=10,
@@ -67,6 +100,21 @@ class PublishItemForm(forms.Form):
 
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
+    """Edição individual bloqueada; apenas ação de publicação auditada."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        # A action "publish_item" usa a permissão geral no changelist.
+        # Formulário de um item existente não pode burlar change_status().
+        if obj is not None:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = (
         "id",
         "category",
@@ -144,12 +192,16 @@ class ItemAdmin(admin.ModelAdmin):
             form = PublishItemForm(request.POST)
             if form.is_valid():
                 try:
-                    item.change_status(
-                        ItemStatus.LISTED,
-                        by=request.user,
-                        sale_price=form.cleaned_data["sale_price"],
-                        note=form.cleaned_data["justification"],
-                    )
+                    with transaction.atomic():
+                        item.public_description = form.cleaned_data["public_description"].strip()
+                        item.public_report = form.cleaned_data["public_report"].strip()
+                        item.save(update_fields=["public_description", "public_report", "updated_at"])
+                        item.change_status(
+                            ItemStatus.LISTED,
+                            by=request.user,
+                            sale_price=form.cleaned_data["sale_price"],
+                            note=form.cleaned_data["justification"],
+                        )
                 except ValidationError as error:
                     form.add_error(None, error)
                 else:
@@ -171,5 +223,14 @@ class ItemAdmin(admin.ModelAdmin):
 
 @admin.register(RecyclingRecord)
 class RecyclingRecordAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = ("donation", "item", "technician", "recycled_at")
     raw_id_fields = ("donation", "item", "technician")

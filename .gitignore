@@ -9,6 +9,9 @@ __pycache__/
 
 node_modules/
 .next/
+playwright-report/
+test-results/
+qa-evidence/
 
 media/
 private_media/
@@ -17,3 +20,6 @@ staticfiles/
 .DS_Store
 
 *:Zone.Identifier
+
+# Dumps locais da homologação contêm dados pessoais e não devem ir ao Git.
+backups/

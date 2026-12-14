@@ -6,7 +6,7 @@ mensagem do campo, sem ignorar o filtro em silêncio.
 
 | Parâmetro               | Efeito                                                         |
 | ----------------------- | -------------------------------------------------------------- |
-| `q`                     | Cada palavra precisa aparecer na descrição ou no nome da categoria |
+| `q`                     | Cada palavra precisa aparecer na descrição pública aprovada ou no nome da categoria |
 | `category`              | Slug da categoria; repetido, vale qualquer uma delas           |
 | `condition`             | Nível A, B ou C; repetido, vale qualquer um deles              |
 | `min_price`/`max_price` | Preço de venda, limites inclusivos, em reais                   |
@@ -106,7 +106,7 @@ def apply_filters(queryset, filters):
     terms = (filters.get("q") or "").split()[:SEARCH_MAX_TERMS]
     for term in terms:
         queryset = queryset.filter(
-            Q(description__icontains=term) | Q(category__name__icontains=term)
+            Q(public_description__icontains=term) | Q(category__name__icontains=term)
         )
     if filters.get("category"):
         queryset = queryset.filter(category__slug__in=filters["category"])

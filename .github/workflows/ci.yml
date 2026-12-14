@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main, develop]
 
@@ -8,6 +9,18 @@ on:
     branches: [main, develop]
 
 jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate development and homologation Compose
+        run: |
+          cp .env.production.example .env
+          docker compose -f compose.yaml --env-file .env config --quiet
+          docker compose -f compose.prod.yaml --env-file .env config --quiet
+          python3 -m py_compile scripts/*.py scripts/backup_railway_aux/*.py
+          bash -n scripts/backup_homologacao.sh
+
   backend:
     runs-on: ubuntu-latest
 
@@ -58,6 +71,9 @@ jobs:
       - name: Migrate on clean database
         run: python manage.py migrate --noinput
 
+      - name: Collect Django admin static files
+        run: python manage.py collectstatic --noinput
+
       - name: Run tests
         run: python manage.py test
 
@@ -75,6 +91,10 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Audit production dependencies
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Lint
         working-directory: frontend
         run: npx eslint .
@@ -82,3 +102,41 @@ jobs:
       - name: Build
         working-directory: frontend
         run: npm run build
+      - name: TypeScript
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start isolated Compose
+        run: npm run qa:up
+      - name: Run Playwright
+        env:
+          UI_SNAPSHOTS: ../qa-evidence/ui-snapshots
+        run: npm run test:e2e -- --trace on
+      - name: Save test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-e2e
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+            qa-evidence/ui-snapshots/
+      - name: Remove isolated Compose
+        if: always()
+        run: npm run qa:down

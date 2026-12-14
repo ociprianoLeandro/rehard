@@ -15,7 +15,7 @@ export function ProductPhoto({ src, alt, className }: { src: string | null; alt:
       <div
         role="img"
         aria-label="Produto sem foto"
-        className={cn("flex aspect-[4/3] w-full items-center justify-center border-b border-line bg-paper-2 font-mono text-xs text-slate", className)}
+        className={cn("flex aspect-[4/3] w-full items-center justify-center border-b border-line bg-[repeating-linear-gradient(135deg,var(--color-paper-2)_0_12px,var(--color-bone)_12px_13px)] font-mono text-xs text-slate", className)}
       >
         Sem foto
       </div>
@@ -38,7 +38,7 @@ export function ProductPhoto({ src, alt, className }: { src: string | null; alt:
 
 export function ProductCard({ item }: { item: CatalogItem }) {
   return (
-    <article className="card-white flex h-full min-w-0 flex-col">
+    <article className="card-interactive flex h-full min-w-0 flex-col">
       <Link href={`/catalogo/${item.id}/`} tabIndex={-1} aria-hidden="true">
         <ProductPhoto src={item.photo_url} alt="" />
       </Link>

@@ -18,11 +18,16 @@ As rotas usam a sessão do Django. Envie também `X-CSRFToken` no `POST`. [Auten
 | `GET /api/donations/` | Lista paginada das doações da sessão, ordenada da mais recente para a mais antiga. Aceita o filtro `status`. |
 | `POST /api/donations/` | Recebe `multipart/form-data` e responde `201` com a doação, o status, a estimativa, os dados do aceite e os endereços privados das fotos. |
 | `GET /api/donations/<donation_id>/` | Consulta a doação do usuário autenticado, incluindo histórico de status, fotos e instruções de entrega para doações cadastradas. |
+| `POST /api/donations/<donation_id>/cancel/` | Cancela a doação do usuário autenticado enquanto ela está **Cadastrada** e devolve o detalhe atualizado. Doação já recebida, em triagem, finalizada ou já cancelada recebe `400` sem alteração. Doação de outra conta recebe `404`. |
 | `GET /api/donations/<donation_id>/photos/<photo_id>/` | Entrega o arquivo ao doador autenticado como download. Uma conta diferente recebe `404` e uma requisição sem sessão recebe `403`. |
 
 No `POST`, envie `category` (ID), `description`, `reported_defect`, `terms_accepted=true`, `terms_version` e um campo `photos` para cada arquivo. A descrição e o defeito têm até 2.000 caracteres cada. `declared_condition` é opcional e aceita até 255 caracteres. A API define o doador, a estimativa, a data do aceite e o status a partir da sessão e dos dados do servidor. Campos inválidos, termos desatualizados ou categoria sem estimativa resultam em `400`.
 
 São aceitas de uma a cinco fotos JPEG (`.jpg`, `.jpeg`), PNG ou WebP, com até 5 MiB e 24 megapixels por foto. O servidor verifica a extensão, o formato real e se o arquivo pode ser lido como imagem. Os arquivos ficam em armazenamento privado e são associados à mesma transação que cria a doação e o primeiro registro histórico. Se uma gravação falhar, a API responde `503`, reverte o cadastro e limpa os arquivos daquela tentativa. A área administrativa mostra o nome do arquivo armazenado.
+
+## Cancelamento
+
+O doador pode cancelar a própria doação enquanto ela está **Cadastrada**, pelo botão **Cancelar doação** no detalhe, que pede confirmação. A partir do recebimento físico a propriedade é do reHard e o cancelamento é recusado (RN03, RN04). O cancelamento usa `Donation.change_status()`, que trava a linha: se o laboratório registrar o recebimento ao mesmo tempo, só uma das operações vence. O histórico grava a transição, a data e o autor.
 
 ## Configuração do ambiente
 

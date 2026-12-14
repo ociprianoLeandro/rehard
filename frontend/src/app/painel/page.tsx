@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ButtonLink, PageTitle, StatusPill } from "@/components/ui";
+import { ButtonLink, EmptyState, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDonationDate, type DonationList } from "@/lib/donations";
 
@@ -57,20 +57,59 @@ export default function PainelPage() {
     return (
       <main className="container-page py-12">
         <PageTitle title="Meu painel" />
-        {error ? <p role="alert" className="mt-6 text-red-800">{error}</p> : <p role="status" className="mt-6">Carregando painel…</p>}
+        {error
+          ? <Notice tone="error" role="alert" className="mt-6">{error}</Notice>
+          : <Loading className="mt-6">Carregando painel…</Loading>}
       </main>
     );
   }
 
+  const firstName = user.name.split(/\s+/)[0];
+  const weekday = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const today = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+
   return (
     <main className="flex-1">
-      <section className="bg-ink pb-10 pt-8 text-bone sm:py-12">
-        <div className="container-page flex flex-wrap items-end justify-between gap-5">
-          <div className="min-w-0">
-            <PageTitle dark title={`Olá, ${user.name.split(/\s+/)[0]}.`} />
-            <p className="mt-4 wrap-anywhere text-sm text-mist">{user.email} · {roleLabels[user.role]}</p>
+      <section className="tech-grid border-b border-ink-line bg-ink text-bone">
+        <div className="container-page pb-8 pt-8 sm:pb-10 sm:pt-12">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="min-w-0">
+              <PageTitle dark eyebrow={today} title={`Olá, ${firstName}.`} />
+              <p className="mt-4 wrap-anywhere text-sm text-mist">
+                {user.email} · <span className="text-lime">{roleLabels[user.role]}</span>
+              </p>
+            </div>
+            <ButtonLink href="/painel/doacoes/nova/" size="lg">Registrar doação <span aria-hidden="true">→</span></ButtonLink>
           </div>
-          <ButtonLink href="/painel/doacoes/nova/" size="lg">Registrar doação <span aria-hidden="true">→</span></ButtonLink>
+
+          <dl className="mt-8 grid gap-px border border-ink-line bg-ink-line sm:grid-cols-3">
+            <div className="bg-ink p-5">
+              <dt className="font-mono text-xs uppercase tracking-wider text-mist">Saldo de pontos</dt>
+              <dd className="mt-2 flex flex-wrap items-end justify-between gap-3">
+                <span className="display text-5xl text-lime">{balance === null ? "—" : balance.toLocaleString("pt-BR")}</span>
+                {balance !== null && (
+                  <Link href="/painel/carteira/" className="pb-1 text-sm underline decoration-lime underline-offset-4 hover:text-lime">Ver extrato</Link>
+                )}
+              </dd>
+            </div>
+            <div className="bg-ink p-5">
+              <dt className="font-mono text-xs uppercase tracking-wider text-mist">Doações registradas</dt>
+              <dd className="display mt-2 text-5xl">{donations ? donations.count.toLocaleString("pt-BR") : "—"}</dd>
+            </div>
+            <div className="bg-ink p-5">
+              <dt className="font-mono text-xs uppercase tracking-wider text-mist">Última atualização</dt>
+              <dd className="mt-2">
+                {donations?.results[0] ? (
+                  <span className="flex flex-col gap-2">
+                    <StatusPill status={donations.results[0].status_label} />
+                    <span className="font-mono text-xs text-mist">Doação #{donations.results[0].id}</span>
+                  </span>
+                ) : (
+                  <span className="text-sm text-mist">Nenhuma doação ainda</span>
+                )}
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
@@ -83,8 +122,8 @@ export default function PainelPage() {
           {donations && donations.results.length > 0 ? (
             <ul className="mt-5 divide-y divide-line border-t border-line">
               {donations.results.slice(0, 3).map((donation) => (
-                <li key={donation.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                  <div className="min-w-0">
+                <li key={donation.id} className="group flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div className="min-w-0 border-l-2 border-line pl-3 transition-colors group-hover:border-lime">
                     <Link href={`/painel/doacoes/${donation.id}/`} className="line-clamp-2 wrap-anywhere font-medium hover:underline">
                       {donation.description}
                     </Link>
@@ -96,16 +135,23 @@ export default function PainelPage() {
                 </li>
               ))}
             </ul>
+          ) : donations ? (
+            <EmptyState
+              className="mt-5"
+              title="Você ainda não registrou doações."
+              action={<ButtonLink href="/painel/doacoes/nova/" variant="outline">Começar agora</ButtonLink>}
+            >
+              Um computador parado, um HD antigo ou uma placa sem uso já podem ajudar.
+            </EmptyState>
           ) : (
-            <p className="mt-5 text-slate">
-              {donations ? "Você ainda não registrou doações." : "Não foi possível carregar as doações recentes."}
-            </p>
+            <Notice tone="warning" className="mt-5">Não foi possível carregar as doações recentes.</Notice>
           )}
         </section>
         <aside className="space-y-4">
           {user.role === "TECHNICIAN" && (
             <section className="border border-lime bg-lime-soft p-5">
-              <h2 className="display text-3xl">Laboratório</h2>
+              <p className="font-mono text-xs uppercase tracking-wider text-lime-dark">Equipe técnica</p>
+              <h2 className="display mt-2 text-3xl">Laboratório</h2>
               <p className="mt-3 text-sm leading-relaxed">Receba equipamentos, registre laudos e itens e conclua triagens.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <ButtonLink href="/painel/laboratorio/triagem/" variant="dark">Fila de triagem</ButtonLink>
@@ -113,24 +159,20 @@ export default function PainelPage() {
               </div>
             </section>
           )}
-          {balance !== null && (
-            <section className="border border-ink-line bg-ink p-5 text-bone">
-              <h2 className="font-mono text-sm text-mist">Saldo de pontos</h2>
-              <p className="display mt-2 text-5xl text-lime">{balance.toLocaleString("pt-BR")}</p>
-              <Link href="/painel/carteira/" className="mt-2 inline-flex min-h-11 items-center text-sm underline decoration-lime underline-offset-4">Ver extrato</Link>
-            </section>
-          )}
-          {donations && (
-            <section className="card p-5">
-              <h2 className="font-mono text-sm text-slate">Doações registradas</h2>
-              <p className="display mt-2 text-5xl">{donations.count.toLocaleString("pt-BR")}</p>
-            </section>
-          )}
           <section className="card p-5">
-            <h2 className="display text-3xl">Vai entregar o equipamento?</h2>
+            <p className="font-mono text-xs uppercase tracking-wider text-slate">Entrega</p>
+            <h2 className="display mt-2 text-3xl">Vai entregar o equipamento?</h2>
             <p className="mt-3 leading-relaxed text-slate">
               Abra o detalhe da doação para conferir o número e as orientações de entrega em João Pessoa.
             </p>
+          </section>
+          <section className="card p-5">
+            <p className="font-mono text-xs uppercase tracking-wider text-slate">Pontos</p>
+            <h2 className="display mt-2 text-3xl">Use no catálogo</h2>
+            <p className="mt-3 leading-relaxed text-slate">
+              Os pontos de doações concluídas viram desconto na compra de peças recondicionadas.
+            </p>
+            <Link href="/catalogo/" className="link-underline mt-4 inline-block text-sm font-medium">Explorar o catálogo</Link>
           </section>
         </aside>
       </div>

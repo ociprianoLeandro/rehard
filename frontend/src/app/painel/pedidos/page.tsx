@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button, PageTitle, StatusPill } from "@/components/ui";
+import { Button, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
 import { formatDonationDate } from "@/lib/donations";
 import { errorMessage, formatMoney, type OrderList } from "@/lib/orders";
@@ -32,14 +32,14 @@ export default function OrdersPage() {
 
   return (
     <main className="flex-1 bg-paper">
-      <section className="bg-ink">
+      <section className="tech-grid border-b border-ink-line bg-ink">
         <div className="container-page py-8 sm:py-12">
           <PageTitle title="Meus pedidos" dark />
         </div>
       </section>
       <div className="container-page py-8">
-        {error && <p role="alert">{error}</p>}
-        {!page && !error && <p role="status" className="text-sm text-slate">Carregando pedidos…</p>}
+        {error && <Notice tone="error" role="alert">{error}</Notice>}
+        {!page && !error && <Loading>Carregando pedidos…</Loading>}
         {page && (page.results.length ? (
           <ul className="divide-y divide-line border border-line bg-white">
             {page.results.map((order) => (

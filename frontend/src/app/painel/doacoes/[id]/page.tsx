@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, PageTitle, StatusPill } from "@/components/ui";
+import { Button, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDonationDate, type DonationDetail } from "@/lib/donations";
 
@@ -13,6 +13,8 @@ function DonationDetails({ id }: { id: string }) {
   const router = useRouter();
   const [result, setResult] = useState<Result | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -37,9 +39,28 @@ function DonationDetails({ id }: { id: string }) {
 
   const donation = result && "donation" in result ? result.donation : null;
 
+  async function cancelDonation() {
+    if (!donation) return;
+    if (!window.confirm("Cancelar esta doação? Depois de cancelada, ela não poderá ser reativada.")) return;
+    setCancelling(true);
+    setCancelError("");
+    try {
+      const updated = await apiFetch<DonationDetail>(
+        `/api/donations/${donation.id}/cancel/`,
+        { method: "POST" },
+      );
+      setResult({ donation: updated });
+    } catch (reason) {
+      const detail = reason instanceof ApiError ? reason.body?.detail : null;
+      setCancelError(typeof detail === "string" ? detail : "Não foi possível cancelar a doação. Tente novamente.");
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   return (
     <main className="flex-1 bg-paper">
-      <section className="bg-ink">
+      <section className="tech-grid border-b border-ink-line bg-ink">
         <div className="container-page py-8 sm:py-10">
           <Link href="/painel/doacoes/" className="inline-flex min-h-11 items-center font-mono text-xs text-mist underline underline-offset-4 hover:text-bone">
             ← Minhas doações
@@ -52,7 +73,7 @@ function DonationDetails({ id }: { id: string }) {
       </section>
 
       {!result && (
-        <p className="container-page py-8 text-sm text-slate" role="status">Carregando doação…</p>
+        <Loading className="container-page py-8">Carregando doação…</Loading>
       )}
       {result && "error" in result && (
         <div className="container-page py-8">
@@ -151,6 +172,25 @@ function DonationDetails({ id }: { id: string }) {
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">
                   {donation.delivery_instructions}
                 </p>
+              </section>
+            )}
+
+            {donation.status === "REGISTERED" && (
+              <section className="card p-5 sm:p-6">
+                <h2 className="display text-3xl">Desistiu de doar?</h2>
+                <p className="mt-3 text-sm leading-relaxed text-slate">
+                  Você pode cancelar enquanto o equipamento não for entregue ao laboratório.
+                </p>
+                {cancelError && <Notice tone="error" role="alert" className="mt-3">{cancelError}</Notice>}
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-4 w-full"
+                  disabled={cancelling}
+                  onClick={cancelDonation}
+                >
+                  {cancelling ? "Cancelando…" : "Cancelar doação"}
+                </Button>
               </section>
             )}
 

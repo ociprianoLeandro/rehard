@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.core.exceptions import ValidationError as DomainValidationError
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -125,6 +126,34 @@ class DonationDetailView(RetrieveAPIView):
             .select_related("category")
             .prefetch_related("photos", "status_history")
         )
+
+
+@method_decorator(never_cache, name="dispatch")
+class DonationCancelView(APIView):
+    """Cancelamento pelo próprio doador, só antes do recebimento físico (RF07, RN03, RN04)."""
+
+    def post(self, request, donation_id):
+        # Doação de outra conta responde 404, como no detalhe.
+        donation = get_object_or_404(Donation, pk=donation_id, donor=request.user)
+        try:
+            # change_status trava a linha: um recebimento simultâneo não é sobrescrito.
+            donation.change_status(
+                DonationStatus.CANCELLED, by=request.user, note="Cancelada pelo doador."
+            )
+        except DomainValidationError:
+            donation.refresh_from_db()
+            if donation.status == DonationStatus.CANCELLED:
+                message = "Esta doação já foi cancelada."
+            else:
+                message = "A doação já foi recebida pelo laboratório e não pode mais ser cancelada."
+            raise ValidationError({"detail": message})
+
+        donation = (
+            Donation.objects.select_related("category")
+            .prefetch_related("photos", "status_history")
+            .get(pk=donation.pk)
+        )
+        return Response(DonationDetailSerializer(donation).data)
 
 
 @method_decorator(never_cache, name="dispatch")

@@ -67,7 +67,7 @@ class CatalogItemSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_name(self, item):
-        return item_name(item.description)
+        return item_name(item.public_description or item.category.name)
 
     def get_photo_url(self, item):
         # `photos` vem de prefetch_related: `.all()` não gera nova consulta.
@@ -80,7 +80,10 @@ class CatalogItemSerializer(serializers.ModelSerializer):
 class CatalogItemDetailSerializer(CatalogItemSerializer):
     """Página do produto: descrição completa, laudo técnico e todas as fotos."""
 
-    description = serializers.CharField(read_only=True)
+    description = serializers.SerializerMethodField()
+
+    def get_description(self, item):
+        return item.public_description or f"{item.category.name} recondicionado."
     report = serializers.SerializerMethodField()
     photos = serializers.SerializerMethodField()
     available = serializers.SerializerMethodField()
@@ -103,8 +106,7 @@ class CatalogItemDetailSerializer(CatalogItemSerializer):
 
     def get_report(self, item):
         # O laudo é da doação de origem (RF10). Itens publicados sempre têm um.
-        report = getattr(item.donation, "technical_report", None)
-        return report.description if report else ""
+        return item.public_report or "Resumo técnico público ainda não disponível."
 
     def get_photos(self, item):
         return [photo_url(item, photo) for photo in item.photos.all()]

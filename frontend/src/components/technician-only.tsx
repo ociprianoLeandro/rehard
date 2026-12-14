@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, Loading, Notice } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 
 type Access = "loading" | "allowed" | "denied" | "error";
@@ -38,11 +38,11 @@ export function TechnicianOnly({ children }: { children: ReactNode }) {
 
   return (
     <main className="container-page flex-1 py-12">
-      {access === "loading" && <p role="status">Verificando acesso…</p>}
-      {access === "error" && <p role="alert">Não foi possível verificar o acesso. Recarregue a página.</p>}
+      {access === "loading" && <Loading>Verificando acesso…</Loading>}
+      {access === "error" && <Notice tone="error" role="alert">Não foi possível verificar o acesso. Recarregue a página.</Notice>}
       {access === "denied" && (
         <div className="card-white max-w-xl p-6">
-          <p role="alert">Esta área é exclusiva da equipe técnica do laboratório.</p>
+          <Notice tone="error" role="alert">Esta área é exclusiva da equipe técnica do laboratório.</Notice>
           <ButtonLink href="/painel/" variant="outline" className="mt-4">Voltar ao painel</ButtonLink>
         </div>
       )}

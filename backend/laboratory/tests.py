@@ -260,6 +260,8 @@ class ItemAdminPublishTests(TestCase):
                 "_selected_action": [str(self.item.pk)],
                 "apply": "1",
                 "sale_price": str(self.item.suggested_price),
+                "public_description": "Item revisado para publicação.",
+                "public_report": "Teste técnico revisado.",
                 "justification": "",
             },
         )
@@ -279,6 +281,8 @@ class ItemAdminPublishTests(TestCase):
                 "_selected_action": [str(self.item.pk)],
                 "apply": "1",
                 "sale_price": str(novo_preco),
+                "public_description": "Item revisado para publicação.",
+                "public_report": "Teste técnico revisado.",
                 "justification": "",
             },
         )
@@ -293,6 +297,8 @@ class ItemAdminPublishTests(TestCase):
                 "_selected_action": [str(self.item.pk)],
                 "apply": "1",
                 "sale_price": str(novo_preco),
+                "public_description": "Item revisado para publicação.",
+                "public_report": "Teste técnico revisado.",
                 "justification": "Cooler substituído.",
             },
         )
@@ -334,6 +340,8 @@ class ItemAdminPublishTests(TestCase):
                         "_selected_action": [str(target.pk)],
                         "apply": "1",
                         "sale_price": str(target.suggested_price),
+                "public_description": "Item revisado para publicação.",
+                "public_report": "Teste técnico revisado.",
                         "justification": "",
                     },
                 )
@@ -362,6 +370,8 @@ class ItemAdminPublishTests(TestCase):
                 "_selected_action": [str(self.item.pk)],
                 "apply": "1",
                 "sale_price": str(self.item.suggested_price),
+                "public_description": "Item revisado para publicação.",
+                "public_report": "Teste técnico revisado.",
                 "justification": "",
             },
         )

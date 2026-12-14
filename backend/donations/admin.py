@@ -1,8 +1,6 @@
 from pathlib import Path
 
-from django import forms
 from django.contrib import admin
-from django.db import models
 
 from core.admin_mixins import ReadOnlyInline
 
@@ -10,11 +8,20 @@ from .models import Donation, DonationPhoto, DonationStatusHistory
 
 
 class DonationPhotoInline(admin.TabularInline):
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     model = DonationPhoto
     extra = 0
-    # O widget padrão tenta obter uma URL pública para o arquivo já salvo.
-    formfield_overrides = {models.ImageField: {"widget": forms.FileInput}}
-    readonly_fields = ("stored_file",)
+    # O Admin tenta abrir a URL pública de um ImageField somente leitura.
+    fields = ("stored_file", "created_at")
+    readonly_fields = fields
 
     @admin.display(description="Arquivo armazenado")
     def stored_file(self, photo):
@@ -29,6 +36,17 @@ class DonationStatusHistoryInline(ReadOnlyInline):
 
 @admin.register(Donation)
 class DonationAdmin(admin.ModelAdmin):
+    """Doação e aceite são registrados pelo usuário; status muda pelo domínio."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = ("id", "donor", "category", "status", "estimated_points", "created_at")
     list_filter = ("status", "category")
     search_fields = ("id", "donor__email", "donor__name", "description")
