@@ -1,0 +1,4014 @@
+{
+  "base": "http://localhost:3000",
+  "results": [
+    {
+      "route": "/",
+      "width": 360,
+      "step": "",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Acompanhar minhas doações\"",
+          "width": 224,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/catalogo/",
+      "width": 360,
+      "step": "",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Fonte de alimentação Asus #1000\"",
+          "width": 292,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Monitor Dell #999\"",
+          "width": 155,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Notebook Corsair #998\"",
+          "width": 202,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Placa-mãe Kingston #997\"",
+          "width": 222,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"SSD Asus #996\"",
+          "width": 133,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Memória RAM HP #995\"",
+          "width": 198,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Placa-mãe Gigabyte #994\"",
+          "width": 227,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"HD Gigabyte #993\"",
+          "width": 159,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Samsung #992\"",
+          "width": 224,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Acer #991\"",
+          "width": 182,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Kingston #990\"",
+          "width": 223,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Processador Asus #989\"",
+          "width": 205,
+          "height": 24,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/login/",
+      "width": 360,
+      "step": "",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/cadastro/",
+      "width": 360,
+      "step": "",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/catalogo/1004/",
+      "width": 360,
+      "step": "",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Voltar ao catálogo\"",
+          "width": 143,
+          "height": 15,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (143×15px): a \"← Voltar ao catálogo\""
+      ]
+    },
+    {
+      "route": "/painel/",
+      "width": 360,
+      "step": "",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 147,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Ver todas\"",
+          "width": 63,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Desktop gamer antigo\"",
+          "width": 259,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Notebook 15 polegadas, 8 GB de RAM\"",
+          "width": 280,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Ver extrato\"",
+          "width": 72,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (63×20px): a \"Ver todas\"",
+        "alvo de toque pequeno (72×20px): a \"Ver extrato\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/",
+      "width": 360,
+      "step": "",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 147,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Todas\"",
+          "width": 52,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Cadastradas\"",
+          "width": 95,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Recebidas\"",
+          "width": 81,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Em triagem\"",
+          "width": 88,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Concluídas\"",
+          "width": 88,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Recicladas\"",
+          "width": 88,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Canceladas\"",
+          "width": 88,
+          "height": 40,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/painel/carteira/",
+      "width": 360,
+      "step": "",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 147,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Todos\"",
+          "width": 95,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Créditos\"",
+          "width": 95,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Débitos\"",
+          "width": 95,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Doação #2\"",
+          "width": 65,
+          "height": 16,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (65×16px): a \"Doação #2\""
+      ]
+    },
+    {
+      "route": "/painel/pedidos/",
+      "width": 360,
+      "step": "",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 147,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 360,
+      "step": "etapa 1",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 147,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 360,
+      "step": "etapa 2",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 147,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 360,
+      "step": "etapa 3",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 147,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"2. Defeito e fotos\"",
+          "width": 110,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "input#terms_accepted \"\"",
+          "width": 260,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+        "alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+        "alvo de toque pequeno (260×20px): input#terms_accepted \"\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 360,
+      "step": "etapa 4 (revisão)",
+      "viewport": 360,
+      "pageWidth": 360,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 147,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"2. Defeito e fotos\"",
+          "width": 110,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"3. Estimativa e termo\"",
+          "width": 136,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+        "alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+        "alvo de toque pequeno (136×20px): button \"3. Estimativa e termo\""
+      ]
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "step": "",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Acompanhar minhas doações\"",
+          "width": 224,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/catalogo/",
+      "width": 390,
+      "step": "",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Fonte de alimentação Asus #1000\"",
+          "width": 292,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Monitor Dell #999\"",
+          "width": 155,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Notebook Corsair #998\"",
+          "width": 202,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Placa-mãe Kingston #997\"",
+          "width": 222,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"SSD Asus #996\"",
+          "width": 133,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Memória RAM HP #995\"",
+          "width": 198,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Placa-mãe Gigabyte #994\"",
+          "width": 227,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"HD Gigabyte #993\"",
+          "width": 159,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Samsung #992\"",
+          "width": 224,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Acer #991\"",
+          "width": 182,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Kingston #990\"",
+          "width": 223,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Processador Asus #989\"",
+          "width": 205,
+          "height": 24,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/login/",
+      "width": 390,
+      "step": "",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/cadastro/",
+      "width": 390,
+      "step": "",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/catalogo/1004/",
+      "width": 390,
+      "step": "",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Voltar ao catálogo\"",
+          "width": 143,
+          "height": 15,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (143×15px): a \"← Voltar ao catálogo\""
+      ]
+    },
+    {
+      "route": "/painel/",
+      "width": 390,
+      "step": "",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 177,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Ver todas\"",
+          "width": 63,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Desktop gamer antigo\"",
+          "width": 259,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Notebook 15 polegadas, 8 GB de RAM\"",
+          "width": 280,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Ver extrato\"",
+          "width": 72,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (63×20px): a \"Ver todas\"",
+        "alvo de toque pequeno (72×20px): a \"Ver extrato\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/",
+      "width": 390,
+      "step": "",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 177,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Todas\"",
+          "width": 52,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Cadastradas\"",
+          "width": 95,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Recebidas\"",
+          "width": 81,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Em triagem\"",
+          "width": 88,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Concluídas\"",
+          "width": 88,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Recicladas\"",
+          "width": 88,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Canceladas\"",
+          "width": 88,
+          "height": 40,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/painel/carteira/",
+      "width": 390,
+      "step": "",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 177,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Todos\"",
+          "width": 105,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Créditos\"",
+          "width": 105,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Débitos\"",
+          "width": 105,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Doação #2\"",
+          "width": 65,
+          "height": 16,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (65×16px): a \"Doação #2\""
+      ]
+    },
+    {
+      "route": "/painel/pedidos/",
+      "width": 390,
+      "step": "",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 177,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 390,
+      "step": "etapa 1",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 177,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 390,
+      "step": "etapa 2",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 177,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 390,
+      "step": "etapa 3",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 177,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"2. Defeito e fotos\"",
+          "width": 110,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "input#terms_accepted \"\"",
+          "width": 290,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+        "alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+        "alvo de toque pequeno (290×20px): input#terms_accepted \"\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 390,
+      "step": "etapa 4 (revisão)",
+      "viewport": 390,
+      "pageWidth": 390,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 177,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"2. Defeito e fotos\"",
+          "width": 110,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"3. Estimativa e termo\"",
+          "width": 136,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+        "alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+        "alvo de toque pequeno (136×20px): button \"3. Estimativa e termo\""
+      ]
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "step": "",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Acompanhar minhas doações\"",
+          "width": 224,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\""
+      ]
+    },
+    {
+      "route": "/catalogo/",
+      "width": 768,
+      "step": "",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Fonte de alimentação Asus #1000\"",
+          "width": 292,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Monitor Dell #999\"",
+          "width": 155,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Notebook Corsair #998\"",
+          "width": 202,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Placa-mãe Kingston #997\"",
+          "width": 222,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"SSD Asus #996\"",
+          "width": 133,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Memória RAM HP #995\"",
+          "width": 198,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Placa-mãe Gigabyte #994\"",
+          "width": 227,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"HD Gigabyte #993\"",
+          "width": 159,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Samsung #992\"",
+          "width": 224,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Acer #991\"",
+          "width": 182,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Kingston #990\"",
+          "width": 223,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Processador Asus #989\"",
+          "width": 205,
+          "height": 24,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\""
+      ]
+    },
+    {
+      "route": "/login/",
+      "width": 768,
+      "step": "",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\""
+      ]
+    },
+    {
+      "route": "/cadastro/",
+      "width": 768,
+      "step": "",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\""
+      ]
+    },
+    {
+      "route": "/catalogo/1004/",
+      "width": 768,
+      "step": "",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Voltar ao catálogo\"",
+          "width": 143,
+          "height": 15,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\"",
+        "alvo de toque pequeno (143×15px): a \"← Voltar ao catálogo\""
+      ]
+    },
+    {
+      "route": "/painel/",
+      "width": 768,
+      "step": "",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Ver todas\"",
+          "width": 63,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Desktop gamer antigo\"",
+          "width": 259,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Notebook 15 polegadas, 8 GB de RAM\"",
+          "width": 280,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Ver extrato\"",
+          "width": 72,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (63×20px): a \"Ver todas\"",
+        "alvo de toque pequeno (72×20px): a \"Ver extrato\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/",
+      "width": 768,
+      "step": "",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Todas\"",
+          "width": 60,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Cadastradas\"",
+          "width": 103,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Recebidas\"",
+          "width": 89,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Em triagem\"",
+          "width": 96,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Concluídas\"",
+          "width": 96,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Recicladas\"",
+          "width": 96,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Canceladas\"",
+          "width": 96,
+          "height": 40,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/painel/carteira/",
+      "width": 768,
+      "step": "",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Todos\"",
+          "width": 81,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Créditos\"",
+          "width": 81,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Débitos\"",
+          "width": 81,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Doação #2\"",
+          "width": 65,
+          "height": 16,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (65×16px): a \"Doação #2\""
+      ]
+    },
+    {
+      "route": "/painel/pedidos/",
+      "width": 768,
+      "step": "",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 768,
+      "step": "etapa 1",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 768,
+      "step": "etapa 2",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 768,
+      "step": "etapa 3",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"2. Defeito e fotos\"",
+          "width": 110,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "input#terms_accepted \"\"",
+          "width": 628,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+        "alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+        "alvo de toque pequeno (628×20px): input#terms_accepted \"\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 768,
+      "step": "etapa 4 (revisão)",
+      "viewport": 768,
+      "pageWidth": 768,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"2. Defeito e fotos\"",
+          "width": 110,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"3. Estimativa e termo\"",
+          "width": 136,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+        "alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+        "alvo de toque pequeno (136×20px): button \"3. Estimativa e termo\""
+      ]
+    },
+    {
+      "route": "/",
+      "width": 1280,
+      "step": "",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Acompanhar minhas doações\"",
+          "width": 224,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\""
+      ]
+    },
+    {
+      "route": "/catalogo/",
+      "width": 1280,
+      "step": "",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Monitor Dell #999\"",
+          "width": 155,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Notebook Corsair #998\"",
+          "width": 202,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Placa-mãe Kingston #997\"",
+          "width": 222,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"SSD Asus #996\"",
+          "width": 133,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Memória RAM HP #995\"",
+          "width": 198,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Placa-mãe Gigabyte #994\"",
+          "width": 227,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"HD Gigabyte #993\"",
+          "width": 159,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Samsung #992\"",
+          "width": 224,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Acer #991\"",
+          "width": 182,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Periféricos Kingston #990\"",
+          "width": 223,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Processador Asus #989\"",
+          "width": 205,
+          "height": 24,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\""
+      ]
+    },
+    {
+      "route": "/login/",
+      "width": 1280,
+      "step": "",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\""
+      ]
+    },
+    {
+      "route": "/cadastro/",
+      "width": 1280,
+      "step": "",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\""
+      ]
+    },
+    {
+      "route": "/catalogo/1004/",
+      "width": 1280,
+      "step": "",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Como funciona\"",
+          "width": 99,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Triagem\"",
+          "width": 51,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Entrar\"",
+          "width": 39,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Quero doar\"",
+          "width": 99,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Voltar ao catálogo\"",
+          "width": 143,
+          "height": 15,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (99×20px): a \"Como funciona\"",
+        "alvo de toque pequeno (51×20px): a \"Triagem\"",
+        "alvo de toque pequeno (58×20px): a \"Catálogo\"",
+        "alvo de toque pequeno (143×15px): a \"← Voltar ao catálogo\""
+      ]
+    },
+    {
+      "route": "/painel/",
+      "width": 1280,
+      "step": "",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Ver todas\"",
+          "width": 63,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "a \"Desktop gamer antigo\"",
+          "width": 259,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Notebook 15 polegadas, 8 GB de RAM\"",
+          "width": 280,
+          "height": 24,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Ver extrato\"",
+          "width": 72,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (63×20px): a \"Ver todas\"",
+        "alvo de toque pequeno (72×20px): a \"Ver extrato\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/",
+      "width": 1280,
+      "step": "",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Todas\"",
+          "width": 60,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Cadastradas\"",
+          "width": 103,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Recebidas\"",
+          "width": 89,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Em triagem\"",
+          "width": 96,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Concluídas\"",
+          "width": 96,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Recicladas\"",
+          "width": 96,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Canceladas\"",
+          "width": 96,
+          "height": 40,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/painel/carteira/",
+      "width": 1280,
+      "step": "",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Todos\"",
+          "width": 81,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Créditos\"",
+          "width": 81,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Débitos\"",
+          "width": 81,
+          "height": 40,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Doação #2\"",
+          "width": 65,
+          "height": 16,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (65×16px): a \"Doação #2\""
+      ]
+    },
+    {
+      "route": "/painel/pedidos/",
+      "width": 1280,
+      "step": "",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        }
+      ],
+      "smallFonts": [],
+      "issues": []
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 1280,
+      "step": "etapa 1",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 1280,
+      "step": "etapa 2",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 1280,
+      "step": "etapa 3",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"2. Defeito e fotos\"",
+          "width": 110,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "input#terms_accepted \"\"",
+          "width": 740,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+        "alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+        "alvo de toque pequeno (740×20px): input#terms_accepted \"\""
+      ]
+    },
+    {
+      "route": "/painel/doacoes/nova/",
+      "width": 1280,
+      "step": "etapa 4 (revisão)",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "horizontalScroll": false,
+      "overflowing": [],
+      "targets": [
+        {
+          "what": "a \"reHard\"",
+          "width": 69,
+          "height": 30,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Painel\"",
+          "width": 38,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Minhas doações\"",
+          "width": 106,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Carteira\"",
+          "width": 52,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Meus pedidos\"",
+          "width": 91,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Catálogo\"",
+          "width": 58,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"Nova doação\"",
+          "width": 110,
+          "height": 36,
+          "level": "aviso"
+        },
+        {
+          "what": "button \"Sair\"",
+          "width": 51,
+          "height": 38,
+          "level": "aviso"
+        },
+        {
+          "what": "a \"← Minhas doações\"",
+          "width": 115,
+          "height": 15,
+          "level": "falha"
+        },
+        {
+          "what": "button \"1. Equipamento\"",
+          "width": 97,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"2. Defeito e fotos\"",
+          "width": 110,
+          "height": 20,
+          "level": "falha"
+        },
+        {
+          "what": "button \"3. Estimativa e termo\"",
+          "width": 136,
+          "height": 20,
+          "level": "falha"
+        }
+      ],
+      "smallFonts": [],
+      "issues": [
+        "alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+        "alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+        "alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+        "alvo de toque pequeno (136×20px): button \"3. Estimativa e termo\""
+      ]
+    }
+  ],
+  "failures": [
+    "/catalogo/1004/ @360px: alvo de toque pequeno (143×15px): a \"← Voltar ao catálogo\"",
+    "/painel/ @360px: alvo de toque pequeno (63×20px): a \"Ver todas\"",
+    "/painel/ @360px: alvo de toque pequeno (72×20px): a \"Ver extrato\"",
+    "/painel/carteira/ @360px: alvo de toque pequeno (65×16px): a \"Doação #2\"",
+    "/painel/doacoes/nova/ (etapa 1) @360px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 2) @360px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 2) @360px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 3) @360px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 3) @360px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 3) @360px: alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+    "/painel/doacoes/nova/ (etapa 3) @360px: alvo de toque pequeno (260×20px): input#terms_accepted \"\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @360px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @360px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @360px: alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @360px: alvo de toque pequeno (136×20px): button \"3. Estimativa e termo\"",
+    "/catalogo/1004/ @390px: alvo de toque pequeno (143×15px): a \"← Voltar ao catálogo\"",
+    "/painel/ @390px: alvo de toque pequeno (63×20px): a \"Ver todas\"",
+    "/painel/ @390px: alvo de toque pequeno (72×20px): a \"Ver extrato\"",
+    "/painel/carteira/ @390px: alvo de toque pequeno (65×16px): a \"Doação #2\"",
+    "/painel/doacoes/nova/ (etapa 1) @390px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 2) @390px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 2) @390px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 3) @390px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 3) @390px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 3) @390px: alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+    "/painel/doacoes/nova/ (etapa 3) @390px: alvo de toque pequeno (290×20px): input#terms_accepted \"\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @390px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @390px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @390px: alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @390px: alvo de toque pequeno (136×20px): button \"3. Estimativa e termo\"",
+    "/ @768px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/ @768px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/ @768px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/catalogo/ @768px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/catalogo/ @768px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/catalogo/ @768px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/login/ @768px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/login/ @768px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/login/ @768px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/cadastro/ @768px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/cadastro/ @768px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/cadastro/ @768px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/catalogo/1004/ @768px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/catalogo/1004/ @768px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/catalogo/1004/ @768px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/catalogo/1004/ @768px: alvo de toque pequeno (143×15px): a \"← Voltar ao catálogo\"",
+    "/painel/ @768px: alvo de toque pequeno (63×20px): a \"Ver todas\"",
+    "/painel/ @768px: alvo de toque pequeno (72×20px): a \"Ver extrato\"",
+    "/painel/carteira/ @768px: alvo de toque pequeno (65×16px): a \"Doação #2\"",
+    "/painel/doacoes/nova/ (etapa 1) @768px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 2) @768px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 2) @768px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 3) @768px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 3) @768px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 3) @768px: alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+    "/painel/doacoes/nova/ (etapa 3) @768px: alvo de toque pequeno (628×20px): input#terms_accepted \"\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @768px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @768px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @768px: alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @768px: alvo de toque pequeno (136×20px): button \"3. Estimativa e termo\"",
+    "/ @1280px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/ @1280px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/ @1280px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/catalogo/ @1280px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/catalogo/ @1280px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/catalogo/ @1280px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/login/ @1280px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/login/ @1280px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/login/ @1280px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/cadastro/ @1280px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/cadastro/ @1280px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/cadastro/ @1280px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/catalogo/1004/ @1280px: alvo de toque pequeno (99×20px): a \"Como funciona\"",
+    "/catalogo/1004/ @1280px: alvo de toque pequeno (51×20px): a \"Triagem\"",
+    "/catalogo/1004/ @1280px: alvo de toque pequeno (58×20px): a \"Catálogo\"",
+    "/catalogo/1004/ @1280px: alvo de toque pequeno (143×15px): a \"← Voltar ao catálogo\"",
+    "/painel/ @1280px: alvo de toque pequeno (63×20px): a \"Ver todas\"",
+    "/painel/ @1280px: alvo de toque pequeno (72×20px): a \"Ver extrato\"",
+    "/painel/carteira/ @1280px: alvo de toque pequeno (65×16px): a \"Doação #2\"",
+    "/painel/doacoes/nova/ (etapa 1) @1280px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 2) @1280px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 2) @1280px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 3) @1280px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 3) @1280px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 3) @1280px: alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+    "/painel/doacoes/nova/ (etapa 3) @1280px: alvo de toque pequeno (740×20px): input#terms_accepted \"\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @1280px: alvo de toque pequeno (115×15px): a \"← Minhas doações\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @1280px: alvo de toque pequeno (97×20px): button \"1. Equipamento\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @1280px: alvo de toque pequeno (110×20px): button \"2. Defeito e fotos\"",
+    "/painel/doacoes/nova/ (etapa 4 (revisão)) @1280px: alvo de toque pequeno (136×20px): button \"3. Estimativa e termo\""
+  ],
+  "consoleProblems": []
+}

@@ -62,7 +62,7 @@ function DonationDetails({ id }: { id: string }) {
     <main className="flex-1 bg-paper">
       <section className="tech-grid border-b border-ink-line bg-ink">
         <div className="container-page py-8 sm:py-10">
-          <Link href="/painel/doacoes/" className="font-mono text-xs text-mist underline underline-offset-4 hover:text-bone">
+          <Link href="/painel/doacoes/" className="inline-flex min-h-11 items-center font-mono text-xs text-mist underline underline-offset-4 hover:text-bone">
             ← Minhas doações
           </Link>
           <div className="mt-5 flex flex-wrap items-start justify-between gap-4">

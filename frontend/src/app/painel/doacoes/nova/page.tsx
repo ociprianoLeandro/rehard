@@ -375,7 +375,7 @@ export default function NovaDoacaoPage() {
     <main className="flex-1">
       <div className="tech-grid border-b border-ink-line bg-ink pb-7 pt-7 text-bone sm:pb-10 sm:pt-9">
         <div className="container-page">
-          <Link href={DONATIONS_URL} className="font-mono text-xs text-mist underline-offset-4 hover:underline">
+          <Link href={DONATIONS_URL} className="inline-flex min-h-11 items-center font-mono text-xs text-mist underline-offset-4 hover:underline">
             <span aria-hidden="true">← </span>Minhas doações
           </Link>
           <PageTitle title="Doar equipamento" className="mt-4" dark />
@@ -392,7 +392,7 @@ export default function NovaDoacaoPage() {
                       type="button"
                       onClick={() => viewStep(index)}
                       disabled={submitting}
-                      className="text-left text-sm text-bone underline-offset-4 hover:underline disabled:opacity-60"
+                      className="inline-flex min-h-11 items-center text-left text-sm text-bone underline-offset-4 hover:underline disabled:opacity-60"
                     >
                       {index + 1}. {title}
                     </button>
@@ -503,7 +503,7 @@ export default function NovaDoacaoPage() {
                     <h3 className="font-medium">Termo de doação</h3>
                     <p className="mt-1 font-mono text-xs text-slate">Versão {registration.terms.version}</p>
                     <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{registration.terms.text}</p>
-                    <label className="mt-4 flex items-start gap-3 text-sm font-medium">
+                    <label className="mt-4 flex min-h-11 items-center gap-3 text-sm font-medium">
                       <input
                         id="terms_accepted"
                         type="checkbox"
@@ -514,7 +514,7 @@ export default function NovaDoacaoPage() {
                         }}
                         aria-invalid={Boolean(errors.terms_accepted)}
                         aria-describedby={errors.terms_accepted ? "terms_accepted-error" : undefined}
-                        className="mt-0.5 size-4 shrink-0 accent-ink"
+                        className="size-5 shrink-0 accent-ink"
                         required
                       />
                       Li e aceito o termo de doação.
