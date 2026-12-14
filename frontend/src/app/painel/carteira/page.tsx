@@ -60,7 +60,7 @@ function MovementRow({ movement }: { movement: Movement }) {
           </span>
           <time dateTime={movement.created_at}>{movementDateFormat.format(new Date(movement.created_at))}</time>
           {movement.donation !== null && (
-            <Link href={`/painel/doacoes/${movement.donation}/`} className="inline-flex min-h-11 items-center underline underline-offset-2">
+            <Link href={`/painel/doacoes/${movement.donation}/`} className="underline underline-offset-2">
               Doação #{movement.donation}
             </Link>
           )}

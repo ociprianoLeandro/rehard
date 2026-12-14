@@ -117,7 +117,7 @@ export default function PainelPage() {
         <section className="card-white min-w-0 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="display text-3xl">Doações recentes</h2>
-            <Link href="/painel/doacoes/" className="link-underline inline-flex min-h-11 items-center text-sm font-medium">Ver todas</Link>
+            <Link href="/painel/doacoes/" className="link-underline text-sm font-medium">Ver todas</Link>
           </div>
           {donations && donations.results.length > 0 ? (
             <ul className="mt-5 divide-y divide-line border-t border-line">
