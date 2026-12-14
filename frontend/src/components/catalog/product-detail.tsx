@@ -56,7 +56,7 @@ function Detail({ item }: { item: CatalogItemDetail }) {
     <>
       <section className="bg-ink">
         <div className="container-page py-8 sm:py-12">
-          <Link href="/catalogo/" className="font-mono text-xs text-mist hover:text-bone">← Voltar ao catálogo</Link>
+          <Link href="/catalogo/" className="inline-flex min-h-11 items-center font-mono text-xs text-mist hover:text-bone">← Voltar ao catálogo</Link>
           <PageTitle className="mt-5" eyebrow={item.category} title={item.name} dark size="md" />
         </div>
       </section>

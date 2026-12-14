@@ -72,13 +72,30 @@ Correção sugerida para 1 e 2, a validar com o script: adicionar `inline-flex m
 
 Fora do alcance da leitura de código (só a execução mostra): altura das telas com teclado aberto, tela de laboratório e de triagem em 360 px, e a legibilidade do contraste das etiquetas de status.
 
+### 3.3 Correções aplicadas após a execução de 05/12/2026
+
+A execução registrada em [`homologacao-resultados/responsividade.md`](homologacao-resultados/responsividade.md) mostrou **zero rolagem horizontal e zero elementos estourando a tela** em 360, 390, 768 e 1280 px. As falhas restantes eram só de alvo de toque abaixo de 24 px (WCAG 2.2, 2.5.8). Todas foram tratadas com `inline-flex min-h-11 items-center` (44 px, o mesmo padrão já usado nos filtros do catálogo):
+
+| Onde | Alvo | Antes | Depois |
+|---|---|---|---|
+| `painel/doacoes/nova/page.tsx` | Link "← Minhas doações" | 115×15 px | altura mínima 44 px |
+| `painel/doacoes/nova/page.tsx` | Botões das etapas concluídas | 97–136×20 px | altura mínima 44 px |
+| `painel/doacoes/nova/page.tsx` | Caixa e rótulo do termo (`terms_accepted`) | linha de ~20 px, caixa `size-4` | rótulo com 44 px, caixa `size-5` |
+| `components/catalog/product-detail.tsx` | "← Voltar ao catálogo" | 143×15 px | altura mínima 44 px |
+| `painel/page.tsx` | "Ver todas" e "Ver extrato" | 63–72×20 px | altura mínima 44 px |
+| `painel/carteira/page.tsx` | Link "Doação #N" no extrato | 65×16 px | altura mínima 44 px |
+| `painel/doacoes/[id]/page.tsx` | "← Minhas doações" | mesmo padrão | altura mínima 44 px |
+
+**Estado da verificação:** a correção é só de classes CSS e **ainda não foi reexecutada** pelo `responsividade.mjs`. Quem fez a alteração não conseguiu compilar o frontend (sem rede para baixar os binários do Next) e não rodou o script. Reexecute o script no ambiente publicado e confirme que as falhas de alvo de toque sumiram; o resultado novo deve substituir `responsividade.md`. Os avisos de 24 a 43 px que sobram (cabeçalho, links de item da lista, filtros de 40 px) não reprovam o critério e ficam como melhoria futura. Itens de 44 px dentro de linhas de texto podem aumentar a altura de algumas linhas; confira a captura de 360 px do formulário de doação e do extrato.
+
 ## 4. Teste de cadastro de doação com usuários representativos
 
 Objetivo: medir se **80% das pessoas concluem o cadastro de doação em até 3 min**, sem ajuda.
 
 ### 4.1 Participantes
 
-- **Mínimo de 10 pessoas.** Com menos, o intervalo de confiança é largo demais para afirmar a meta (8 de 10 dá 80%, mas o intervalo vai de 49% a 94%). O script avisa quando a amostra é pequena.
+- **Rodada da homologação de 12/12: 5 pessoas, com meta de pelo menos 4 de 5 (80%) em até 180 s.** Rode o cálculo com `--minimo 5`. Com 5 pessoas o intervalo de confiança é muito largo, então o resultado vale como verificação de viabilidade e não como prova estatística. O mínimo recomendado, abaixo, continua sendo 10 se a equipe puder recrutar mais gente.
+- **Mínimo recomendado de 10 pessoas.** Com menos, o intervalo de confiança é largo demais para afirmar a meta (8 de 10 dá 80%, mas o intervalo vai de 49% a 94%). O script avisa quando a amostra é pequena.
 - Que representem quem doaria de verdade: pessoas que **nunca usaram o site**, que não são da equipe nem da área de TI. Sugestão de perfis, com pelo menos 2 de cada: (a) adulto com pouca familiaridade digital, (b) estudante ou jovem, (c) pessoa de mais idade, (d) doador com a doação de verdade em casa.
 - Pelo menos metade usando o **próprio celular**, com a tela em torno de 360 px de largura. Registre o aparelho e a largura (`window.innerWidth`, ou o modelo, que dá para consultar depois).
 - Ninguém da equipe de desenvolvimento participa.
