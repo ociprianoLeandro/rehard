@@ -201,6 +201,13 @@ DONATION_DELIVERY_INSTRUCTIONS = os.getenv("DONATION_DELIVERY_INSTRUCTIONS") or 
     "Combine com a equipe do reHard o ponto de entrega e o horário antes de se deslocar."
 )
 
+# Validação de e-mail no cadastro (accounts/email_domains.py).
+# EMAIL_DOMAIN_CHECK=0 desliga a consulta DNS; as regras locais continuam.
+# EMAIL_ALLOW_TEST_DOMAINS=1 aceita domínios reservados (example.com, .test),
+# usados no ambiente local, no QA e no CI. Nunca ligar em produção.
+EMAIL_DOMAIN_CHECK = os.getenv("EMAIL_DOMAIN_CHECK", "1") == "1"
+EMAIL_ALLOW_TEST_DOMAINS = os.getenv("EMAIL_ALLOW_TEST_DOMAINS", "0") == "1"
+
 
 # Django REST Framework
 # Negar por padrão: cada view libera explicitamente o que for público.

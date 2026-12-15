@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PhotoGallery } from "@/components/photo-gallery";
 import { Button, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDonationDate, type DonationDetail } from "@/lib/donations";
@@ -144,24 +145,7 @@ function DonationDetails({ id }: { id: string }) {
 
             <section className="card-white p-5 sm:p-7">
               <h2 className="display text-3xl">Fotos enviadas</h2>
-              {donation.photos.length ? (
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {donation.photos.map((photo, index) => (
-                    <li key={photo.id}>
-                      <a
-                        href={photo.url}
-                        download
-                        className="flex min-h-12 items-center justify-between gap-3 border border-line bg-paper-2 px-4 py-3 text-sm font-medium hover:border-ink"
-                      >
-                        Baixar foto {index + 1}
-                        <span aria-hidden="true" className="text-slate">↓</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-sm text-slate">Nenhuma foto foi anexada a esta doação.</p>
-              )}
+              <PhotoGallery photos={donation.photos} subject="da doação" className="mt-4" empty="Nenhuma foto foi anexada a esta doação." />
             </section>
           </div>
 

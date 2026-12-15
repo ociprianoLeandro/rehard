@@ -118,6 +118,15 @@ test("visitante vê validações no login e no cadastro, com consentimento obrig
   await create.click();
   await expect(password).toHaveAccessibleDescription(/curta|comum|numérica/);
   expect(qa("donor_account_state", { email: candidateEmail })).toBeNull();
+
+  const strongPassword = `Kv6!${randomUUID()}`;
+  await email.fill("validacao@gmail.co");
+  await password.fill(strongPassword);
+  await confirmation.fill(strongPassword);
+  await create.click();
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  await expect(email).toHaveAccessibleDescription(/Você quis dizer validacao@gmail\.com\?/);
+  expect(qa("donor_account_state", { email: "validacao@gmail.co" })).toBeNull();
   await testInfo.attach("cadastro-validação", { body: await page.screenshot(), contentType: "image/png" });
 });
 

@@ -1,10 +1,11 @@
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import AnonymousUser
 from django.db import IntegrityError, transaction
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from rest_framework.response import Response
 from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
@@ -15,6 +16,14 @@ from .permissions import IsOwner, IsPlatformAdmin, IsTechnician
 
 
 PASSWORD = "s3nha-forte-reHard!"
+
+
+def mock_mail_domain(test, result="ok"):
+    """Troca a consulta DNS por um resultado fixo: os testes não usam a rede."""
+    patcher = patch("accounts.email_domains.lookup_mail_domain", return_value=result)
+    lookup = patcher.start()
+    test.addCleanup(patcher.stop)
+    return lookup
 
 
 class UserManagerTests(TestCase):
@@ -120,6 +129,7 @@ class UserAdminTests(TestCase):
     def setUp(self):
         self.superuser = User.objects.create_superuser("root@x.com", PASSWORD, name="Root")
         self.client.force_login(self.superuser)
+        self.lookup = mock_mail_domain(self)
 
     def test_paginas_do_admin_carregam(self):
         urls = [
@@ -193,6 +203,47 @@ class UserAdminTests(TestCase):
         self.assertEqual(tech.email, "tec@exemplo.com")
         self.assertEqual(tech.name, "Técnica Renomeada")
 
+    @override_settings(EMAIL_DOMAIN_CHECK=True, EMAIL_ALLOW_TEST_DOMAINS=False)
+    def test_admin_recusa_email_impossivel_no_campo(self):
+        response = self.client.post(
+            reverse("admin:accounts_user_add"),
+            {
+                "email": "tec@gmial.com",
+                "name": "Técnica",
+                "role": Role.TECHNICIAN,
+                "usable_password": "true",
+                "password1": PASSWORD,
+                "password2": PASSWORD,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        form = response.context["adminform"].form
+        self.assertIn("Você quis dizer tec@gmail.com?", form.errors["email"][0])
+        self.assertFalse(User.objects.filter(email="tec@gmial.com").exists())
+
+    @override_settings(EMAIL_DOMAIN_CHECK=True, EMAIL_ALLOW_TEST_DOMAINS=False)
+    def test_editar_usuario_existente_nao_revalida_email_inalterado(self):
+        # Cadastro antigo com domínio que hoje seria recusado
+        antigo = User.objects.create_user("ana@gmial.com", PASSWORD, name="Ana")
+
+        response = self.client.post(
+            reverse("admin:accounts_user_change", args=[antigo.pk]),
+            {
+                "email": "ana@gmial.com",
+                "name": "Ana Renomeada",
+                "role": Role.USER,
+                "is_active": "on",
+                "date_joined_0": "2026-11-15",
+                "date_joined_1": "10:00:00",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        antigo.refresh_from_db()
+        self.assertEqual(antigo.name, "Ana Renomeada")
+        self.lookup.assert_not_called()
+
 
 class AuthApiTests(TestCase):
     """Cadastro, login, logout e /me pelo fluxo real com cookies e CSRF (RF01, RF02)."""
@@ -200,6 +251,7 @@ class AuthApiTests(TestCase):
     def setUp(self):
         # Com CSRF ligado, o cliente se comporta como um navegador real
         self.client = APIClient(enforce_csrf_checks=True)
+        self.lookup = mock_mail_domain(self)
 
     def csrf(self):
         """Busca o cookie csrftoken e devolve o cabeçalho que o frontend enviaria."""
@@ -230,6 +282,27 @@ class AuthApiTests(TestCase):
         return self.client.get(reverse("accounts:me")).status_code
 
     # --- cadastro ---
+
+    @override_settings(EMAIL_DOMAIN_CHECK=True, EMAIL_ALLOW_TEST_DOMAINS=False)
+    def test_cadastro_com_dominio_com_erro_de_digitacao_e_recusado(self):
+        response = self.register(email="ana@gmail.co")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Você quis dizer ana@gmail.com?", response.data["email"][0])
+        self.assertFalse(User.objects.filter(email="ana@gmail.co").exists())
+
+    @override_settings(EMAIL_DOMAIN_CHECK=True, EMAIL_ALLOW_TEST_DOMAINS=False)
+    def test_cadastro_com_dominio_que_nao_recebe_email_e_recusado(self):
+        self.lookup.return_value = "no_mail"
+
+        response = self.register(email="ana@dominio-sem-correio.com.br")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.data["email"],
+            ["O domínio dominio-sem-correio.com.br não recebe e-mails. Confira o e-mail."],
+        )
+        self.assertFalse(User.objects.exists())
 
     def test_cadastro_cria_usuario_comum_logado_e_registra_consentimento(self):
         response = self.register()

@@ -101,10 +101,11 @@ test("técnico recebe, classifica, apaga dados, conclui a triagem e registra rep
     }
     await donationRow.click();
     await expect(page.getByRole("heading", { name: `Doação #${donationId}`, exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Foto 1", exact: true })).toHaveAttribute("download", "");
+    await expect(page.getByRole("button", { name: "Ampliar: Foto 1 da doação" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Baixar foto 1", exact: true })).toHaveAttribute("download", "");
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("link", { name: "Foto 1", exact: true }).click(),
+      page.getByRole("link", { name: "Baixar foto 1", exact: true }).click(),
     ]);
     expect(download.suggestedFilename()).toMatch(/^doacao-\d+-foto-\d+\.png$/);
     expect(await download.failure()).toBeNull();
