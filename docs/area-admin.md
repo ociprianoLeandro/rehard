@@ -1,10 +1,10 @@
 # Área do administrador no site (RH-18)
 
-> Situação: implementado no PR #76 (consultas, publicação pelo site, Meu perfil e retirada da faixa de demonstração), entregue num PR só por decisão da equipe.
+> Situação: implementado no PR #76 (consultas, publicação pelo site e Meu perfil), entregue num PR só por decisão da equipe.
 
 ## Por quê
 
-O administrador entrava no mesmo painel do doador: saldo de pontos, "Minhas doações" e "Você ainda não registrou doações". Tudo o que ele de fato faz ficava no Django Admin, uma ferramenta interna com outra aparência. O reHard passa a ser apresentado como um sistema em uso real, e o administrador precisa ver a operação e publicar itens pelo próprio site.
+O administrador entrava no mesmo painel do doador: saldo de pontos, "Minhas doações" e "Você ainda não registrou doações". Tudo o que ele de fato faz ficava no Django Admin, uma ferramenta interna com outra aparência. O administrador precisa ver a operação e publicar itens pelo próprio site. A homologação mantém a faixa de demonstração e o Pix Sandbox.
 
 ## Objetivos
 
@@ -77,6 +77,6 @@ Um PR só (#76), em três partes:
 
 1. API de leitura + Visão geral, Doações, Pedidos e Pix, Movimentações de pontos.
 2. Publicação pelo site + Meu perfil.
-3. Retirada da faixa "Ambiente acadêmico de demonstração", que depende do aceite de quem a incluiu (#60).
+3. Manter a faixa de demonstração enquanto houver dados fictícios e Pix Sandbox; redigir os textos públicos separadamente do laudo interno.
 
 Ao final, atualizar `limitacoes-conhecidas.md` §8, `autenticacao.md` e `carteira-pontos.md`.
