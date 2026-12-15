@@ -341,16 +341,17 @@ class PublishItemView(AdminView):
         form = PublishItemSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
-        item = get_object_or_404(Item, pk=item_id)
         try:
             with transaction.atomic():
-                item.public_description = data["public_description"].strip()
-                item.public_report = data["public_report"].strip()
-                item.save(update_fields=["public_description", "public_report", "updated_at"])
+                item = get_object_or_404(Item.objects.select_for_update(), pk=item_id)
+                if item.status != ItemStatus.IN_STOCK:
+                    raise ValidationError({"detail": ["Somente itens em estoque podem ser publicados."]})
                 item.change_status(
                     ItemStatus.LISTED,
                     by=request.user,
                     sale_price=data["sale_price"],
+                    public_description=data["public_description"].strip(),
+                    public_report=data["public_report"].strip(),
                     note=data.get("justification", "").strip(),
                 )
         except DjangoValidationError as exc:
@@ -389,17 +390,20 @@ class UnpublishItemView(AdminView):
     """
 
     def post(self, request, item_id):
-        item = get_object_or_404(Item, pk=item_id)
         form = UnpublishItemSerializer(data=request.data)
         form.is_valid(raise_exception=True)
-        if item.status == ItemStatus.RESERVED:
-            raise ValidationError({"detail": [
-                "Item reservado não pode sair do catálogo. Aguarde o pedido ser pago, cancelado ou expirar."
-            ]})
         try:
-            item.change_status(
-                ItemStatus.IN_STOCK, by=request.user, note=form.validated_data["reason"].strip()
-            )
+            with transaction.atomic():
+                item = get_object_or_404(Item.objects.select_for_update(), pk=item_id)
+                if item.status == ItemStatus.RESERVED:
+                    raise ValidationError({"detail": [
+                        "Item reservado não pode sair do catálogo. Aguarde o pedido ser pago, cancelado ou expirar."
+                    ]})
+                if item.status != ItemStatus.LISTED:
+                    raise ValidationError({"detail": ["Somente itens no catálogo podem ser retirados."]})
+                item.change_status(
+                    ItemStatus.IN_STOCK, by=request.user, note=form.validated_data["reason"].strip()
+                )
         except DjangoValidationError as exc:
             raise ValidationError({"detail": exc.messages}) from exc
         return Response(item_detail(item_id))
