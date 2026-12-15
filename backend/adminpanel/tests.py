@@ -424,6 +424,41 @@ class ListedItemManagementTests(AdminApiTestCase):
         self.assertEqual(self.client.post("/api/admin/items/999999/listing/", {}, format="json").status_code, 404)
         self.assertEqual(self.client.post("/api/admin/items/999999/unpublish/", {"reason": "x"}, format="json").status_code, 404)
 
+    def test_retirada_nao_pula_triagem_nem_reparo(self):
+        donation = make_donation_in_triage(self.joao, self.technician)
+        identified = make_item(donation, self.technician, level="A")
+        repair = make_item(donation, self.technician, level="C")
+        repair.change_status(ItemStatus.IN_REPAIR, by=self.technician)
+        for item in (identified, repair):
+            with self.subTest(status=item.status):
+                previous = item.status
+                history = item.status_history.count()
+                self.assertEqual(self.unpublish(item).status_code, 400)
+                item.refresh_from_db()
+                self.assertEqual(item.status, previous)
+                self.assertEqual(item.status_history.count(), history)
+
+    def test_publicacao_nao_libera_item_reservado(self):
+        from orders.services import create_order
+
+        order, _ = create_order(self.joao, self.item.pk)
+        self.item.refresh_from_db()
+        before = (self.item.sale_price, self.item.public_description, self.item.public_report)
+        history = self.item.status_history.count()
+        response = self.client.post(f"/api/admin/items/{self.item.pk}/publish/", {
+            "public_description": "Texto indevido",
+            "public_report": "Outro laudo",
+            "sale_price": "1.00",
+            "justification": "Tentativa de republicação",
+        }, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.item.refresh_from_db()
+        order.refresh_from_db()
+        self.assertEqual(self.item.status, ItemStatus.RESERVED)
+        self.assertEqual(order.status, OrderStatus.AWAITING_PAYMENT)
+        self.assertEqual((self.item.sale_price, self.item.public_description, self.item.public_report), before)
+        self.assertEqual(self.item.status_history.count(), history)
+
     def test_retira_do_catalogo_com_motivo_e_pode_publicar_de_novo(self):
         self.assertEqual(self.unpublish(reason="  ").status_code, 400)
 
