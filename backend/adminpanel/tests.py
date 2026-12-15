@@ -11,16 +11,18 @@ from PIL import Image
 from rest_framework.test import APIClient
 
 from core.factories import (
+    PASSWORD,
     make_admin,
     make_donation,
     make_donation_in_triage,
+    make_item,
     make_listed_item,
     make_order,
     make_technician,
     make_user,
 )
 from donations.models import DonationPhoto, DonationStatus
-from laboratory.models import TechnicalReport
+from laboratory.models import ItemStatus, TechnicalReport
 from orders.models import OrderStatus, Payment, PaymentStatus
 from wallet.models import Wallet
 
@@ -252,3 +254,130 @@ class ReadOnlyReportTests(TestCase):
         donation = make_donation_in_triage(make_user("d@example.com"), make_technician("t2@example.com"))
         TechnicalReport.objects.create(donation=donation, technician=donation.received_by, description="x")
         self.assertEqual(client.patch(f"/api/admin/donations/{donation.pk}/", {}).status_code, 405)
+
+
+class ItemPublishTests(AdminApiTestCase):
+    def in_stock_item(self, *, report=True):
+        donation = make_donation_in_triage(self.ana, self.technician)
+        if report:
+            TechnicalReport.objects.create(donation=donation, technician=self.technician, description="Laudo.")
+        item = make_item(donation, self.technician, level="B")
+        item.change_status(ItemStatus.IN_STOCK, by=self.technician)
+        return item
+
+    def payload(self, item, **changes):
+        return {
+            "public_description": "Placa de vídeo GTX 1060 6 GB\nTestada em carga.",
+            "public_report": "Funcionando; limpeza e pasta térmica nova.",
+            "sale_price": str(item.suggested_price),
+            "justification": "",
+            **changes,
+        }
+
+    def test_lista_fila_para_publicar_e_detalhe(self):
+        item = self.in_stock_item()
+        data = self.client.get("/api/admin/items/", {"status": "IN_STOCK"}).json()
+        self.assertEqual([row["id"] for row in data["results"]], [item.pk])
+        self.assertEqual(data["status_counts"]["IN_STOCK"], 1)
+
+        detail = self.client.get(f"/api/admin/items/{item.pk}/").json()
+        self.assertEqual(detail["technical_report"]["description"], "Laudo.")
+        self.assertEqual(detail["status_history"][-1]["status"], "IN_STOCK")
+
+    def test_publica_com_preco_sugerido(self):
+        item = self.in_stock_item()
+        response = self.client.post(f"/api/admin/items/{item.pk}/publish/", self.payload(item), format="json")
+
+        self.assertEqual(response.status_code, 200, response.content)
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.LISTED)
+        self.assertEqual(item.sale_price, item.suggested_price)
+        self.assertEqual(item.public_report, "Funcionando; limpeza e pasta térmica nova.")
+        self.assertEqual(item.status_history.last().changed_by, self.admin)
+        catalog = self.client.get(f"/api/catalog/items/{item.pk}/")
+        self.assertEqual(catalog.status_code, 200)
+
+    def test_preco_diferente_exige_justificativa(self):
+        item = self.in_stock_item()
+        other = str(item.suggested_price + Decimal("10.00"))
+
+        refused = self.client.post(f"/api/admin/items/{item.pk}/publish/", self.payload(item, sale_price=other), format="json")
+        self.assertEqual(refused.status_code, 400)
+        self.assertIn("justificativa", str(refused.json()))
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.IN_STOCK)
+        self.assertEqual(item.public_description, "")  # nada gravado pela metade
+
+        accepted = self.client.post(
+            f"/api/admin/items/{item.pk}/publish/",
+            self.payload(item, sale_price=other, justification="Modelo com boa procura."),
+            format="json",
+        )
+        self.assertEqual(accepted.status_code, 200)
+        self.assertEqual(item.status_history.last().note, "Modelo com boa procura.")
+
+    def test_recusa_item_sem_laudo_ou_fora_do_estoque_e_preco_invalido(self):
+        no_report = self.in_stock_item(report=False)
+        response = self.client.post(f"/api/admin/items/{no_report.pk}/publish/", self.payload(no_report), format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("laudo", str(response.json()))
+
+        listed = make_listed_item(self.joao, self.technician, self.admin)
+        response = self.client.post(f"/api/admin/items/{listed.pk}/publish/", self.payload(listed), format="json")
+        self.assertEqual(response.status_code, 400)
+
+        item = self.in_stock_item()
+        for price in ("0", "-5", "abc"):
+            with self.subTest(price=price):
+                response = self.client.post(f"/api/admin/items/{item.pk}/publish/", self.payload(item, sale_price=price), format="json")
+                self.assertEqual(response.status_code, 400)
+
+        self.assertEqual(self.client.post("/api/admin/items/999999/publish/", self.payload(item), format="json").status_code, 404)
+
+    def test_tecnico_nao_publica(self):
+        item = self.in_stock_item()
+        client = APIClient()
+        client.force_login(self.technician)
+        response = client.post(f"/api/admin/items/{item.pk}/publish/", self.payload(item), format="json")
+        self.assertEqual(response.status_code, 403)
+
+
+class ProfileTests(AdminApiTestCase):
+    def test_perfil_do_administrador(self):
+        make_listed_item(self.ana, self.technician, self.admin)
+        data = self.client.get("/api/admin/profile/").json()
+        self.assertEqual(data["email"], "admin@example.com")
+        self.assertEqual(data["role_label"], "Administrador")
+        self.assertEqual(data["published_items"], 1)
+        self.assertIsNotNone(data["last_published_at"])
+
+    def test_muda_nome_sem_mudar_email_nem_funcao(self):
+        response = self.client.patch("/api/auth/me/", {"name": "  Marina Lopes ", "email": "x@x.com", "role": "USER"}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.name, "Marina Lopes")
+        self.assertEqual(self.admin.email, "admin@example.com")
+        self.assertEqual(self.admin.role, "ADMIN")
+        self.assertEqual(self.client.patch("/api/auth/me/", {"name": "  "}, format="json").status_code, 400)
+
+    def test_troca_senha_e_mantem_sessao(self):
+        client = APIClient()
+        self.assertTrue(client.login(email=self.ana.email, password=PASSWORD))
+        new = "outra-S3nha-bem-forte!"
+
+        wrong = client.post("/api/auth/password/", {"current_password": "errada", "new_password": new}, format="json")
+        self.assertEqual(wrong.status_code, 400)
+        weak = client.post("/api/auth/password/", {"current_password": PASSWORD, "new_password": "123"}, format="json")
+        self.assertEqual(weak.status_code, 400)
+
+        ok = client.post("/api/auth/password/", {"current_password": PASSWORD, "new_password": new}, format="json")
+        self.assertEqual(ok.status_code, 204)
+        self.assertEqual(client.get("/api/auth/me/").status_code, 200)  # sessão continua
+        self.ana.refresh_from_db()
+        self.assertTrue(self.ana.check_password(new))
+
+    def test_troca_de_senha_exige_csrf(self):
+        client = APIClient(enforce_csrf_checks=True)
+        client.force_login(self.ana)
+        response = client.post("/api/auth/password/", {"current_password": PASSWORD, "new_password": "x"}, format="json")
+        self.assertEqual(response.status_code, 403)

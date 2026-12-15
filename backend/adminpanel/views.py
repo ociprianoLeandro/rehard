@@ -8,6 +8,8 @@ Nesta etapa tudo é somente leitura.
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Q, Sum
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
@@ -23,6 +25,7 @@ from accounts.permissions import IsPlatformAdmin
 from donations.models import Donation, DonationPhoto, DonationStatus
 from donations.registration import PHOTO_TYPES
 from donations.views import DonationPagination
+from laboratory.models import Item, ItemStatus, ItemStatusHistory
 from orders.models import Order, OrderStatus
 from wallet.models import PointTransaction, PointTransactionKind, Wallet
 
@@ -30,9 +33,12 @@ from .overview import DEFAULT_PERIOD, LATEST_ORDERS, PERIOD_CHOICES, build_overv
 from .serializers import (
     AdminDonationDetailSerializer,
     AdminDonationSummarySerializer,
+    AdminItemDetailSerializer,
+    AdminItemSummarySerializer,
     AdminOrderDetailSerializer,
     AdminOrderSummarySerializer,
     AdminPointTransactionSerializer,
+    PublishItemSerializer,
 )
 
 
@@ -256,3 +262,117 @@ class PointTransactionListView(ListAPIView):
             "balance": Wallet.objects.aggregate(total=Sum("balance"))["total"] or 0,
         }
         return response
+
+
+# Estoque e publicação (UC03)
+
+
+ITEM_QUERYSET = Item.objects.select_related(
+    "category", "registered_by", "donation__technical_report__technician"
+)
+
+
+@method_decorator(never_cache, name="dispatch")
+class ItemListView(ListAPIView):
+    permission_classes = [IsPlatformAdmin]
+    serializer_class = AdminItemSummarySerializer
+    pagination_class = AdminPagination
+
+    def get_queryset(self):
+        params = self.request.query_params
+        status = choice_param(
+            self.request, "status", ItemStatus.values, "Selecione um status de item válido."
+        )
+        items = ITEM_QUERYSET
+        if status:
+            items = items.filter(status=status)
+        items = items.filter(search_filter(
+            params.get("search", ""),
+            id_field="pk",
+            text_fields=("description", "public_description", "category__name"),
+        ))
+        # Para publicar: os mais antigos primeiro, como uma fila.
+        if status == ItemStatus.IN_STOCK:
+            return items.order_by("updated_at", "id")
+        return items.order_by("-updated_at", "-id")
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        counts = dict(
+            Item.objects.values_list("status").annotate(total=Count("id")).values_list(
+                "status", "total"
+            )
+        )
+        response.data["status_counts"] = {
+            "ALL": sum(counts.values()),
+            **{value: counts.get(value, 0) for value in ItemStatus.values},
+        }
+        return response
+
+
+def item_detail(pk):
+    item = get_object_or_404(
+        ITEM_QUERYSET.prefetch_related(
+            "photos", "status_history__changed_by", "repair_updates__technician"
+        ),
+        pk=pk,
+    )
+    return AdminItemDetailSerializer(item).data
+
+
+@method_decorator(never_cache, name="dispatch")
+class ItemDetailView(AdminView):
+    def get(self, request, item_id):
+        return Response(item_detail(item_id))
+
+
+@method_decorator(never_cache, name="dispatch")
+class PublishItemView(AdminView):
+    """Publica um item em estoque com preço, como a ação do Django Admin.
+
+    As regras ficam em `Item.change_status`: só administrador publica, exige
+    laudo, apagamento de dados quando a categoria pede e justificativa se o
+    preço diferir do sugerido (RN06, RN13, RN15).
+    """
+
+    def post(self, request, item_id):
+        form = PublishItemSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        item = get_object_or_404(Item, pk=item_id)
+        try:
+            with transaction.atomic():
+                item.public_description = data["public_description"].strip()
+                item.public_report = data["public_report"].strip()
+                item.save(update_fields=["public_description", "public_report", "updated_at"])
+                item.change_status(
+                    ItemStatus.LISTED,
+                    by=request.user,
+                    sale_price=data["sale_price"],
+                    note=data.get("justification", "").strip(),
+                )
+        except DjangoValidationError as exc:
+            raise ValidationError({"detail": exc.messages}) from exc
+        return Response(item_detail(item_id))
+
+
+@method_decorator(never_cache, name="dispatch")
+class ProfileView(AdminView):
+    """Dados da conta do administrador logado, para a tela Meu perfil."""
+
+    def get(self, request):
+        user = request.user
+        published = ItemStatusHistory.objects.filter(
+            changed_by=user, to_status=ItemStatus.LISTED
+        )
+        last = published.order_by("-created_at").first()
+        return Response({
+            "name": user.name,
+            "email": user.email,
+            "role": user.role,
+            "role_label": user.get_role_display(),
+            "date_joined": user.date_joined,
+            "last_login": user.last_login,
+            "published_items": published.count(),
+            "last_published_at": last.created_at if last else None,
+        })

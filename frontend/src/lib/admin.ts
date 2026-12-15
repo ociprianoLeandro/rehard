@@ -176,3 +176,57 @@ export function useAdminData<T>(url: string | null): Load<T> {
     reload: () => { setState({ url: null, data: null, error: "" }); setAttempt((value) => value + 1); },
   };
 }
+
+export type AdminItem = {
+  id: number;
+  name: string;
+  category_name: string;
+  condition_level: string;
+  status: string;
+  status_label: string;
+  suggested_price: string;
+  sale_price: string | null;
+  donation: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AdminItemDetail = AdminItem & {
+  description: string;
+  public_description: string;
+  public_report: string;
+  registered_by: string;
+  requires_data_wipe: boolean;
+  data_wiped_at: string | null;
+  data_wipe_notes: string;
+  photos: { id: number; url: string }[];
+  technical_report: { technician: string; description: string; completed_at: string | null } | null;
+  status_history: {
+    id: number;
+    status: string;
+    status_label: string;
+    changed_by: string | null;
+    note: string;
+    created_at: string;
+  }[];
+  repair_updates: { id: number; technician: string; note: string; created_at: string }[];
+};
+
+export type AdminProfile = {
+  name: string;
+  email: string;
+  role: string;
+  role_label: string;
+  date_joined: string;
+  last_login: string | null;
+  published_items: number;
+  last_published_at: string | null;
+};
+
+/** Primeira mensagem de erro de uma resposta 400 do DRF. */
+export function firstError(body: Record<string, string[] | string> | null, field?: string): string {
+  if (!body) return "";
+  const value = field ? body[field] : body.detail ?? body.non_field_errors ?? Object.values(body)[0];
+  if (!value) return "";
+  return Array.isArray(value) ? value.join(" ") : value;
+}

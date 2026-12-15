@@ -9,6 +9,7 @@ import { ApiError, apiFetch } from "@/lib/api";
 const sections = [
   { href: "/gestao/", label: "Visão geral" },
   { href: "/gestao/doacoes/", label: "Doações" },
+  { href: "/gestao/estoque/", label: "Estoque e publicação" },
   { href: "/gestao/pedidos/", label: "Pedidos e Pix" },
   { href: "/gestao/pontos/", label: "Movimentações de pontos" },
 ];
@@ -116,6 +117,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <p className="truncate px-3 text-sm text-bone">{access.account.name}</p>
             <p className="truncate px-3 font-mono text-xs text-mist">{access.account.email}</p>
             <ul className="mt-3 space-y-1">
+              <li>
+                <Link href="/gestao/perfil/" aria-current={pathname.startsWith("/gestao/perfil/") ? "page" : undefined} className={linkClass(pathname.startsWith("/gestao/perfil/"))} onClick={() => setMenuOpen(false)}>
+                  Meu perfil
+                </Link>
+              </li>
               <li><Link href="/" className={linkClass(false)}>Ver o site</Link></li>
               <li>
                 <button type="button" onClick={signOut} disabled={signingOut} className={cn(linkClass(false), "w-full text-left disabled:opacity-60")}>

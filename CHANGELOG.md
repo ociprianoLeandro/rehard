@@ -7,7 +7,8 @@
 - Doações com fotos privadas, acompanhamento, recebimento, triagem, reparo e reciclagem.
 - Carteira de pontos, catálogo, publicação, checkout, reserva e Pix Asaas Sandbox.
 - Integração de webhook transacional com tratamento de duplicidade e pagamento tardio.
-- Área do administrador em `/gestao/`: visão geral da operação, doações, pedidos e Pix e movimentações de pontos de todos os usuários, só para leitura (RH-18).
+- Área do administrador em `/gestao/`: visão geral da operação, doações, pedidos e Pix e movimentações de pontos de todos os usuários, publicação de itens com preço e Meu perfil (nome e senha) (RH-18).
+- Retirada a faixa "Ambiente acadêmico de demonstração" do topo do site (RH-18).
 
 ### Qualidade e operação
 - Testes Django e Playwright, QA isolado, revisão visual responsiva e correções de regressão.

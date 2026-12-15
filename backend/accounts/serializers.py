@@ -95,3 +95,29 @@ class LoginSerializer(serializers.Serializer):
             raise serializers.ValidationError("E-mail ou senha inválidos.")
         attrs["user"] = user
         return attrs
+
+
+class ProfileNameSerializer(serializers.Serializer):
+    """Alteração do próprio nome (tela Meu perfil). E-mail e função não mudam aqui."""
+
+    name = serializers.CharField(max_length=150, trim_whitespace=True)
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current_password = serializers.CharField(trim_whitespace=False)
+    new_password = serializers.CharField(trim_whitespace=False)
+
+    def validate_current_password(self, value):
+        if not self.context["user"].check_password(value):
+            raise serializers.ValidationError("Senha atual incorreta.")
+        return value
+
+    def validate(self, attrs):
+        user = self.context["user"]
+        if attrs["new_password"] == attrs["current_password"]:
+            raise serializers.ValidationError({"new_password": ["Escolha uma senha diferente da atual."]})
+        try:
+            validate_password(attrs["new_password"], user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"new_password": list(exc.messages)})
+        return attrs

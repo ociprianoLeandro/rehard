@@ -15,5 +15,9 @@ urlpatterns = [
     ),
     path("orders/", views.OrderListView.as_view(), name="order-list"),
     path("orders/<int:order_id>/", views.OrderDetailView.as_view(), name="order-detail"),
+    path("items/", views.ItemListView.as_view(), name="item-list"),
+    path("items/<int:item_id>/", views.ItemDetailView.as_view(), name="item-detail"),
+    path("items/<int:item_id>/publish/", views.PublishItemView.as_view(), name="item-publish"),
+    path("profile/", views.ProfileView.as_view(), name="profile"),
     path("points/", views.PointTransactionListView.as_view(), name="point-list"),
 ]

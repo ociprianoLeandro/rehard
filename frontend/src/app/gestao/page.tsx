@@ -88,7 +88,7 @@ export default function GestaoOverviewPage() {
       {data && (
         <>
           <section aria-label="Precisa de você" className="mt-6 grid gap-3 md:grid-cols-3">
-            <PendingCard label="Para publicar" text="Itens em estoque aguardando preço" count={data.pending.to_publish} />
+            <PendingCard label="Para publicar" text="Itens em estoque aguardando preço" count={data.pending.to_publish} href="/gestao/estoque/?status=IN_STOCK" />
             <PendingCard label="Pix aguardando" text="Reservas de 30 min abertas" count={data.pending.awaiting_payment} href="/gestao/pedidos/?status=AWAITING_PAYMENT" />
             <PendingCard label="Conferir pagamento" text="Pix fora do fluxo normal" count={data.pending.to_check} href="/gestao/pedidos/?check=1" />
           </section>

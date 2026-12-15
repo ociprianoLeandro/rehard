@@ -1,6 +1,6 @@
 # Área do administrador no site (RH-18)
 
-> Situação: PR 1 (leitura) implementado. Publicação pelo site, Meu perfil e a retirada da faixa de demonstração ficam para os PRs 2 e 3.
+> Situação: implementado no PR #76 (consultas, publicação pelo site, Meu perfil e retirada da faixa de demonstração), entregue num PR só por decisão da equipe.
 
 ## Por quê
 
@@ -73,8 +73,10 @@ Perfil, para qualquer usuário logado: `PATCH /api/auth/me/` (nome) e `POST /api
 
 ## Entrega
 
-1. PR 1: API de leitura + Visão geral, Doações, Pedidos e Pix, Movimentações de pontos.
-2. PR 2: publicação pelo site + Meu perfil.
-3. PR 3, pequeno: retirar a faixa "Ambiente acadêmico de demonstração", para o Leandro decidir.
+Um PR só (#76), em três partes:
+
+1. API de leitura + Visão geral, Doações, Pedidos e Pix, Movimentações de pontos.
+2. Publicação pelo site + Meu perfil.
+3. Retirada da faixa "Ambiente acadêmico de demonstração", que depende do aceite de quem a incluiu (#60).
 
 Ao final, atualizar `limitacoes-conhecidas.md` §8, `autenticacao.md` e `carteira-pontos.md`.
