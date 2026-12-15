@@ -16,7 +16,14 @@ from core.factories import make_admin, make_donation, make_technician, make_user
 from donations.models import Donation, DonationStatus
 from wallet.models import PointTransaction, Wallet
 
-from .models import Item, ItemPhoto, ItemStatus, RecyclingRecord, TechnicalReport
+from .models import (
+    Item,
+    ItemPhoto,
+    ItemStatus,
+    ItemStatusHistory,
+    RecyclingRecord,
+    TechnicalReport,
+)
 
 
 def photo(name="item.jpg"):
@@ -307,6 +314,59 @@ class ItemTests(TriageApiTestCase):
         self.assertIn(response.status_code, (400, 404))
         item.refresh_from_db()
         self.assertEqual(item.condition_level, "A")
+
+    def test_remove_item_registrado_por_engano_com_fotos(self):
+        self.add_item("placa-de-video", "A")
+        self.add_item("ssd", "B")
+        item = Item.objects.get(category__slug="placa-de-video")
+        name = item.photos.get().image.name
+        storage = ItemPhoto._meta.get_field("image").storage
+        self.assertTrue(storage.exists(name))
+
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.delete(self.url("item", self.donation.pk, item.pk))
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual([i["category_name"] for i in response.json()["items"]], ["SSD"])
+        self.assertFalse(Item.objects.filter(pk=item.pk).exists())
+        self.assertFalse(ItemPhoto.objects.filter(item_id=item.pk).exists())
+        self.assertFalse(ItemStatusHistory.objects.filter(item_id=item.pk).exists())
+        self.assertFalse(storage.exists(name))
+        self.assertEqual(self.refresh().status, DonationStatus.IN_TRIAGE)
+
+    def test_nao_remove_item_de_outra_doacao(self):
+        other = make_donation(self.other)
+        self.add_item()
+        item = Item.objects.get()
+
+        response = self.client.delete(self.url("item", other.pk, item.pk))
+
+        self.assertIn(response.status_code, (400, 404))
+        self.assertTrue(Item.objects.filter(pk=item.pk).exists())
+
+    def test_somente_tecnico_remove_item(self):  # RN15
+        self.add_item()
+        item = Item.objects.get()
+        for user in (None, self.donor, self.admin):
+            client = APIClient()
+            if user:
+                client.force_login(user)
+            with self.subTest(user=user and user.email):
+                response = client.delete(self.url("item", self.donation.pk, item.pk))
+                self.assertEqual(response.status_code, 403)
+        self.assertTrue(Item.objects.filter(pk=item.pk).exists())
+
+    def test_nao_remove_item_depois_de_concluida_a_triagem(self):
+        self.assertEqual(self.write_report().status_code, 201)
+        self.add_item("placa-de-video", "A")
+        self.assertEqual(self.post("complete").status_code, 200)
+        item = Item.objects.get()
+
+        response = self.client.delete(self.url("item", self.donation.pk, item.pk))
+
+        self.assertEqual(response.status_code, 400)
+        item.refresh_from_db()
+        self.assertEqual(item.status, ItemStatus.IN_STOCK)
 
 
 class CompleteTriageTests(TriageApiTestCase):
