@@ -27,7 +27,7 @@ O comando recusa execução fora de DEBUG ou do ambiente Railway homologacao exp
 
 ## Itens e fotos
 
-Os itens aparecem como produtos comuns: nome, descrição e laudo público não trazem rótulo de demonstração. O site é apresentado como em uso real e não exibe mais a faixa "Ambiente acadêmico de demonstração" (RH-18, #75). Os exemplos continuam identificáveis pela equipe: o código `DEMO-RH17-NN` fica nos registros internos da doação e do item, visíveis na área do administrador e no Django Admin.
+Os itens aparecem como produtos comuns: nome, descrição e laudo público não trazem rótulo de demonstração. Quem visita o site é avisado pela faixa "Ambiente acadêmico de demonstração", presente no topo de todas as páginas. O código `DEMO-RH17-NN` fica só nos registros internos da doação e do item, vistos pela equipe.
 
 As fotos ficam em `backend/core/demo_photos/`. São fotos de equipamentos parecidos, com licença livre, e não dos itens cadastrados, que são fictícios. Origem, autor, licença e alteração de cada uma estão em [CREDITOS.md](../backend/core/demo_photos/CREDITOS.md). Toda descrição pública termina com "Foto ilustrativa" e, quando a licença exige, com autor e licença. Na foto do HD de 3,5 pol., o número de série foi desfocado. Para trocar uma foto, use outra com licença livre e atualize o arquivo de créditos; o teste confere os dois.
 
