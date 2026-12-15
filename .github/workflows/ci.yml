@@ -125,18 +125,20 @@ jobs:
       - name: Start isolated Compose
         run: npm run qa:up
       - name: Run Playwright
-        env:
-          UI_SNAPSHOTS: ../qa-evidence/ui-snapshots
-        run: npm run test:e2e -- --trace on
-      - name: Save test evidence
-        if: always()
+        id: playwright
+        run: npm run test:e2e
+      # The Playwright config retains traces and screenshots only on failure.
+      # Keep diagnostics briefly; successful runs remain visible in Actions logs.
+      - name: Save failure evidence
+        if: failure() && steps.playwright.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
-          name: chromium-e2e
+          name: chromium-e2e-failure
+          retention-days: 1
+          if-no-files-found: ignore
           path: |
             frontend/playwright-report/
             frontend/test-results/
-            qa-evidence/ui-snapshots/
       - name: Remove isolated Compose
         if: always()
         run: npm run qa:down
