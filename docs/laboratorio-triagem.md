@@ -8,7 +8,7 @@ Recebimento físico, laudo técnico, cadastro de itens e conclusão da triagem (
 Cadastrada ──receive──▶ Recebida ──start-triage──▶ Em triagem ──complete──▶ Concluída / Reciclada
                                                      │
                                                      ├─ laudo (report)
-                                                     └─ itens (items), corrigíveis até a conclusão
+                                                     └─ itens (items), corrigíveis e removíveis até a conclusão
 ```
 
 1. O equipamento chega ao laboratório: o técnico registra o **recebimento**. A partir daí a propriedade é do reHard e a doação não pode mais ser cancelada (RN03, RN04).
@@ -35,6 +35,7 @@ Rotas em `/api/laboratory/`, todas exclusivas do técnico (`IsTechnician`). Usu�
 | `PUT donations/<id>/report/` | Cria (201) ou atualiza (200) o laudo: `description` e `recycled_parts_notes` (RF10) |
 | `POST donations/<id>/items/` | Multipart: `category`, `description`, `condition_level`, `photos` (1 a 5) e `data_wipe_notes` opcional (RF11) |
 | `PATCH donations/<id>/items/<item>/` | JSON: corrige categoria, descrição, nível ou registra o apagamento de dados |
+| `DELETE donations/<id>/items/<item>/` | Apaga um item registrado por engano, com fotos e histórico; só com a doação em triagem e o item Identificado. A resposta traz a doação atualizada |
 | `POST donations/<id>/complete/` | Conclui a triagem; a resposta traz `credited_points` |
 | `GET items/<item>/photos/<foto>/` | Foto do item; liberada também ao administrador, para a precificação (RH-09) |
 
@@ -61,13 +62,14 @@ Erros de regra respondem 400 com `{"detail": [...]}` ou com o campo inválido, s
 | 2 | Apagamento de dados é obrigatório na triagem só para armazenamento nível D | É o único caso em que o item sai do laboratório na conclusão (reciclagem). Para A, B e C o registro pode ser feito depois, antes da publicação (RN13) |
 | 3 | O item exige de 1 a 5 fotos (JPG, PNG ou WebP, até 5 MiB) | RF11; mesmas regras das fotos de doação |
 | 4 | Fotos de itens ficam no armazenamento privado (`DONATION_PHOTO_ROOT`), servidas só pela API | A RH-10 define como exibi-las no catálogo |
-| 5 | Itens não são excluídos; erros de cadastro são corrigidos pelo `PATCH` | O histórico de status do item é protegido contra exclusão (RN16, auditoria) |
-| 6 | As rotas ficam em `triage_views.py`, `triage_serializers.py` e `triage_urls.py` | Evita conflito com a API de reparo e reciclagem da RH-07, que usa `views.py` e `urls.py` do mesmo app |
+| 5 | Item registrado por engano pode ser apagado enquanto a triagem está aberta; depois da conclusão, nada é apagado | Decisão da equipe (15/12): antes da conclusão o item é rascunho, sem destino nem pontos. Apagar de verdade, sem deixar registro, foi preferido a um status de descarte. Após a conclusão vale o histórico protegido (auditoria) |
+| 6 | O técnico declara **Nenhum item aproveitável** na tela; a conclusão exige as partes enviadas à reciclagem no laudo | Torna explícito o caminho que já existia (doação Reciclada, só pontos base). A regra continua no backend: sem item e sem partes descritas, a conclusão é recusada |
+| 7 | As rotas ficam em `triage_views.py`, `triage_serializers.py` e `triage_urls.py` | Evita conflito com a API de reparo e reciclagem da RH-07, que usa `views.py` e `urls.py` do mesmo app |
 
 ## 5. Interface
 
 - `/painel/laboratorio/triagem/`: fila com filtros por status.
-- `/painel/laboratorio/triagem/<id>/`: dados e fotos do doador, laudo, itens (cadastro e correção), ação da etapa atual e linha do tempo com o autor de cada mudança.
+- `/painel/laboratorio/triagem/<id>/`: dados e fotos do doador, laudo, itens (cadastro, correção e remoção), escolha entre **Há itens aproveitáveis** e **Nenhum item aproveitável**, ação da etapa atual e linha do tempo com o autor de cada mudança.
 - O painel mostra o atalho **Fila de triagem** apenas para técnicos. As telas também verificam a função, mas a proteção real é a da API.
 
 ## 6. Como testar

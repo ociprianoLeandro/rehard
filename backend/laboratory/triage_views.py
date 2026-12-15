@@ -35,7 +35,7 @@ from donations.views import DonationPagination
 # de dependência entre os models (seção 1 de docs/modelo-dados.md).
 from wallet.services import complete_triage
 
-from .models import Item, ItemPhoto, ItemStatus, TechnicalReport
+from .models import Item, ItemPhoto, ItemStatus, ItemStatusHistory, TechnicalReport
 from .triage import route_items, store_item_photos, suggested_price_for, triage_problems
 from .triage_serializers import (
     ItemCreateSerializer,
@@ -257,7 +257,7 @@ class ItemCreateView(TechnicianView):
 
 
 class ItemUpdateView(TechnicianView):
-    """Corrige um item enquanto a triagem está aberta e ele ainda está identificado."""
+    """Corrige ou remove um item enquanto a triagem está aberta e ele ainda está identificado."""
 
     parser_classes = [JSONParser]
 
@@ -288,6 +288,39 @@ class ItemUpdateView(TechnicianView):
         except DomainValidationError as exc:
             raise domain_error(exc)
         return Response(TriageItemSerializer(item).data)
+
+    def delete(self, request, pk, item_id):
+        """Apaga um item registrado por engano, com fotos e o registro de criação.
+
+        Decisão da equipe: o item ainda é rascunho da triagem (não tem destino
+        nem gerou pontos), então sai do banco sem deixar histórico. Depois de
+        concluída a triagem, nada é apagado.
+        """
+        with transaction.atomic():
+            donation = locked_donation(pk)
+            require_triage(donation)
+            item = get_object_or_404(
+                Item.objects.select_for_update(of=("self",)),
+                pk=item_id,
+                donation=donation,
+            )
+            if item.status != ItemStatus.IDENTIFIED:
+                raise ValidationError({"detail": "Este item já saiu da triagem."})
+            storage = ItemPhoto._meta.get_field("image").storage
+            names = list(item.photos.values_list("image", flat=True))
+            ItemStatusHistory.objects.filter(item=item).delete()
+            item.delete()
+            # Os arquivos só saem depois que a remoção do banco for confirmada.
+            transaction.on_commit(lambda: remove_photo_files(storage, names))
+        return Response(donation_detail(pk))
+
+
+def remove_photo_files(storage, names):
+    for name in names:
+        try:
+            storage.delete(name)
+        except OSError:
+            logger.exception("Falha ao remover foto de item apagado.")
 
 
 class CompleteTriageView(TechnicianView):

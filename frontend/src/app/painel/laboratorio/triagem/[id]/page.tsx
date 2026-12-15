@@ -165,6 +165,17 @@ function ItemCard({ donation, item, editable, run }: { donation: TriageDonation;
     if (ok) setEditing(false);
   }
 
+  async function remove() {
+    const ok = window.confirm(
+      `Remover o item #${item.id} (${item.category_name})? Ele e as fotos serão apagados. Use quando o item foi registrado por engano.`,
+    );
+    if (!ok) return;
+    await run(
+      () => apiFetch(`/api/laboratory/donations/${donation.id}/items/${item.id}/`, { method: "DELETE" }),
+      `Item #${item.id} removido.`,
+    );
+  }
+
   return (
     <li className="border border-line bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -190,7 +201,10 @@ function ItemCard({ donation, item, editable, run }: { donation: TriageDonation;
       <PhotoLinks photos={item.photos} label="Foto" />
 
       {editable && !editing && (
-        <Button variant="ghost" size="sm" className="mt-3 px-0 underline" onClick={() => setEditing(true)}>Corrigir item</Button>
+        <div className="mt-3 flex flex-wrap gap-x-5">
+          <Button variant="ghost" size="sm" className="px-0 underline" onClick={() => setEditing(true)}>Corrigir item</Button>
+          <Button variant="ghost" size="sm" className="px-0 text-red-800 underline" onClick={remove}>Remover item</Button>
+        </div>
       )}
       {editable && editing && (
         <form onSubmit={save} className="mt-4 space-y-3 border-t border-line pt-4">
@@ -228,6 +242,8 @@ function TriageDetail({ id }: { id: string }) {
   const [loadError, setLoadError] = useState("");
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [busy, setBusy] = useState(false);
+  // Resultado declarado pelo técnico: sem itens, a doação termina como Reciclada.
+  const [noItems, setNoItems] = useState(false);
   const base = `/api/laboratory/donations/${encodeURIComponent(id)}/`;
 
   async function reload() {
@@ -241,6 +257,7 @@ function TriageDetail({ id }: { id: string }) {
         if (!active) return;
         setDonation(detail);
         setCategories(list);
+        setNoItems(detail.items.length === 0 && Boolean(detail.technical_report?.recycled_parts_notes.trim()));
       })
       .catch((reason) => {
         if (!active) return;
@@ -294,6 +311,8 @@ function TriageDetail({ id }: { id: string }) {
   }
 
   const inTriage = donation.status === "IN_TRIAGE";
+  const declaredNoItems = inTriage && noItems && donation.items.length === 0;
+  const missingParts = declaredNoItems && !donation.technical_report?.recycled_parts_notes.trim();
 
   return (
     <main className="flex-1 bg-paper">
@@ -336,7 +355,7 @@ function TriageDetail({ id }: { id: string }) {
             <PhotoLinks photos={donation.photos} label="Foto" />
           </section>
 
-          {(inTriage || donation.technical_report) && (
+          {(inTriage || donation.technical_report || donation.items.length > 0) && (
             <section className="card-white p-5 sm:p-7">
               <h2 className="display text-3xl">Laudo técnico</h2>
               {inTriage ? (
@@ -350,6 +369,49 @@ function TriageDetail({ id }: { id: string }) {
                   <p className="font-mono text-xs text-slate">Por {donation.technical_report.technician_name}</p>
                 </div>
               )}
+
+              {/* A classe (nível A–D) de cada item é declarada aqui, no laudo (UC02). */}
+              <div className="mt-6 border-t border-line pt-5">
+                <h3 className="display text-2xl">Itens aproveitáveis e classe</h3>
+                {inTriage && (
+                  <fieldset className="mt-3">
+                    <legend className="text-sm text-slate">Resultado da triagem</legend>
+                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                      <label className="flex min-h-11 items-center gap-2">
+                        <input type="radio" name="triage-outcome" checked={!declaredNoItems} onChange={() => setNoItems(false)} />
+                        Há itens aproveitáveis
+                      </label>
+                      <label className={`flex min-h-11 items-center gap-2 ${donation.items.length ? "text-slate" : ""}`}>
+                        <input type="radio" name="triage-outcome" checked={declaredNoItems}
+                          disabled={donation.items.length > 0} onChange={() => setNoItems(true)} />
+                        Nenhum item aproveitável
+                      </label>
+                    </div>
+                    {donation.items.length > 0 && (
+                      <p className="text-xs text-slate">Para declarar que nada se aproveita, remova os itens registrados.</p>
+                    )}
+                  </fieldset>
+                )}
+                {donation.items.length ? (
+                  <ul className="mt-4 space-y-3">
+                    {donation.items.map((item) => (
+                      <ItemCard key={`${item.id}-${item.condition_level}-${item.data_wiped_at}`} donation={donation}
+                        item={item} editable={inTriage && item.status === "IDENTIFIED"} run={run} />
+                    ))}
+                  </ul>
+                ) : (
+                  !declaredNoItems && <p className="mt-3 text-sm text-slate">Nenhum item registrado.</p>
+                )}
+                {declaredNoItems ? (
+                  <Notice tone="info" className="mt-4" title="A doação será concluída como Reciclada">
+                    Descreva acima, em &quot;Partes enviadas à reciclagem&quot;, o que foi descartado, e salve o laudo.
+                    O doador recebe só os pontos base, porque nenhum item tem preço sugerido.
+                  </Notice>
+                ) : (
+                  inTriage && <NewItemForm donation={donation} categories={categories} run={run} />
+                )}
+              </div>
+
               {donation.items.some((item) => item.requires_data_wipe && item.data_wiped_at) && (
                 <div className="mt-5 border-t border-line pt-4">
                   <h3 className="font-mono text-xs text-slate">Evidências de apagamento seguro</h3>
@@ -362,23 +424,6 @@ function TriageDetail({ id }: { id: string }) {
                   </ul>
                 </div>
               )}
-            </section>
-          )}
-
-          {(inTriage || donation.items.length > 0) && (
-            <section className="card-white p-5 sm:p-7">
-              <h2 className="display text-3xl">Itens aproveitáveis</h2>
-              {donation.items.length ? (
-                <ul className="mt-5 space-y-3">
-                  {donation.items.map((item) => (
-                    <ItemCard key={`${item.id}-${item.condition_level}-${item.data_wiped_at}`} donation={donation}
-                      item={item} editable={inTriage && item.status === "IDENTIFIED"} run={run} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-sm text-slate">Nenhum item registrado.</p>
-              )}
-              {inTriage && <NewItemForm donation={donation} categories={categories} run={run} />}
             </section>
           )}
         </div>
@@ -404,12 +449,17 @@ function TriageDetail({ id }: { id: string }) {
             {inTriage && (
               <>
                 <p className="mt-3 text-sm">
-                  Ao concluir, itens A e B vão para o estoque, C para reparo e D para reciclagem. Sem itens aproveitados, a doação termina como Reciclada.
+                  {declaredNoItems
+                    ? "Nenhum item aproveitável: ao concluir, a doação termina como Reciclada e as partes descritas no laudo ficam registradas."
+                    : "Ao concluir, itens A e B vão para o estoque, C para reparo e D para reciclagem. Sem itens aproveitados, a doação termina como Reciclada."}
                 </p>
-                <Button className="mt-4 w-full" disabled={busy || !donation.technical_report} onClick={complete}>
-                  Concluir triagem
+                <Button className="mt-4 w-full" disabled={busy || !donation.technical_report || missingParts} onClick={complete}>
+                  {declaredNoItems ? "Concluir triagem como Reciclada" : "Concluir triagem"}
                 </Button>
                 {!donation.technical_report && <p className="mt-2 text-xs text-mist">Salve o laudo para concluir.</p>}
+                {donation.technical_report && missingParts && (
+                  <p className="mt-2 text-xs text-mist">Preencha no laudo as partes enviadas à reciclagem para concluir.</p>
+                )}
               </>
             )}
             {!["REGISTERED", "RECEIVED", "IN_TRIAGE"].includes(donation.status) && (
