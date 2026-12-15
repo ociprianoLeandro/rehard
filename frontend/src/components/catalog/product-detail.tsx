@@ -46,6 +46,33 @@ function Gallery({ photos, name }: { photos: string[]; name: string }) {
   );
 }
 
+/** Botão de compra; a conta técnica só consulta o catálogo (RN15). */
+function PurchaseAction({ itemId }: { itemId: number }) {
+  const [technician, setTechnician] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    // Visitante recebe 403 aqui e continua vendo o botão; o login vem na compra.
+    apiFetch<{ role: string }>("/api/auth/me/")
+      .then((user) => active && setTechnician(user.role === "TECHNICIAN"))
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  if (technician) {
+    return (
+      <p role="status" className="mt-5 border border-line bg-paper-2 p-3 text-sm text-slate">
+        Conta da equipe técnica: o catálogo fica só para consulta. Compras são feitas por contas de usuário.
+      </p>
+    );
+  }
+  return (
+    <ButtonLink href={`/painel/compra/${itemId}/`} size="lg" className="mt-5 w-full">
+      Comprar <span aria-hidden="true">→</span>
+    </ButtonLink>
+  );
+}
+
 function wipeText(item: CatalogItemDetail) {
   if (!item.requires_data_wipe) return "Não se aplica a esta categoria";
   return item.data_wiped ? "Dados apagados com segurança pelo laboratório" : "Pendente";
@@ -72,9 +99,7 @@ function Detail({ item }: { item: CatalogItemDetail }) {
               <span className="min-w-0 text-slate">{conditionDescription(item.condition_level_label)}</span>
             </p>
             {item.available ? (
-              <ButtonLink href={`/painel/compra/${item.id}/`} size="lg" className="mt-5 w-full">
-                Comprar <span aria-hidden="true">→</span>
-              </ButtonLink>
+              <PurchaseAction itemId={item.id} />
             ) : (
               <div role="status" className="mt-5 border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
                 Este item está reservado por outro comprador. Se a reserva expirar, ele volta a ficar disponível.

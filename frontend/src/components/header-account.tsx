@@ -24,7 +24,9 @@ export function HeaderAccount() {
   if (state.status === "signed-in") {
     const { name, role } = state.account;
     const admin = role === "ADMIN";
+    const technician = role === "TECHNICIAN";
     const firstName = name.trim().split(/\s+/)[0] || "Minha conta";
+    const destination = admin ? "Ir para a gestão, " : technician ? "Ir para o laboratório, " : "Ir para o meu painel, ";
     return (
       <div className="flex items-center gap-3 sm:gap-5">
         <Link
@@ -36,12 +38,15 @@ export function HeaderAccount() {
             {firstName.charAt(0).toUpperCase()}
           </span>
           <span className="max-w-[9rem] truncate">
-            <span className="sr-only">{admin ? "Ir para a gestão, " : "Ir para o meu painel, "}</span>
+            <span className="sr-only">{destination}</span>
             {firstName}
           </span>
         </Link>
         {admin ? (
           <ButtonLink href="/gestao/" size="sm">Gestão</ButtonLink>
+        ) : technician ? (
+          // O técnico não doa pela própria conta (RN15): o atalho é o laboratório.
+          <ButtonLink href="/painel/" size="sm">Laboratório</ButtonLink>
         ) : (
           <ButtonLink href="/painel/doacoes/nova/" size="sm">Quero doar</ButtonLink>
         )}

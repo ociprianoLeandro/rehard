@@ -37,7 +37,7 @@ async function openPublication(page: Page, itemId: number) {
 test("clicar novamente no filtro ativo mantém a fila de triagem disponível", async ({ page }) => {
   const technician = qa<Account>("account", { profile: "technician" });
   await login(page, technician);
-  await page.getByRole("link", { name: "Fila de triagem", exact: true }).click();
+  await page.getByRole("navigation", { name: "Área do laboratório" }).getByRole("link", { name: "Triagem", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Triagem de doações" })).toBeVisible();
   const loading = page.getByRole("status").filter({ hasText: "Carregando fila…" });
   const count = page.getByText(/^\d[\d.]* doaç(?:ão|ões) · a mais antiga primeiro$/);
@@ -89,7 +89,7 @@ test("técnico recebe, classifica, apaga dados, conclui a triagem e registra rep
 
   await test.step("Registra recebimento, inicia a triagem e grava o laudo", async () => {
     await login(page, technician);
-    await page.getByRole("link", { name: "Fila de triagem", exact: true }).click();
+    await page.getByRole("navigation", { name: "Área do laboratório" }).getByRole("link", { name: "Triagem", exact: true }).click();
     await page.getByRole("button", { name: "Aguardando entrega" }).click();
     const donationRow = page.locator(`a[href='${triageDetailURL}']`);
     const donationCount = page.getByText(/^\d[\d.]* doaç(?:ão|ões)$/);
@@ -213,8 +213,8 @@ test("técnico recebe, classifica, apaga dados, conclui a triagem e registra rep
     const items = snapshot().items;
     const repairId = items.find((item) => item.level === "C")!.id;
     const recycleId = items.find((item) => item.level === "D")!.id;
-    await page.getByRole("link", { name: "Painel", exact: true }).click();
-    await page.getByRole("link", { name: "Reparos e reciclagem", exact: true }).click();
+    await page.getByRole("navigation", { name: "Área do laboratório" }).getByRole("link", { name: "Início", exact: true }).click();
+    await page.getByRole("navigation", { name: "Área do laboratório" }).getByRole("link", { name: "Reparos e reciclagem", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Laboratório", exact: true })).toBeVisible();
     await page.getByRole("button", { name: new RegExp(`^#${repairId} ·`) }).click();
     const note = page.getByLabel("Observação do reparo");

@@ -26,10 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className="h-full">
       <body className="flex min-h-full flex-col">
-        <aside aria-label="Aviso de demonstração" className="border-b border-lime-dark bg-lime-soft px-4 py-2 text-center text-xs leading-relaxed text-ink sm:text-sm">
-          <strong>Ambiente acadêmico de demonstração.</strong> Utilize dados fictícios; não faça doações ou pagamentos reais.
-        </aside>
         {children}
+        <footer aria-label="Aviso de demonstração" className="shrink-0 border-t border-line bg-paper px-4 py-2 text-center text-xs leading-relaxed text-slate">
+          Ambiente acadêmico de demonstração. Utilize dados fictícios; não faça doações ou pagamentos reais.
+        </footer>
       </body>
     </html>
   );

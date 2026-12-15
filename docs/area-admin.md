@@ -4,7 +4,7 @@
 
 ## Por quê
 
-O administrador entrava no mesmo painel do doador: saldo de pontos, "Minhas doações" e "Você ainda não registrou doações". Tudo o que ele de fato faz ficava no Django Admin, uma ferramenta interna com outra aparência. O administrador precisa ver a operação e publicar itens pelo próprio site. A homologação mantém a faixa de demonstração e o Pix Sandbox.
+O administrador entrava no mesmo painel do doador: saldo de pontos, "Minhas doações" e "Você ainda não registrou doações". Tudo o que ele de fato faz ficava no Django Admin, uma ferramenta interna com outra aparência. O administrador precisa ver a operação e publicar itens pelo próprio site. A homologação mantém o Pix Sandbox.
 
 ## Objetivos
 
@@ -80,6 +80,6 @@ Um PR só (#76), em três partes:
 
 1. API de leitura + Visão geral, Doações, Pedidos e Pix, Movimentações de pontos.
 2. Publicação pelo site + Meu perfil.
-3. Manter a faixa de demonstração enquanto houver dados fictícios e Pix Sandbox; redigir os textos públicos separadamente do laudo interno.
+3. Redigir os textos públicos separadamente do laudo interno. A faixa de demonstração do topo do site foi retirada depois, a pedido da equipe.
 
 Ao final, atualizar `limitacoes-conhecidas.md` §8, `autenticacao.md` e `carteira-pontos.md`.
