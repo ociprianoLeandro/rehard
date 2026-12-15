@@ -27,6 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className="h-full">
       <body className="flex min-h-full flex-col">
         {children}
+        <footer aria-label="Aviso de demonstração" className="shrink-0 border-t border-line bg-paper px-4 py-2 text-center text-xs leading-relaxed text-slate">
+          Ambiente acadêmico de demonstração. Utilize dados fictícios; não faça doações ou pagamentos reais.
+        </footer>
       </body>
     </html>
   );
