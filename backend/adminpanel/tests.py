@@ -342,6 +342,129 @@ class ItemPublishTests(AdminApiTestCase):
         self.assertEqual(response.status_code, 403)
 
 
+class ListedItemManagementTests(AdminApiTestCase):
+    """Editar anúncio e retirar do catálogo depois de publicado (RF21–22)."""
+
+    def setUp(self):
+        super().setUp()
+        self.item = make_listed_item(self.ana, self.technician, self.admin)
+
+    def edit(self, item=None, **changes):
+        item = item or self.item
+        payload = {
+            "public_description": item.public_description,
+            "public_report": item.public_report,
+            "sale_price": str(item.sale_price),
+            "justification": "",
+            **changes,
+        }
+        return self.client.post(f"/api/admin/items/{item.pk}/listing/", payload, format="json")
+
+    def unpublish(self, item=None, reason="Foto com defeito; vou refazer."):
+        item = item or self.item
+        return self.client.post(f"/api/admin/items/{item.pk}/unpublish/", {"reason": reason}, format="json")
+
+    def test_edita_textos_sem_justificativa_e_registra_no_historico(self):
+        response = self.edit(public_description="Monitor 24 pol.\nSem riscos.", public_report="Painel IPS revisado.")
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.status, ItemStatus.LISTED)
+        self.assertEqual(self.item.public_description, "Monitor 24 pol.\nSem riscos.")
+        self.assertEqual(self.item.public_report, "Painel IPS revisado.")
+        entry = self.item.status_history.last()
+        self.assertEqual((entry.from_status, entry.to_status), (ItemStatus.LISTED, ItemStatus.LISTED))
+        self.assertEqual(entry.changed_by, self.admin)
+        self.assertIn("descrição pública", entry.note)
+        self.assertIn("resumo técnico público", entry.note)
+        catalog = self.client.get(f"/api/catalog/items/{self.item.pk}/").json()
+        self.assertIn("Monitor 24 pol.", str(catalog))
+
+    def test_novo_preco_diferente_do_sugerido_exige_justificativa(self):
+        refused = self.edit(sale_price="299.90")
+        self.assertEqual(refused.status_code, 400)
+        self.assertIn("justificativa", str(refused.json()))
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.sale_price, Decimal("350.00"))
+
+        accepted = self.edit(sale_price="299.90", justification="Promoção de fim de ano.")
+        self.assertEqual(accepted.status_code, 200, accepted.content)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.sale_price, Decimal("299.90"))
+        note = self.item.status_history.last().note
+        self.assertIn("R$ 350,00", note)
+        self.assertIn("R$ 299,90", note)
+        self.assertIn("Promoção de fim de ano.", note)
+
+    def test_voltar_ao_preco_sugerido_dispensa_justificativa(self):
+        other = self.item.suggested_price + Decimal("20.00")
+        self.assertEqual(self.edit(sale_price=str(other), justification="Teste.").status_code, 200)
+        self.item.refresh_from_db()
+        response = self.edit(sale_price=str(self.item.suggested_price))
+        self.assertEqual(response.status_code, 200, response.content)
+
+    def test_sem_alteracao_responde_400_sem_historico(self):
+        history = self.item.status_history.count()
+        response = self.edit()
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.item.status_history.count(), history)
+
+    def test_campos_invalidos_e_item_fora_do_catalogo(self):
+        for changes in ({"sale_price": "0"}, {"sale_price": "abc"}, {"public_description": "  "}, {"public_report": ""}):
+            with self.subTest(changes=changes):
+                self.assertEqual(self.edit(**changes).status_code, 400)
+
+        reserved = make_listed_item(self.joao, self.technician, self.admin)
+        reserved.change_status(ItemStatus.RESERVED, by=self.ana)
+        response = self.edit(reserved, public_report="Outro texto.")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("reservado", str(response.json()).lower())
+        self.assertEqual(self.unpublish(reserved).status_code, 400)
+
+        self.assertEqual(self.client.post("/api/admin/items/999999/listing/", {}, format="json").status_code, 404)
+        self.assertEqual(self.client.post("/api/admin/items/999999/unpublish/", {"reason": "x"}, format="json").status_code, 404)
+
+    def test_retira_do_catalogo_com_motivo_e_pode_publicar_de_novo(self):
+        self.assertEqual(self.unpublish(reason="  ").status_code, 400)
+
+        response = self.unpublish()
+        self.assertEqual(response.status_code, 200, response.content)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.status, ItemStatus.IN_STOCK)
+        entry = self.item.status_history.last()
+        self.assertEqual((entry.from_status, entry.to_status), (ItemStatus.LISTED, ItemStatus.IN_STOCK))
+        self.assertEqual(entry.note, "Foto com defeito; vou refazer.")
+        self.assertEqual(self.client.get(f"/api/catalog/items/{self.item.pk}/").status_code, 404)
+        # Os textos aprovados ficam guardados para a nova publicação.
+        self.assertEqual(response.json()["public_report"], "Laudo de teste.")
+
+        again = self.client.post(f"/api/admin/items/{self.item.pk}/publish/", {
+            "public_description": self.item.public_description,
+            "public_report": self.item.public_report,
+            "sale_price": str(self.item.suggested_price),
+        }, format="json")
+        self.assertEqual(again.status_code, 200, again.content)
+
+    def test_perfil_conta_so_publicacoes_e_nao_edicoes(self):
+        self.edit(public_report="Texto revisado.")
+        self.assertEqual(self.client.get("/api/admin/profile/").json()["published_items"], 1)
+
+    def test_tecnico_e_comprador_nao_editam_nem_retiram(self):
+        for user in (self.technician, self.joao):
+            client = APIClient()
+            client.force_login(user)
+            with self.subTest(role=user.role):
+                self.assertEqual(client.post(f"/api/admin/items/{self.item.pk}/listing/", {}, format="json").status_code, 403)
+                self.assertEqual(client.post(f"/api/admin/items/{self.item.pk}/unpublish/", {"reason": "x"}, format="json").status_code, 403)
+
+    def test_modelo_recusa_retirada_por_quem_nao_e_admin(self):
+        from django.core.exceptions import ValidationError as DjangoValidationError
+
+        with self.assertRaises(DjangoValidationError) as raised:
+            self.item.change_status(ItemStatus.IN_STOCK, by=self.technician, note="Motivo.")
+        self.assertEqual(raised.exception.code, "admin_required")
+
+
 class ProfileTests(AdminApiTestCase):
     def test_perfil_do_administrador(self):
         make_listed_item(self.ana, self.technician, self.admin)

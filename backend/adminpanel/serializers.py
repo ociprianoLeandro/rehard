@@ -290,3 +290,14 @@ class PublishItemSerializer(serializers.Serializer):
         error_messages={"min_value": "Informe um preço maior que zero."},
     )
     justification = serializers.CharField(required=False, allow_blank=True, max_length=2000)
+
+
+class EditListingSerializer(PublishItemSerializer):
+    """Alteração de item já publicado: mesmos campos e limites da publicação."""
+
+
+class UnpublishItemSerializer(serializers.Serializer):
+    reason = serializers.CharField(
+        max_length=2000,
+        error_messages={"blank": "Informe o motivo da retirada do catálogo."},
+    )

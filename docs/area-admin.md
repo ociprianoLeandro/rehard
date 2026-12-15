@@ -17,6 +17,7 @@ O administrador entrava no mesmo painel do doador: saldo de pontos, "Minhas doa�
   - onde estão os equipamentos agora.
 - Doações, pedidos e movimentações de pontos de **todos** os usuários, com filtros, busca e detalhe.
 - Publicar item com preço pelo site (UC03), com as mesmas regras do Django Admin.
+- Depois de publicado: editar preço e textos públicos do anúncio, ou retirar o item do catálogo de volta ao estoque (RF21–22). Ver [precos-publicacao.md](precos-publicacao.md).
 - Perfil: ver os dados, alterar o nome e a senha.
 - Quem tem a função ADMIN e abre `/painel/` vai direto para `/gestao/`.
 
@@ -52,6 +53,8 @@ Alternativas descartadas:
 | `GET items/?status=&page=` | Itens por status; "para publicar" = em estoque e de nível publicável |
 | `GET items/<id>/` | Item, laudo, fotos e preço sugerido |
 | `POST items/<id>/publish/` | Publica: descrição e resumo públicos, preço e justificativa. Mesma lógica do `PublishItemForm` + `Item.change_status(LISTED)` |
+| `POST items/<id>/listing/` | Altera preço e textos de item **No catálogo**: mesmos campos da publicação; justificativa se o preço novo diferir do sugerido; registra o que mudou no histórico |
+| `POST items/<id>/unpublish/` | Retira do catálogo (`LISTED` → `IN_STOCK`) com motivo obrigatório; preço e textos ficam para a nova publicação |
 | `GET orders/?status=&check=1&page=` | Pedidos; `check=1` junta os filtros de conciliação do Django Admin |
 | `GET orders/<id>/` | Pedido, comprador, pagamentos e linha do tempo |
 | `GET points/?kind=&search=&page=` | Extrato geral e os totais |

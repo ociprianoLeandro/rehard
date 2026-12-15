@@ -147,7 +147,7 @@ Ao passar para Recebida, `received_at` e `received_by` são preenchidos; a parti
 | Identificado | `IDENTIFIED` | A/B → Em estoque · C → Em reparo · D → Reciclado |
 | Em reparo | `IN_REPAIR` | Em estoque, Reciclado |
 | Em estoque | `IN_STOCK` | No catálogo |
-| No catálogo | `LISTED` | Reservado |
+| No catálogo | `LISTED` | Reservado, Em estoque (retirada pelo administrador, com motivo) |
 | Reservado | `RESERVED` | Vendido (Pix confirmado), No catálogo (reserva expirada) |
 | Vendido · Reciclado | `SOLD` · `RECYCLED` | finais |
 
@@ -155,6 +155,8 @@ Regras adicionais validadas em `change_status()`:
 
 - saindo de Identificado, o destino é obrigatório conforme o nível (RN12, RN14);
 - publicar exige `sale_price` (RN15, UC03);
+- retirar do catálogo (`LISTED` → `IN_STOCK`) só pelo administrador e com motivo no histórico;
+- alterar preço ou textos de item publicado usa `Item.edit_listing()`: só em `LISTED`, só pelo administrador, com justificativa se o preço novo diferir do sugerido, e grava uma linha `LISTED → LISTED` no histórico.
 - publicar ou reciclar item de categoria com `requires_data_wipe` exige `data_wiped_at` (RN13).
 
 ## 8. Regras garantidas no banco
