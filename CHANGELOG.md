@@ -8,7 +8,9 @@
 - Carteira de pontos, catálogo, publicação, checkout, reserva e Pix Asaas Sandbox.
 - Integração de webhook transacional com tratamento de duplicidade e pagamento tardio.
 - Área do administrador em `/gestao/`: visão geral da operação, doações, pedidos e Pix e movimentações de pontos de todos os usuários, publicação de itens com preço e Meu perfil (nome e senha) (RH-18).
-- Mantida a faixa de demonstração na homologação; publicação exige texto público separado do laudo interno (RH-18).
+- Publicação exige texto público separado do laudo interno (RH-18).
+- Removida a faixa de demonstração do topo do site (RH-18).
+- Técnico com início e menu só do laboratório (Triagem, Reparos e reciclagem, Catálogo); páginas de doação, carteira e pedidos levam de volta ao laboratório (RH-18, RN15).
 
 ### Qualidade e operação
 - Testes Django e Playwright, QA isolado, revisão visual responsiva e correções de regressão.
