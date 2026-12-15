@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { TechnicianHome } from "@/components/technician-home";
 import { ButtonLink, EmptyState, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDonationDate, type DonationList } from "@/lib/donations";
@@ -52,6 +53,7 @@ export default function PainelPage() {
       }
 
       setUser(account.value);
+      if (account.value.role === "TECHNICIAN") return;
       if (history.status === "fulfilled") setDonations(history.value);
       if (wallet.status === "fulfilled") setBalance(wallet.value.balance);
     }
@@ -69,6 +71,9 @@ export default function PainelPage() {
       </main>
     );
   }
+
+  // O técnico tem início próprio, só com o trabalho do laboratório (RN15).
+  if (user.role === "TECHNICIAN") return <TechnicianHome name={user.name} email={user.email} />;
 
   const firstName = user.name.split(/\s+/)[0];
   const weekday = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
@@ -154,17 +159,6 @@ export default function PainelPage() {
           )}
         </section>
         <aside className="space-y-4">
-          {user.role === "TECHNICIAN" && (
-            <section className="border border-lime bg-lime-soft p-5">
-              <p className="font-mono text-xs uppercase tracking-wider text-lime-dark">Equipe técnica</p>
-              <h2 className="display mt-2 text-3xl">Laboratório</h2>
-              <p className="mt-3 text-sm leading-relaxed">Receba equipamentos, registre laudos e itens e conclua triagens.</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <ButtonLink href="/painel/laboratorio/triagem/" variant="dark">Fila de triagem</ButtonLink>
-                <ButtonLink href="/painel/laboratorio/" variant="outline">Reparos e reciclagem</ButtonLink>
-              </div>
-            </section>
-          )}
           <section className="card p-5">
             <p className="font-mono text-xs uppercase tracking-wider text-slate">Entrega</p>
             <h2 className="display mt-2 text-3xl">Vai entregar o equipamento?</h2>
