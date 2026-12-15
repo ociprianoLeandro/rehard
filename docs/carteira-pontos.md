@@ -41,7 +41,7 @@ Conclusão e crédito acontecem na mesma transação: se o crédito falhar, o st
 
 ## 3. API
 
-Todas as rotas exigem login (sessão) e respondem apenas ao dono: o usuário logado só vê a própria carteira, qualquer que seja a função (técnico e administrador inclusive). Não há parâmetro para consultar outro usuário. Somente `GET`; os demais métodos respondem 405.
+Todas as rotas exigem login (sessão) e respondem apenas ao dono: o usuário logado só vê a própria carteira, qualquer que seja a função (técnico e administrador inclusive). Não há parâmetro para consultar outro usuário. O extrato de todos os usuários fica numa rota separada, só do administrador: `GET /api/admin/points/` (ver [`area-admin.md`](area-admin.md)). Somente `GET`; os demais métodos respondem 405.
 
 | Rota | Resposta |
 | --- | --- |

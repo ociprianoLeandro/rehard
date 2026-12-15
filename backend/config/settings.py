@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'laboratory',
     'orders',
     'wallet',
+    'adminpanel',
 ]
 
 # Usuário customizado com login por e-mail (ver accounts/models.py).

@@ -45,6 +45,12 @@ export default function PainelPage() {
         return;
       }
 
+      // O administrador tem área própria, com a operação inteira (RH-18).
+      if (account.value.role === "ADMIN") {
+        router.replace("/gestao/");
+        return;
+      }
+
       setUser(account.value);
       if (history.status === "fulfilled") setDonations(history.value);
       if (wallet.status === "fulfilled") setBalance(wallet.value.balance);

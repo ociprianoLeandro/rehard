@@ -32,6 +32,7 @@ urlpatterns = [
     path("api/health/", health_check),
     path("api/ready/", readiness_check),
     path("api/auth/", include("accounts.urls")),
+    path("api/admin/", include("adminpanel.urls")),
     path("api/donations/", include("donations.urls")),
     path("api/wallet/", include("wallet.urls")),
     path("api/orders/", include("orders.urls")),
