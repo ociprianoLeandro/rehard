@@ -18,8 +18,8 @@ function toDecimal(value: string) {
 
 function PublishForm({ item, onPublished }: { item: AdminItemDetail; onPublished: (item: AdminItemDetail) => void }) {
   const suggested = Number(item.suggested_price);
-  const [description, setDescription] = useState(item.public_description || item.description);
-  const [report, setReport] = useState(item.public_report || item.technical_report?.description || "");
+  const [description, setDescription] = useState(item.public_description || "");
+  const [report, setReport] = useState(item.public_report || "");
   const [price, setPrice] = useState(suggested.toFixed(2).replace(".", ","));
   const [justification, setJustification] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -69,7 +69,7 @@ function PublishForm({ item, onPublished }: { item: AdminItemDetail; onPublished
     <form onSubmit={submit} className="card-white space-y-4 p-5" noValidate>
       <div>
         <h2 className="display text-2xl">Publicar no catálogo</h2>
-        <p className="mt-1 text-sm text-slate">O texto aparece para qualquer visitante. Não inclua nome, contato ou dados do doador.</p>
+        <p className="mt-1 text-sm text-slate">O texto aparece para qualquer visitante. Redija uma descrição e um resumo próprios; não copie o laudo interno nem inclua nome, contato ou dados do doador.</p>
       </div>
       {blocked && (
         <Notice tone="warning" title="Falta o apagamento de dados">
