@@ -63,6 +63,9 @@ const statusColors: Record<string, string> = {
   Reservado: "border-amber-300 bg-amber-50 text-amber-900",
   Vendido: "border-ink bg-ink text-bone",
   Reciclado: "border-slate/45 bg-paper-2 text-slate",
+  Pendente: "border-amber-300 bg-amber-50 text-amber-900",
+  Confirmado: "border-lime bg-lime-soft text-lime-dark",
+  Conferir: "border-amber-400 bg-amber-100 text-amber-950",
 };
 
 export function StatusPill({ status, className }: { status: string; className?: string }) {

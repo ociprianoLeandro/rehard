@@ -120,7 +120,7 @@ class DonationDetailView(RetrieveAPIView):
 - **Cadastro sempre cria `role=USER`.** O campo `role` enviado pelo cliente é ignorado. Técnicos e administradores são criados pelo `/admin`.
 - **Login com mensagem genérica** ("E-mail ou senha inválidos.") para não revelar quais e-mails estão cadastrados. Usuário desativado (`is_active=False`) não consegue entrar.
 - **Consentimento LGPD** (RF01, RNF09): o cadastro exige o aceite do termo e grava a data (do servidor) e a versão do termo (`PRIVACY_TERMS_VERSION` no `settings.py`). Ao mudar o texto do termo, aumente a versão.
-- **`IsOwner` não abre exceção para administrador.** Suporte a dados de usuários é feito pelo `/admin`.
+- **`IsOwner` não abre exceção para administrador.** As rotas de cada dono seguem fechadas a ele. Para ver dados de todos, o administrador usa as rotas próprias em `/api/admin/` (`IsPlatformAdmin`, só leitura; ver [`area-admin.md`](area-admin.md)) ou o `/admin`.
 - Recuperação de senha (RF03) está fora do MVP.
 
 ## 9. Testes

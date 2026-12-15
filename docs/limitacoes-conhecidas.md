@@ -52,7 +52,7 @@ Ferramentas, protocolo e tabelas de resultado estão prontos em [`homologacao.md
 
 ### 8. Publicação, preço e usuários só pelo Django Admin
 
-Definir preço de venda e publicar item (UC03), criar técnicos e administradores e consultar a tabela de referência são feitos em `/admin/`. Não há tela equivalente no site.
+Definir preço de venda e publicar item (UC03), criar técnicos e administradores e consultar a tabela de referência são feitos em `/admin/`. Desde a RH-18, o administrador acompanha a operação pelo site, em `/gestao/` (visão geral, doações, pedidos e Pix, movimentações de pontos), mas essas alterações ainda não têm tela no site. Ver [`area-admin.md`](area-admin.md).
 
 ### 9. Doador não cancela a própria doação
 

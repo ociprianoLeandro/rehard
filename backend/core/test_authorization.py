@@ -177,6 +177,39 @@ class LaboratoryRoleTests(TestCase):
                 self.assertEqual(client.get(path).status_code, 200)
 
 
+class AdminAreaRoleTests(TestCase):
+    """Só o administrador consulta a operação inteira em /api/admin/ (RH-18)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.common = make_user("comum@example.com")
+        cls.technician = make_technician()
+        cls.admin = make_admin()
+
+    def admin_routes(self):
+        routes = [route for route in api_routes() if route.startswith("api/admin/")]
+        self.assertGreaterEqual(len(routes), 7)  # evita varredura vazia
+        return routes
+
+    def test_usuario_comum_e_tecnico_sao_negados_em_toda_a_area(self):
+        for user in (self.common, self.technician):
+            client = APIClient()
+            client.force_login(user)
+            for route in self.admin_routes():
+                for method in METHODS:
+                    with self.subTest(user=user.role, route=route, method=method.upper()):
+                        self.assertEqual(getattr(client, method)(sample_path(route)).status_code, 403)
+
+    def test_administrador_le_e_nao_altera(self):
+        client = APIClient()
+        client.force_login(self.admin)
+        for path in ("/api/admin/overview/", "/api/admin/donations/", "/api/admin/orders/", "/api/admin/points/"):
+            with self.subTest(path=path):
+                self.assertEqual(client.get(path).status_code, 200)
+                for method in ("post", "put", "patch", "delete"):
+                    self.assertEqual(getattr(client, method)(path).status_code, 405)
+
+
 class NoSecretsInResponsesTests(TestCase):
     """RNF05, RNF09: nenhuma resposta de conta carrega senha ou hash."""
 
