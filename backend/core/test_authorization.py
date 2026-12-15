@@ -20,9 +20,11 @@ from laboratory.storage import ItemPhotoStorage
 
 METHODS = ("get", "post", "put", "patch", "delete")
 
-# Únicas rotas abertas a visitantes: saúde, cadastro/login e catálogo (RF17).
+# Rotas intencionalmente públicas: saúde/prontidão, cadastro/login e catálogo (RF17).
+# O webhook não usa sessão: sua autenticação por token é testada separadamente.
 PUBLIC_ROUTES = frozenset({
     "api/health/",
+    "api/ready/",
     "api/auth/csrf/",
     "api/auth/register/",
     "api/auth/login/",
@@ -31,6 +33,8 @@ PUBLIC_ROUTES = frozenset({
     "api/catalog/items/<int:pk>/",
     "api/catalog/items/<int:item_id>/photos/<int:photo_id>/",
 })
+
+WEBHOOK_ROUTE = "api/orders/webhooks/asaas/"
 
 # O administrador só vê a foto de item no laboratório (IsTechnicianOrAdmin);
 # todo o resto de /api/laboratory/ é exclusivo do técnico (RN15).
@@ -84,13 +88,13 @@ class RouteDiscoveryTests(SimpleTestCase):
                 self.assertIn(expected, routes)
 
     def test_rotas_publicas_listadas_ainda_existem(self):
-        self.assertEqual(PUBLIC_ROUTES - set(api_routes()), set())
+        self.assertEqual((PUBLIC_ROUTES | {WEBHOOK_ROUTE}) - set(api_routes()), set())
 
 
 class AnonymousAccessTests(TestCase):
     def test_visitante_e_negado_em_toda_rota_que_nao_e_publica(self):
         client = APIClient()
-        protected = [route for route in api_routes() if route not in PUBLIC_ROUTES]
+        protected = [route for route in api_routes() if route not in PUBLIC_ROUTES and route != WEBHOOK_ROUTE]
         self.assertGreater(len(protected), 20)  # evita varredura vazia
 
         for route in protected:
@@ -107,9 +111,21 @@ class AnonymousAccessTests(TestCase):
     def test_rotas_publicas_respondem_sem_login(self):
         client = APIClient()
 
-        for path in ("/api/health/", "/api/auth/csrf/", "/api/catalog/items/", "/api/catalog/categories/"):
+        for path in ("/api/health/", "/api/ready/", "/api/auth/csrf/", "/api/catalog/items/", "/api/catalog/categories/"):
             with self.subTest(path=path):
                 self.assertIn(client.get(path).status_code, (200, 204))
+
+
+    def test_webhook_exige_token_e_rejeita_metodos_nao_suportados(self):
+        client = APIClient()
+        path = sample_path(WEBHOOK_ROUTE)
+        self.assertEqual(client.post(path, {}, format="json").status_code, 403)
+        self.assertEqual(client.post(
+            path, {}, format="json", HTTP_ASAAS_ACCESS_TOKEN="token-invalido-de-teste"
+        ).status_code, 403)
+        for method in ("get", "put", "patch", "delete"):
+            with self.subTest(method=method):
+                self.assertEqual(getattr(client, method)(path).status_code, 405)
 
 
 class LaboratoryRoleTests(TestCase):

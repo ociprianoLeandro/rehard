@@ -17,7 +17,7 @@ Não marque uma linha como aprovada sem evidência. Não feche #15, #16 e #17 at
 
 ## Dados de demonstração
 
-O comando [seed_demo_catalog](demo-catalog.md) cria apenas cenários fictícios mediante execução explícita; não roda no startup, não cria cobranças e não altera usuários ou registros existentes. As imagens novas são ilustrações identificadas, não fotografias de equipamentos reais. Confira o catálogo e a lista de doações antes de iniciar o teste humano.
+O comando [seed_demo_catalog](demo-catalog.md) cria apenas cenários fictícios mediante execução explícita; não roda no startup, não cria cobranças e não altera usuários ou registros existentes. As fotos têm licença livre e mostram equipamentos parecidos, não os itens fictícios; os créditos estão em `backend/core/demo_photos/CREDITOS.md`. Confira o catálogo e a lista de doações antes de iniciar o teste humano.
 
 ## Roteiro de aceite com pessoas
 
