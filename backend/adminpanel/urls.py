@@ -18,6 +18,8 @@ urlpatterns = [
     path("items/", views.ItemListView.as_view(), name="item-list"),
     path("items/<int:item_id>/", views.ItemDetailView.as_view(), name="item-detail"),
     path("items/<int:item_id>/publish/", views.PublishItemView.as_view(), name="item-publish"),
+    path("items/<int:item_id>/listing/", views.EditListingView.as_view(), name="item-listing"),
+    path("items/<int:item_id>/unpublish/", views.UnpublishItemView.as_view(), name="item-unpublish"),
     path("profile/", views.ProfileView.as_view(), name="profile"),
     path("points/", views.PointTransactionListView.as_view(), name="point-list"),
 ]

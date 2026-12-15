@@ -61,7 +61,8 @@ ITEM_TRANSITIONS = {
     ItemStatus.IDENTIFIED: {ItemStatus.IN_STOCK, ItemStatus.IN_REPAIR, ItemStatus.RECYCLED},
     ItemStatus.IN_REPAIR: {ItemStatus.IN_STOCK, ItemStatus.RECYCLED},
     ItemStatus.IN_STOCK: {ItemStatus.LISTED},
-    ItemStatus.LISTED: {ItemStatus.RESERVED},
+    # Voltar ao estoque é a retirada do catálogo pelo administrador (RF21–22).
+    ItemStatus.LISTED: {ItemStatus.RESERVED, ItemStatus.IN_STOCK},
     ItemStatus.RESERVED: {ItemStatus.SOLD, ItemStatus.LISTED},
 }
 
@@ -249,6 +250,75 @@ class Item(TimeStampedModel):
                     "Informe a justificativa ao definir um preço diferente do sugerido.",
                     code="price_justification_required",
                 )
+        if previous == ItemStatus.LISTED and new_status == ItemStatus.IN_STOCK:
+            if getattr(by, "role", None) != Role.ADMIN:
+                raise ValidationError(
+                    "Somente administradores podem retirar itens do catálogo.",
+                    code="admin_required",
+                )
+            if not note.strip():
+                raise ValidationError(
+                    "Informe o motivo da retirada do catálogo.",
+                    code="unpublish_reason_required",
+                )
+
+    @transaction.atomic
+    def edit_listing(self, *, by, sale_price, public_description, public_report, note=""):
+        """Altera preço e textos públicos de um item no catálogo (RF21–22).
+
+        Só vale para item "No catálogo": reservado tem pedido com o preço já
+        fixado, e vendido é final. A alteração entra no histórico sem mudar o
+        status, com o que mudou e a justificativa.
+        """
+        item = Item.objects.select_for_update().get(pk=self.pk)
+        if getattr(by, "role", None) != Role.ADMIN:
+            raise ValidationError(
+                "Somente administradores podem alterar itens do catálogo.",
+                code="admin_required",
+            )
+        if item.status != ItemStatus.LISTED:
+            raise ValidationError(
+                "Só é possível alterar um item que está no catálogo. "
+                "Item reservado volta a ser editável se o pedido for cancelado ou expirar.",
+                code="not_listed",
+            )
+
+        changes = []
+        if sale_price != item.sale_price:
+            changes.append(f"preço {_money(item.sale_price)} → {_money(sale_price)}")
+            if sale_price != item.suggested_price and not note.strip():
+                raise ValidationError(
+                    "Informe a justificativa ao definir um preço diferente do sugerido.",
+                    code="price_justification_required",
+                )
+        if public_description != item.public_description:
+            changes.append("descrição pública")
+        if public_report != item.public_report:
+            changes.append("resumo técnico público")
+        if not changes:
+            raise ValidationError("Nenhuma alteração para salvar.", code="no_changes")
+
+        item.sale_price = sale_price
+        item.public_description = public_description
+        item.public_report = public_report
+        item.save(update_fields=["sale_price", "public_description", "public_report", "updated_at"])
+        summary = "Anúncio alterado: " + "; ".join(changes) + "."
+        if note.strip():
+            summary += f" Justificativa: {note.strip()}"
+        ItemStatusHistory.objects.create(
+            item=item,
+            from_status=item.status,
+            to_status=item.status,
+            changed_by=by,
+            note=summary,
+        )
+        self.refresh_from_db()
+
+
+def _money(value):
+    """R$ 1.234,56, para o texto do histórico."""
+    text = f"{value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"R$ {text}"
 
 
 class ItemPhoto(models.Model):

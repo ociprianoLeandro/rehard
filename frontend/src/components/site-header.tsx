@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ButtonLink, Logo } from "./ui";
+import { HeaderAccount } from "./header-account";
+import { Logo } from "./ui";
 
 const links = [
   { href: "/#como-funciona", label: "Como funciona" },
@@ -27,10 +28,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3 sm:gap-5">
-          <Link href="/login/" className="py-2 text-sm transition-colors hover:text-lime">Entrar</Link>
-          <ButtonLink href="/painel/doacoes/nova/" size="sm">Quero doar</ButtonLink>
-        </div>
+        <HeaderAccount />
       </div>
     </header>
   );
