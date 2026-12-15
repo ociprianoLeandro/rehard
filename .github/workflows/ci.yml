@@ -47,6 +47,7 @@ jobs:
       POSTGRES_PASSWORD: ci-test-password
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
+      EMAIL_ALLOW_TEST_DOMAINS: "1"
 
     defaults:
       run:

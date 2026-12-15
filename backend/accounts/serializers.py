@@ -6,6 +6,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
 
+from .email_domains import check_email_domain
 from .models import User, UserManager
 
 DUPLICATE_EMAIL = "Já existe um usuário com este e-mail."
@@ -35,6 +36,10 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         email = UserManager.normalize(value)
+        try:
+            check_email_domain(email)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages)
         if User.objects.filter(email__iexact=email).exists():
             raise serializers.ValidationError(DUPLICATE_EMAIL)
         return email

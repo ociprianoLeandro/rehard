@@ -76,6 +76,31 @@ Erros de validação voltam com **400** e as mensagens por campo. Erros que não
 {"non_field_errors": ["E-mail ou senha inválidos."]}
 ```
 
+### Validação do e-mail
+
+O cadastro (`RegisterSerializer`) e o formulário de usuário do `/admin` só aceitam um e-mail **possível**. Nenhuma mensagem é enviada: não há confirmação por SMTP nem link de ativação. A regra fica em `backend/accounts/email_domains.py` e roda nesta ordem:
+
+1. **Formato.** Precisa ter algo antes do `@` e um domínio com ponto.
+2. **Erro de digitação.** Uma lista curta de domínios trocados (`gmail.co`, `gmial.com`, `hotmial.com`, `outlok.com`...) é recusada com sugestão: "Você quis dizer ana@gmail.com?". Alguns desses domínios existem e têm servidor de e-mail de terceiros, por isso a consulta DNS sozinha não basta.
+3. **Domínio reservado.** `example.com`, `example.net`, `example.org` e os finais `.test`, `.example`, `.invalid` e `.localhost` são recusados, a não ser com `EMAIL_ALLOW_TEST_DOMAINS=1`.
+4. **Consulta DNS** (dnspython, até 3 segundos). Recusa domínio inexistente (NXDOMAIN) e domínio que não recebe e-mail (MX nulo `0 .`, ou sem MX, A e AAAA). Se o DNS não responder (tempo esgotado, servidor fora), o cadastro é aceito e o caso vai para o log como aviso: uma falha de rede não pode bloquear quem tem e-mail válido.
+
+O erro aparece no campo `email`, como os demais:
+
+```json
+{"email": ["Este e-mail parece ter um erro de digitação. Você quis dizer ana@gmail.com?"]}
+{"email": ["O domínio exemplo-inexistente.com.br não existe. Confira o e-mail."]}
+```
+
+No `/admin`, a validação só roda ao criar um usuário ou ao trocar o e-mail. Editar o nome ou a função de um cadastro antigo não revalida o e-mail que já estava lá.
+
+| Variável                   | Padrão | Uso                                                                                                    |
+| -------------------------- | ------ | ------------------------------------------------------------------------------------------------------ |
+| `EMAIL_DOMAIN_CHECK`       | `1`    | `0` desliga a consulta DNS; formato, erros de digitação e domínios reservados continuam valendo.       |
+| `EMAIL_ALLOW_TEST_DOMAINS` | `0`    | `1` aceita domínios reservados. Ligado no `compose.yaml`, no QA (`compose.qa-e2e.yaml`) e no CI. Nunca em produção. |
+
+Limite: a regra prova que o domínio recebe e-mail, não que a caixa existe. `ana@gmail.com` e `naoexiste123@gmail.com` passam do mesmo jeito.
+
 ## 6. Proteção de rotas
 
 | Camada            | O que faz                                                                                                          |
@@ -127,10 +152,12 @@ class DonationDetailView(RetrieveAPIView):
 
 `backend/accounts/tests.py` cobre:
 
-- cadastro (válido, sem termo, e-mail repetido, senha fraca, sem CSRF, tentativa de escolher `role`);
+- cadastro (válido, sem termo, e-mail repetido, e-mail com erro de digitação ou domínio sem correio, senha fraca, sem CSRF, tentativa de escolher `role`);
 - login, logout e `/me` (inclusive usuário desativado e acesso sem login);
 - permissões por função passando pelo fluxo do DRF, com views de teste que usam `IsTechnician` e `IsPlatformAdmin`;
 - `IsOwner` com objetos de outro usuário e campo de dono configurável.
+
+`backend/accounts/test_email_domains.py` cobre as regras do e-mail com o DNS simulado: os testes não dependem de rede.
 
 ```bash
 docker compose run --rm api python manage.py test

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { PhotoGallery } from "@/components/photo-gallery";
 import { TechnicianOnly } from "@/components/technician-only";
 import { Button, Loading, Notice, PageTitle, StatusPill } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -14,27 +15,11 @@ import {
   formatMoney,
   type Category,
   type Level,
-  type Photo,
   type TriageDonation,
   type TriageItem,
 } from "@/lib/triage";
 
 type Feedback = { kind: "error" | "success"; text: string } | null;
-
-function PhotoLinks({ photos, label }: { photos: Photo[]; label: string }) {
-  if (!photos.length) return <p className="mt-3 text-sm text-slate">Nenhuma foto.</p>;
-  return (
-    <ul className="mt-3 flex flex-wrap gap-2">
-      {photos.map((photo, index) => (
-        <li key={photo.id}>
-          <a href={photo.url} download className="inline-flex min-h-10 items-center border border-line bg-paper-2 px-3 text-sm hover:border-ink">
-            {label} {index + 1} <span aria-hidden="true" className="ml-2 text-slate">↓</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function ReportForm({ donation, run }: { donation: TriageDonation; run: Runner }) {
   const report = donation.technical_report;
@@ -198,7 +183,7 @@ function ItemCard({ donation, item, editable, run }: { donation: TriageDonation;
           </div>
         )}
       </dl>
-      <PhotoLinks photos={item.photos} label="Foto" />
+      <PhotoGallery photos={item.photos} subject={`do item #${item.id}`} />
 
       {editable && !editing && (
         <div className="mt-3 flex flex-wrap gap-x-5">
@@ -352,7 +337,7 @@ function TriageDetail({ id }: { id: string }) {
               )}
             </dl>
             <h3 className="mt-6 font-mono text-xs text-slate">Fotos enviadas pelo doador</h3>
-            <PhotoLinks photos={donation.photos} label="Foto" />
+            <PhotoGallery photos={donation.photos} subject="da doação" />
           </section>
 
           {(inTriage || donation.technical_report || donation.items.length > 0) && (
