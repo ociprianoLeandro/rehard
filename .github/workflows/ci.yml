@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, develop]
+
+  push:
+    branches: [main, develop]
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate development and homologation Compose
+        run: |
+          cp .env.production.example .env
+          docker compose -f compose.yaml --env-file .env config --quiet
+          docker compose -f compose.prod.yaml --env-file .env config --quiet
+          python3 -m py_compile scripts/*.py scripts/backup_railway_aux/*.py
+          bash -n scripts/backup_homologacao.sh
+
+  backend:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: rehard
+          POSTGRES_USER: rehard
+          POSTGRES_PASSWORD: ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rehard -d rehard"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DJANGO_SECRET_KEY: ci-test-key
+      DJANGO_DEBUG: "0"
+      POSTGRES_DB: rehard
+      POSTGRES_USER: rehard
+      POSTGRES_PASSWORD: ci-test-password
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      EMAIL_ALLOW_TEST_DOMAINS: "1"
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check Django
+        run: python manage.py check
+
+      - name: Check pending migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Migrate on clean database
+        run: python manage.py migrate --noinput
+
+      - name: Collect Django admin static files
+        run: python manage.py collectstatic --noinput
+
+      - name: Run tests
+        run: python manage.py test
+
+  frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Audit production dependencies
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Lint
+        working-directory: frontend
+        run: npx eslint .
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+      - name: TypeScript
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start isolated Compose
+        run: npm run qa:up
+      - name: Run Playwright
+        id: playwright
+        run: npm run test:e2e
+      # The Playwright config retains traces and screenshots only on failure.
+      # Keep diagnostics briefly; successful runs remain visible in Actions logs.
+      - name: Save failure evidence
+        if: failure() && steps.playwright.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-e2e-failure
+          retention-days: 1
+          if-no-files-found: ignore
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+      - name: Remove isolated Compose
+        if: always()
+        run: npm run qa:down

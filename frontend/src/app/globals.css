@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #08110d;
+  --color-ink-2: #0d1712;
+  --color-ink-line: #212925;
+  --color-paper: #f0f1e9;
+  --color-paper-2: #f7f8f2;
+  --color-line: #dddfd5;
+  --color-line-strong: #e3e5d8;
+  --color-bone: #e9ebe1;
+  --color-mist: #a7aba3;
+  --color-slate: #5b615c;
+  --color-lime: #a4c83a;
+  --color-lime-soft: #ecf4d7;
+  --color-lime-dark: #4e6613;
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+
+  ::selection {
+    @apply bg-lime text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-lime-dark;
+  }
+
+  .bg-ink :focus-visible,
+  .bg-ink:focus-visible {
+    @apply outline-lime;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1264px] px-4 sm:px-6;
+  }
+
+  .eyebrow {
+    @apply font-mono text-xs tracking-wide text-slate;
+  }
+
+  .display {
+    @apply font-display font-bold leading-none tracking-tight;
+  }
+
+  .accent-bar {
+    @apply mt-5 block h-1 w-14 bg-lime;
+  }
+
+  .card {
+    @apply border border-line bg-paper-2;
+  }
+
+  .card-white {
+    @apply border border-line bg-white;
+  }
+
+  .link-underline {
+    @apply underline decoration-lime-dark decoration-2 underline-offset-4;
+  }
+
+  .input {
+    @apply min-h-12 w-full min-w-0 border border-[#9ba198] bg-white px-3 py-2 text-base text-ink placeholder:text-slate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-dark;
+  }
+
+  .label {
+    @apply mb-2 block font-mono text-sm font-medium text-ink;
+  }
+
+  /* Grade técnica discreta usada nos cabeçalhos escuros (identidade de laboratório). */
+  .tech-grid {
+    background-image:
+      linear-gradient(to right, rgb(164 200 58 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(164 200 58 / 0.07) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .card-interactive {
+    @apply border border-line bg-white transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-ink/40 hover:shadow-[4px_4px_0_0_var(--color-lime)];
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-bold leading-none tracking-tight;
+  }
+
+  .data-label {
+    @apply font-mono text-xs uppercase tracking-wider text-slate;
+  }
+
+  .dashed-box {
+    @apply border border-dashed border-current;
+  }
+}
