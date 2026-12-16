@@ -1,0 +1,63 @@
+name: Publish academic release candidate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-candidate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: academic-release-v1.0.0-rc.1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_SHA: e0dd1104761b313b9c5e99fae0853f7e2effb60b
+      RELEASE_TAG: v1.0.0-rc.1
+    steps:
+      - name: Verify approved revision
+        run: |
+          set -euo pipefail
+          for run_id in 49926736290 49926736403; do
+            gh run view "$run_id" --json headSha,conclusion,event --jq \
+              '.headSha + " " + .conclusion + " " + .event' |
+              grep -Fx "$RELEASE_SHA success push"
+          done
+          gh api "repos/$GH_REPO/compare/$RELEASE_SHA...main" --jq '.status' |
+            grep -Ex 'ahead|identical'
+      - name: Publish pre-release
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release already exists; no changes made."
+            gh release view "$RELEASE_TAG" --json url,tagName,isPrerelease
+            exit 0
+          fi
+          cat > /tmp/release-notes.md <<'EOF'
+          Primeira entrega acadêmica do reHard, desenvolvido na UFPB.
+
+          - Cadastro, autenticação e controle de acesso.
+          - Doações, triagem técnica, reparo, reciclagem e carteira de pontos.
+          - Catálogo, gestão de estoque, reserva e checkout com Pix Asaas Sandbox.
+          - Testes Django e Playwright, CI, auditoria de dependências e implantação na Railway.
+
+          A revisão publicada passou pela CI e auditoria de segurança na main.
+          Esta é uma versão candidata: a revalidação do webhook no domínio atual
+          e o aceite humano ainda precisam de evidência. Não permite pagamentos
+          reais nem operação comercial.
+
+          Demonstração: https://rehard-lab.up.railway.app/
+          EOF
+          gh release create "$RELEASE_TAG" --target "$RELEASE_SHA" \
+            --title 'reHard v1.0.0-rc.1' --prerelease --notes-file /tmp/release-notes.md
+          gh release view "$RELEASE_TAG" --json url,tagName,isPrerelease
