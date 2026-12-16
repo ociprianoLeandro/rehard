@@ -1,257 +1,142 @@
-<div align="center">
-
 # reHard
 
 **Hardware com segunda vida.**
 
-Plataforma de economia circular para doação, triagem técnica, reaproveitamento e redistribuição de equipamentos eletrônicos.
+O reHard organiza a doação, a avaliação técnica e a redistribuição de equipamentos de informática. Componentes reaproveitáveis retornam ao catálogo; os demais seguem para reparo ou reciclagem. Doadores recebem pontos que podem usar em compras na plataforma.
 
-[![Next.js](https://img.shields.io/badge/Next.js-16-0b1410?logo=nextdotjs)](https://nextjs.org/)
-[![Django](https://img.shields.io/badge/Django-REST%20Framework-092e20?logo=django)](https://www.django-rest-framework.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![CI](https://github.com/ociprianoLeandro/rehard/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/ociprianoLeandro/rehard/actions/workflows/ci.yml)
+Desenvolvido na disciplina de Engenharia de Software da Universidade Federal da Paraíba (UFPB).
 
-**[Acessar demonstração](https://rehard-lab.up.railway.app/)** · [Arquitetura](#arquitetura) · [Executar localmente](#execução-local) · [Qualidade e homologação](#qualidade-e-homologação)
+[**Demonstração online**](https://rehard-lab.up.railway.app/) · [Documentação](#documentação) · [Instalação](#instalação) · [Histórico de mudanças](CHANGELOG.md)
 
-</div>
+[![CI](https://github.com/ociprianoLeandro/rehard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ociprianoLeandro/rehard/actions/workflows/ci.yml)
 
-> **Ambiente de homologação acadêmica.** A aplicação está implantada via HTTPS, com PostgreSQL persistente, armazenamento privado de imagens e integração Pix Asaas Sandbox. O fluxo financeiro foi validado no Sandbox antes da migração para o domínio atual; o webhook foi atualizado no painel pelo responsável, e uma nova entrega do provedor nesse domínio ainda precisa ser comprovada. Utilize dados fictícios. Não envie dinheiro real nem doe equipamentos reais pelo ambiente de demonstração.
+![Catálogo do reHard em desktop](docs/ui-ux/depois/catalogo-1440.png)
 
-## Visão do produto
+> A demonstração é um ambiente de homologação acadêmica. Use dados fictícios. O Pix opera exclusivamente no Asaas Sandbox; não há pagamentos, doações ou entregas reais.
 
-O descarte de equipamentos eletrônicos que ainda podem ser recuperados representa desperdício de recursos. O reHard conecta doadores, técnicos de laboratório, administradores e compradores em um processo rastreável de reaproveitamento de hardware. Cada equipamento passa por avaliação técnica, com destino determinado conforme sua condição. Os componentes recuperáveis podem retornar ao catálogo, enquanto os demais seguem o fluxo de reparo ou reciclagem.
+## Como funciona
 
-O projeto foi desenvolvido em contexto acadêmico na Universidade Federal da Paraíba (UFPB), com foco em engenharia de software, rastreabilidade e economia circular.
+1. O doador registra o equipamento, anexa fotos e acompanha o recebimento.
+2. O técnico avalia os componentes, registra o laudo e classifica os itens de A a D. A conclusão da triagem gera o crédito de pontos.
+3. O administrador revisa o preço e as informações públicas dos itens elegíveis e publica o anúncio.
+4. O comprador consulta o catálogo, reserva um item por 30 minutos e utiliza pontos como desconto no checkout.
+5. Um webhook autenticado confirma o pagamento de teste, atualiza o estoque e debita os pontos em uma única transação.
 
-## Funcionalidades
+A aplicação controla permissões por perfil e proprietário, mantém histórico de estados e separa o laudo interno do resumo técnico público.
 
-| Área | Recursos |
-| --- | --- |
-| Conta | Cadastro com consentimento de privacidade, autenticação por sessão e controle de acesso por perfil |
-| Doações | Cadastro de equipamentos com fotografias, acompanhamento de status, histórico e cancelamento elegível |
-| Laboratório | Recebimento, triagem A–D, laudos, classificação de componentes, reparo, apagamento de dados e reciclagem |
-| Carteira | Crédito de pontos pela triagem concluída, saldo, extrato e desconto em compras |
-| Catálogo | Busca, filtros, galeria de fotos, detalhes e descrição pública revisada |
-| Pedidos | Reserva temporária de 30 minutos, checkout, desconto em pontos, cancelamento e expiração |
-| Pagamentos | Pix Asaas Sandbox, QR Code, código copia e cola, webhook autenticado e confirmação transacional |
-| Administração | Gestão de registros, política de pontos, preços e publicação de itens no Django Admin |
+![Área de laboratório](docs/ui-ux/depois/laboratorio-1440.png)
 
-### Demonstração visual
-
-Capturas reais do ambiente isolado de testes, com dados fictícios, registradas durante a revisão visual do projeto.
-
-| Catálogo | Laboratório |
-| --- | --- |
-| ![Catálogo reHard](docs/ui-ux/depois/catalogo-1440.png) | ![Laboratório reHard](docs/ui-ux/depois/laboratorio-1440.png) |
-
-[Mais capturas e detalhes da interface](docs/UI-UX-IMPROVEMENTS.md)
-
-## Jornada de reaproveitamento
-
-```mermaid
-flowchart LR
-    A[Cadastro da doação] --> B[Recebimento]
-    B --> C[Triagem e laudo]
-    C --> D[Crédito de pontos]
-    C --> E{Condição do item}
-    E -->|Recuperável| F[Reparo ou estoque]
-    E -->|Irrecuperável| G[Reciclagem]
-    F --> H[Publicação administrativa]
-    H --> I[Reserva e checkout]
-    I --> J[Pix Sandbox]
-    J --> K[Webhook e confirmação]
-    I -->|Expiração ou cancelamento| H
-```
-
-As regras de transição, valores e permissões são aplicadas pelo backend. Pontos de compra só são debitados após confirmação válida, e a mesma unidade de estoque não pode ser vendida duas vezes. Pagamentos tardios são registrados para conciliação, sem efetivar indevidamente a venda.
+*Capturas do ambiente isolado de QA com dados fictícios. [Mais telas](docs/UI-UX-IMPROVEMENTS.md).*
 
 ## Arquitetura
 
 ```mermaid
-flowchart TB
-    U[Usuário / navegador] -->|HTTPS| N[Next.js]
-    N -->|Proxy API e Admin| D[Django REST Framework + Gunicorn]
-    D -->|Rede privada| P[(PostgreSQL)]
-    D -->|S3 privado| S[(Bucket de imagens)]
-    D -->|API HTTPS| A[Asaas Sandbox]
-    A -->|Webhook HTTPS| N
-    T[Agendador de expiração] --> D
+flowchart LR
+    B[Navegador] -->|HTTPS| N[Next.js]
+    N -->|API e Admin| D[Django REST Framework]
+    D --> P[(PostgreSQL)]
+    D --> S[(S3 privado)]
+    D --> A[Asaas Sandbox]
+    A -->|Webhook| N
 ```
 
-A comunicação pública ocorre pela mesma origem. O backend e o banco não necessitam de exposição pública direta. O ambiente Railway utiliza três serviços e um bucket de objetos privado; em desenvolvimento, a infraestrutura é reproduzida com Docker Compose.
+O backend é um monólito modular em Django, servido por Gunicorn. O frontend Next.js atua como interface e proxy de mesma origem. PostgreSQL mantém os dados transacionais, e as fotografias privadas usam armazenamento compatível com S3 em homologação.
 
-| Camada | Tecnologias |
+| | Tecnologia |
 | --- | --- |
-| Frontend | Next.js 16, React, TypeScript, Tailwind CSS |
+| Frontend | Next.js, React, TypeScript, Tailwind CSS |
 | Backend | Python 3.12, Django, Django REST Framework, Gunicorn |
-| Dados | PostgreSQL 17 no Compose, PostgreSQL 18 no ambiente Railway |
-| Armazenamento | Sistema de arquivos local em desenvolvimento e S3 compatível em homologação |
-| Integrações | Asaas Sandbox, webhooks HTTPS |
+| Dados | PostgreSQL, S3 |
 | Infraestrutura | Docker Compose, Railway, GitHub Actions |
-| Qualidade | Django TestCase, Playwright/Chromium, ESLint, TypeScript |
-
-### Organização do repositório
+| Testes | Django TestCase, Playwright/Chromium |
 
 ```text
-rehard/
-├── backend/             # API, domínio, administração e migrations
-│   ├── accounts/
-│   ├── catalog/
-│   ├── donations/
-│   ├── laboratory/
-│   ├── orders/
-│   ├── wallet/
-│   ├── core/
-│   └── config/
-├── frontend/            # Interface Next.js e testes Playwright
-├── docs/                # Arquitetura, requisitos, operação e evidências
-├── scripts/             # Utilitários de operação e desempenho
-├── .github/workflows/   # Integração contínua
-├── compose.yaml         # Desenvolvimento
-└── compose.prod.yaml    # Homologação autogerenciada
+backend/             API, módulos de domínio e migrations
+frontend/            Interface web e testes de navegador
+docs/                Documentação técnica e operacional
+scripts/             Utilitários de operação
+.github/workflows/   CI e auditoria
+compose.yaml         Ambiente de desenvolvimento
+compose.prod.yaml    Homologação autogerenciada
 ```
 
-## Execução local
+## Instalação
 
-**Pré-requisitos:** Git, Docker Engine e Docker Compose. As portas 3000 e 8000 devem estar livres.
+Requer Git, Docker e Docker Compose. As portas 3000 e 8000 devem estar disponíveis. O clone requer acesso ao repositório enquanto ele estiver privado.
 
-```bash
+```sh
 git clone https://github.com/ociprianoLeandro/rehard.git
 cd rehard
-git switch develop
+git switch main
 cp .env.example .env
 docker compose up -d --build
 docker compose exec api python manage.py migrate --noinput
 docker compose exec api python manage.py check
 ```
 
-Revise as variáveis locais em `.env` antes de iniciar. O repositório é privado; clone exige autorização. No PowerShell, use `Copy-Item .env.example .env` no lugar de `cp`, se necessário.
+Revise `.env` antes de iniciar. Não use credenciais reais ou de produção no ambiente local.
 
-| Serviço | Endereço local |
+| Serviço | URL |
 | --- | --- |
 | Aplicação | http://localhost:3000/ |
 | Catálogo | http://localhost:3000/catalogo/ |
-| Painel | http://localhost:3000/painel/ |
-| Administração | http://localhost:8000/admin/ |
-| API health | http://localhost:8000/api/health/ |
+| Django Admin | http://localhost:8000/admin/ |
+| Health check | http://localhost:8000/api/health/ |
 
-Para preparar dados fictícios exclusivamente no ambiente de desenvolvimento com `DJANGO_DEBUG=1`:
+Para gerar contas e dados de desenvolvimento, com `DJANGO_DEBUG=1`:
 
-```bash
+```sh
 docker compose exec api python manage.py seed_dev
 ```
 
-O comando informa as contas de teste no terminal. Não utilize essas credenciais em implantação pública. Para criar um administrador próprio:
+O comando informa as credenciais de teste no terminal. Para um administrador próprio, execute `docker compose exec api python manage.py createsuperuser`.
 
-```bash
-docker compose exec api python manage.py createsuperuser
-```
+O [seed do catálogo](docs/demo-catalog.md) é independente e só deve ser aplicado em ambiente autorizado. Consulte [implantação](docs/deploy-railway.md) e [configuração Pix](docs/pix-sandbox.md) para os ambientes remotos.
 
-### Variáveis de ambiente
+## Testes
 
-Use `.env.example` para desenvolvimento e `.env.production.example` como referência para homologação autogerenciada. Segredos são definidos no ambiente do backend, nunca no Git ou no JavaScript público.
-
-| Grupo | Variáveis |
-| --- | --- |
-| Aplicação | `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` |
-| Banco | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` |
-| Imagens | `PRIVATE_PHOTO_STORAGE` e variáveis `PRIVATE_PHOTO_S3_*` |
-| Pix | `ASAAS_SANDBOX_API_KEY`, `ASAAS_SANDBOX_CUSTOMER_ID`, `ASAAS_WEBHOOK_TOKEN` |
-| Proxy | `API_INTERNAL_URL` |
-
-[Configuração completa do Railway](docs/deploy-railway.md) · [Configuração do Pix](docs/pix-sandbox.md)
-
-## Qualidade e homologação
-
-A CI verifica configuração Docker Compose, integridade de migrations, testes de backend, auditoria de dependências de produção, lint, TypeScript, build e testes de navegador em ambiente isolado.
-
-| Evidência | Resultado registrado |
-| --- | --- |
-| Testes Django — QA de 11/12/2026 | 305 aprovados de 305 |
-| Playwright Chromium — QA de 11/12/2026 | 23 aprovados de 23 |
-| Layout | Larguras de 360, 390, 768, 1024 e 1440 px |
-| Fluxo doação → triagem → catálogo → reserva | Validado no Railway |
-| Pix Sandbox | Confirmação por webhook, débito único, duplicidade e pagamento tardio verificados no domínio anterior |
-| Persistência | Banco e imagens S3 preservados após redeploy |
-| Backup e recuperação — 12/12/2026 | Exportação protegida e restauração isolada relatadas no PR #67: 25 tabelas, 222 linhas, 38 FKs, 6 fotos conferidas |
-| Catálogo | p95 de 227 ms com 1 item, 40 requisições e concorrência 4, a partir do Railway |
-
-Os números representam execuções registradas, não uma certificação de desempenho, segurança ou disponibilidade. A restauração isolada do backup foi registrada pelo responsável no [PR #67](https://github.com/ociprianoLeandro/rehard/pull/67). Testes com usuários externos, correção final da recuperação de cobrança e reconfirmação do webhook no domínio atual ainda são necessários antes da release final.
-
-### Reproduzir testes
-
-```bash
+```sh
 docker compose exec api python manage.py makemigrations --check --dry-run
 docker compose exec api python manage.py test
 docker compose exec web npx eslint .
 docker compose exec web npm run build
 ```
 
-Para E2E, use Node.js 24 e Docker. Encerre o Compose de desenvolvimento antes de iniciar o ambiente isolado de QA, pois ambos utilizam as portas locais 3000 e 8000.
+Para testes de navegador, instale Node.js 24 e encerre o Compose de desenvolvimento antes de iniciar o ambiente isolado:
 
-```bash
+```sh
 cd frontend
 npm ci
 npx playwright install chromium
 npm run qa:up
-npm run test:e2e -- --trace on
+npm run test:e2e
 npm run qa:down
 ```
 
-[Relatório E2E](docs/QA-E2E-REPORT.md) · [Relatório Railway](docs/QA-RAILWAY-REPORT.md) · [Execuções da CI](https://github.com/ociprianoLeandro/rehard/actions)
-
-## Segurança e limites operacionais
-
-- Autorização por perfil e proprietário validada no backend; autenticação por sessão e proteção CSRF.
-- Cookies de sessão seguros em homologação e segredos mantidos fora do código.
-- Fotografias de doações privadas; imagens públicas de itens somente pelo fluxo autorizado de catálogo.
-- Registro de movimentações de pontos protegido por restrições transacionais e trigger de imutabilidade.
-- Confirmação Pix condicionada ao token do webhook, referência, valor, cliente e status do pagamento.
-- O QR do provedor pode permanecer pagável após a reserva local de 30 minutos. Pagamentos tardios requerem conciliação/estorno manual.
-- A hospedagem está sujeita aos créditos e limites do Railway. Não há garantia de SLA.
-- O ambiente não está aprovado para operação comercial, pagamentos reais ou tratamento de dados pessoais reais.
+A CI executa testes de backend, migrations em banco limpo, lint, TypeScript, build, auditoria de dependências e cenários Playwright. Consulte as [execuções do GitHub Actions](https://github.com/ociprianoLeandro/rehard/actions) e os relatórios de QA para os resultados de cada revisão.
 
 ## Documentação
 
-| Tema | Documento |
+| Área | Referência |
 | --- | --- |
-| Dados e domínio | [Modelo de dados](docs/modelo-dados.md) |
-| Autenticação | [Contas e acesso](docs/autenticacao.md) |
-| Doações | [Cadastro e fluxo de doação](docs/rh-04-doacoes.md) |
-| Laboratório | [Triagem técnica](docs/laboratorio-triagem.md) |
+| Domínio | [Modelo de dados](docs/modelo-dados.md) |
+| Contas | [Autenticação](docs/autenticacao.md) |
+| Doação | [Fluxo de doações](docs/rh-04-doacoes.md) |
+| Laboratório | [Triagem](docs/laboratorio-triagem.md) |
 | Carteira | [Pontos e extrato](docs/carteira-pontos.md) |
-| Catálogo | [Catálogo público](docs/catalogo.md) · [Preços e publicação](docs/precos-publicacao.md) |
-| Pedidos e Pix | [Reservas](docs/pedidos-reserva.md) · [Integração Asaas](docs/pix-sandbox.md) |
-| Implantação | [Railway](docs/deploy-railway.md) · [Docker de homologação](docs/deploy-homologacao.md) · [Backup e restauração](docs/backup-railway.md) |
-| Testes | [E2E](docs/QA-E2E-REPORT.md) · [Homologação online](docs/QA-RAILWAY-REPORT.md) |
-| Interface | [Revisão UI/UX](docs/UI-UX-IMPROVEMENTS.md) |
-| Entrega | [Checklist de aceite e release](docs/RELEASE-CHECKLIST.md) |
+| Catálogo | [Consulta pública](docs/catalogo.md), [preços e publicação](docs/precos-publicacao.md) |
+| Compra | [Reservas](docs/pedidos-reserva.md), [Pix Sandbox](docs/pix-sandbox.md) |
+| Operação | [Railway](docs/deploy-railway.md), [Docker](docs/deploy-homologacao.md), [backup](docs/backup-railway.md) |
+| Qualidade | [E2E](docs/QA-E2E-REPORT.md), [Railway](docs/QA-RAILWAY-REPORT.md), [checklist de release](docs/RELEASE-CHECKLIST.md) |
 
-## Roadmap da entrega
+## Estado da entrega
 
-| Frente | Status |
-| --- | --- |
-| MVP e deploy HTTPS | Implementado; evidências disponíveis |
-| Pix Sandbox | Homologado antes da migração; [correção de tentativa ambígua](https://github.com/ociprianoLeandro/rehard/pull/68) e [revalidação no novo domínio](https://github.com/ociprianoLeandro/rehard/issues/62) pendentes |
-| Dados fictícios | [Comando de demonstração reproduzível](docs/demo-catalog.md); executar apenas em ambiente autorizado |
-| Recuperação de dados | [Backup e restauração isolada concluídos conforme evidência do PR #67](docs/backup-railway.md) |
-| Experiência de demonstração | [Catálogo fictício e aceite com usuários](https://github.com/ociprianoLeandro/rehard/issues/64) |
-| Acabamento | [PR #70 integrado](https://github.com/ociprianoLeandro/rehard/pull/70): 328 testes Django e 25 cenários Chromium aprovados; auditorias sem alertas |
-| Release | v1.0.0 após os critérios de aceite e revisão |
+Esta é a entrega acadêmica do MVP, candidata à v1.0.0. O fluxo financeiro tem evidência histórica no Sandbox; a confirmação externa no domínio atual e o aceite humano ainda precisam de registro. Pagamentos tardios exigem conciliação; logística física, pagamentos reais e SLA comercial não fazem parte da versão.
 
-## Desenvolvimento colaborativo
+A branch `main` reúne a entrega; `develop` permanece como branch de integração. Consulte [issues](https://github.com/ociprianoLeandro/rehard/issues) e [pull requests](https://github.com/ociprianoLeandro/rehard/pulls) para acompanhar as pendências.
 
-A branch `develop` concentra a integração das funcionalidades. Alterações são organizadas por issues, branches de trabalho, pull requests e CI. A branch `main` é reservada à entrega homologada; a versão final depende dos critérios de aceite e da revisão cruzada.
+## Equipe
 
-[Issues](https://github.com/ociprianoLeandro/rehard/issues) · [Pull requests](https://github.com/ociprianoLeandro/rehard/pulls) · [Contribuidores](https://github.com/ociprianoLeandro/rehard/graphs/contributors)
+Leandro Cipriano da Silva · José Álvaro Soares Afreu · Guilherme Araújo dela Bianca Júnior · Luiz Eduardo dos Santos França da Silva · Ryan Costa Sobreira · Rickison de Lima Paula.
 
----
-
-<div align="center">
-
-**reHard** — Tecnologia para prolongar a vida útil do hardware.
-
-Projeto acadêmico · Universidade Federal da Paraíba
-
-</div>
+[Contribuições no GitHub](https://github.com/ociprianoLeandro/rehard/graphs/contributors)
