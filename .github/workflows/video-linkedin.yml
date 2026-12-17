@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: rehard-video-linkedin
@@ -18,7 +18,7 @@ jobs:
   render:
     if: github.ref == 'refs/heads/feat/video_linkedin'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     env:
       CI: "1"
     steps:
@@ -54,36 +54,32 @@ jobs:
           npm run render:linkedin
           npm run render:thumbnail
           ffprobe -v error -show_streams -show_format -of json export/rehard-linkedin.mp4 > export/linkedin-metadata.json
+          ffmpeg -v error -xerror -i export/rehard-linkedin.mp4 -f null -
           node --input-type=module -e '
             import {readFileSync} from "node:fs";
             const m=JSON.parse(readFileSync("export/linkedin-metadata.json","utf8"));
             const v=m.streams.find(s=>s.codec_type==="video"), a=m.streams.find(s=>s.codec_type==="audio");
-            if(v?.width!==1080 || v.height!==1350 || v.codec_name!=="h264" || v.avg_frame_rate!=="60/1" || a?.codec_name!=="aac" || Math.abs(Number(v.duration)-72)>0.05) throw Error("Unexpected export properties");
+            if(v?.width!==1080 || v.height!==1350 || v.codec_name!=="h264" || v.avg_frame_rate!=="60/1" || a?.codec_name!=="aac" || a.channels!==2 || Math.abs(Number(a.duration)-72)>0.1 || Math.abs(Number(v.duration)-72)>0.05) throw Error("Unexpected export properties");
           '
           mkdir -p qa-evidence
           ffmpeg -hide_banner -loglevel error -y -i export/rehard-linkedin.mp4 -vf "fps=1/6,scale=270:-2,tile=4x3:padding=8:margin=8:color=0x08110D" -frames:v 1 -update 1 qa-evidence/linkedin-contact.png
-      - name: Upload final files
-        uses: actions/upload-artifact@v4
-        with:
-          name: rehard-linkedin-video
-          path: |
-            media/product-demo/export/rehard-linkedin.mp4
-            media/product-demo/export/rehard-thumbnail.png
-            media/product-demo/export/linkedin-metadata.json
+      - name: Deliver validated video in a private draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="video-linkedin-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          printf '%s\n' 'Vídeo de demonstração acadêmica do reHard para revisão. Capturas de QA com dados fictícios e Pix Sandbox simulado. Esta entrega de mídia não é uma versão do software.' > /tmp/video-notes.md
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "reHard — vídeo LinkedIn (revisão)" --notes-file /tmp/video-notes.md
+          gh release upload "$tag" \
+            media/product-demo/export/rehard-linkedin.mp4 \
+            media/product-demo/export/rehard-thumbnail.png \
+            media/product-demo/export/linkedin-metadata.json \
             media/product-demo/qa-evidence/linkedin-contact.png
-          if-no-files-found: error
-          retention-days: 7
-      - name: Preserve intermediate clips
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: rehard-demo-captures
-          path: |
-            media/product-demo/public/captures/*.mp4
-            media/product-demo/public/audio/soundtrack.wav
-            media/product-demo/recordings/evidence.json
-          if-no-files-found: ignore
-          retention-days: 3
+          gh release view "$tag" --json url,isDraft,assets --jq '{url,isDraft,assets:[.assets[]|{name,size}]}'
+          echo "### Vídeo para revisão" >> "$GITHUB_STEP_SUMMARY"
+          gh release view "$tag" --json url --jq '.url' >> "$GITHUB_STEP_SUMMARY"
       - name: Remove only isolated QA resources
         if: always()
         working-directory: media/product-demo
