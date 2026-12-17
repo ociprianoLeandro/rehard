@@ -1,0 +1,93 @@
+name: Render reHard LinkedIn demo
+
+on:
+  push:
+    branches: [feat/video_linkedin]
+    paths:
+      - '.github/workflows/video-linkedin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehard-video-linkedin
+  cancel-in-progress: true
+
+jobs:
+  render:
+    if: github.ref == 'refs/heads/feat/video_linkedin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Prepare source and tools
+        run: |
+          git branch -f main origin/main
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -1
+          npm --prefix frontend ci
+          npm --prefix media/product-demo ci
+          (cd frontend && npx playwright install --with-deps chromium)
+      - name: Prepare isolated application
+        working-directory: media/product-demo
+        run: node environment/run.mjs up
+      - name: Capture real product workflows
+        working-directory: media/product-demo
+        run: npm run capture
+      - name: Generate original soundtrack
+        working-directory: media/product-demo
+        run: npm run audio
+      - name: Render LinkedIn video and thumbnail
+        working-directory: media/product-demo
+        run: |
+          npm run render:linkedin
+          npm run render:thumbnail
+          ffprobe -v error -show_streams -show_format -of json export/rehard-linkedin.mp4 > export/linkedin-metadata.json
+          node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            const m=JSON.parse(readFileSync("export/linkedin-metadata.json","utf8"));
+            const v=m.streams.find(s=>s.codec_type==="video"), a=m.streams.find(s=>s.codec_type==="audio");
+            if(v?.width!==1080 || v.height!==1350 || v.codec_name!=="h264" || v.avg_frame_rate!=="60/1" || a?.codec_name!=="aac" || Math.abs(Number(v.duration)-72)>0.05) throw Error("Unexpected export properties");
+          '
+          mkdir -p qa-evidence
+          ffmpeg -hide_banner -loglevel error -y -i export/rehard-linkedin.mp4 -vf "fps=1/6,scale=270:-2,tile=4x3:padding=8:margin=8:color=0x08110D" -frames:v 1 -update 1 qa-evidence/linkedin-contact.png
+      - name: Upload final files
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehard-linkedin-video
+          path: |
+            media/product-demo/export/rehard-linkedin.mp4
+            media/product-demo/export/rehard-thumbnail.png
+            media/product-demo/export/linkedin-metadata.json
+            media/product-demo/qa-evidence/linkedin-contact.png
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve intermediate clips
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehard-demo-captures
+          path: |
+            media/product-demo/public/captures/*.mp4
+            media/product-demo/public/audio/soundtrack.wav
+            media/product-demo/recordings/evidence.json
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Remove only isolated QA resources
+        if: always()
+        working-directory: media/product-demo
+        run: |
+          if test -f .qa/repo/.env.qa-e2e; then
+            node environment/run.mjs down
+          fi
