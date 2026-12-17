@@ -14,6 +14,9 @@ test-results/
 qa-evidence/
 
 media/
+!/media/
+/media/*
+!/media/product-demo/
 private_media/
 staticfiles/
 

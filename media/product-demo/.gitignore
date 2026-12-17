@@ -1,0 +1,10 @@
+/.qa/
+/recordings/
+/export/
+/public/audio/
+/public/captures/
+/capture-results/
+/qa-evidence/
+*.mp4
+*.webm
+*.wav
